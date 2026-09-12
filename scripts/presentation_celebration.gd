@@ -18,6 +18,9 @@ func present(event: Dictionary, duration: float = 2.4) -> void:
 	detail_label.text = copy["detail"]
 	title_label.add_theme_font_size_override("font_size", 32 if bool(GameState.data.get("large_text", false)) else 26)
 	detail_label.add_theme_font_size_override("font_size", 22 if bool(GameState.data.get("large_text", false)) else 16)
+	if bool(GameState.data.get("reading_friendly_text", false)):
+		title_label.add_theme_constant_override("line_spacing", 5)
+		detail_label.add_theme_constant_override("line_spacing", 5)
 	visible = true
 	modulate = Color(1, 1, 1, 0)
 	var tween := create_tween()

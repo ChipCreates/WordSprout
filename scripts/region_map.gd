@@ -34,8 +34,8 @@ func setup(region: Dictionary, highest_unlocked: int, completed: Array) -> void:
 		_node_positions.append(position + Vector2(22, 22))
 		var button := Button.new()
 		button.position = position
-		button.custom_minimum_size = Vector2(44, 44)
-		button.size = Vector2(44, 44)
+		button.custom_minimum_size = Vector2(48, 48)
+		button.size = Vector2(48, 48)
 		button.text = "✓" if _completed.has(level) else str(level)
 		button.disabled = level > _highest_unlocked
 		button.tooltip_text = "Level %d" % level

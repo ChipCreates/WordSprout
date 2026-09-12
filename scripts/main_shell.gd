@@ -59,6 +59,8 @@ func _ready() -> void:
 		var button := Button.new()
 		button.text = TAB_LABELS[tab_id]
 		button.toggle_mode = true
+		button.custom_minimum_size = Vector2(96, 48)
+		button.tooltip_text = "Open the %s tab." % TAB_LABELS[tab_id]
 		var icon: Texture2D = load(TAB_ICONS[tab_id])
 		if icon != null:
 			button.icon = icon
@@ -72,6 +74,8 @@ func _ready() -> void:
 	settings_button = Button.new()
 	settings_button.text = "Settings"
 	settings_button.toggle_mode = true
+	settings_button.custom_minimum_size = Vector2(96, 48)
+	settings_button.tooltip_text = "Open accessibility and audio settings."
 	settings_button.pressed.connect(_select_settings)
 	nav_bar.add_child(settings_button)
 

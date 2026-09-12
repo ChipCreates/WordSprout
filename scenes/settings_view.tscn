@@ -54,6 +54,11 @@ layout_mode = 2
 text = "Color-blind-safe palette"
 tooltip_text = "Use high-separation colors for found-word paths."
 
+[node name="ReadingFriendlyText" type="CheckButton" parent="Margin/Column"]
+layout_mode = 2
+text = "Reading-friendly text"
+tooltip_text = "Add extra spacing and slightly larger supporting text for easier reading."
+
 [node name="LargeText" type="CheckButton" parent="Margin/Column"]
 layout_mode = 2
 text = "Large text"
@@ -75,7 +80,7 @@ text = "Mute music"
 tooltip_text = "Turn background music on or off."
 
 [node name="MusicVolume" type="HSlider" parent="Margin/Column"]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 max_value = 1.0
 step = 0.05
@@ -88,7 +93,7 @@ text = "Mute sound effects"
 tooltip_text = "Turn gameplay and interface sounds on or off."
 
 [node name="SfxVolume" type="HSlider" parent="Margin/Column"]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 max_value = 1.0
 step = 0.05

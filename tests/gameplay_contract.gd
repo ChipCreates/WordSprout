@@ -11,6 +11,7 @@ func _run() -> void:
 	_test_level_completion_and_replay()
 	_test_region_rewards_are_exactly_once()
 	_test_visual_theme_contract()
+	_test_accessibility_contract()
 	if _failures.is_empty():
 		print("gameplay-contract: passed")
 		get_tree().quit(0)
@@ -83,6 +84,14 @@ func _test_visual_theme_contract() -> void:
 	_check(mystical_theme.background_portrait != null, "mystical theme should provide a portrait background")
 	_check(RegionVisualManager.get_theme_for_region("glowing-grove").key == "botanical", "grove should use botanical map visuals")
 	_check(RegionVisualManager.get_theme_for_region("crystal-conservatory").key == "mystical", "conservatory should use mystical map visuals")
+	_check(VisualThemeManager.get_background(default_theme, Vector2(360, 640)) == default_theme.background_portrait, "portrait view should use portrait background")
+	_check(VisualThemeManager.get_background(default_theme, Vector2(640, 360)) == default_theme.background, "landscape view should use landscape background")
+
+func _test_accessibility_contract() -> void:
+	var defaults := GameState.default_data()
+	for preference in ["reduced_motion", "particles_enabled", "high_contrast", "color_blind_safe", "reading_friendly_text", "large_text", "no_timers"]:
+		_check(defaults.has(preference), "accessibility preference should be persisted: %s" % preference)
+	_check(PuzzleBoardView.CELL_SIZE >= 44.0, "board tiles should meet minimum touch target size")
 
 func _rng(seed: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()

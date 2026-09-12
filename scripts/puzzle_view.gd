@@ -54,9 +54,17 @@ var visual_theme: VisualTheme
 func _completion_mark() -> String:
 	return "◆" if bool(GameState.data.get("color_blind_safe", false)) else "✓"
 
+func _apply_reading_style(label: Label, base_size: int = 0) -> void:
+	if bool(GameState.data.get("reading_friendly_text", false)):
+		label.add_theme_constant_override("line_spacing", 5)
+		if base_size > 0:
+			label.add_theme_font_size_override("font_size", base_size + (3 if bool(GameState.data.get("large_text", false)) else 1))
+
 func _ready() -> void:
 	new_puzzle_button.pressed.connect(_generate)
 	next_level_button.pressed.connect(_on_next_level_pressed)
+	new_puzzle_button.tooltip_text = "Start a new word puzzle."
+	next_level_button.tooltip_text = "Open the next unlocked level."
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	playing_level = int(GameState.data.get("highest_unlocked_level", 1))
 	_generate()
@@ -137,6 +145,7 @@ func _rebuild_word_list() -> void:
 		label.tooltip_text = "Target word: %s. Not found." % word
 		if bool(GameState.data.get("large_text", false)):
 			label.add_theme_font_size_override("font_size", 22)
+		_apply_reading_style(label, 22)
 		word_list.add_child(label)
 		word_labels[word] = label
 
@@ -150,6 +159,7 @@ func _rebuild_word_list() -> void:
 		label.modulate = Color(1, 1, 1, 0.6)
 		if bool(GameState.data.get("large_text", false)):
 			label.add_theme_font_size_override("font_size", 22)
+		_apply_reading_style(label, 22)
 		bonus_word_list.add_child(label)
 		bonus_word_labels[word] = label
 
@@ -310,6 +320,7 @@ func _rebuild_field_notes() -> void:
 		label.text = "%s%s (%d/%d)" % [mark, note["title"], note["progress"], note["target"]]
 		if note["claimed"]:
 			label.modulate = Color(0.6, 0.9, 0.6, 1)
+		_apply_reading_style(label)
 		field_notes_list.add_child(label)
 
 func _check_achievements() -> void:
