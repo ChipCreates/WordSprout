@@ -11,13 +11,19 @@ config_version=5
 [application]
 
 config/name="WordSprout"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/main_shell.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/branding/app-icon.png"
 
 [autoload]
 
 GameState="*res://autoload/game_state.gd"
+AudioManager="*res://autoload/audio_manager.gd"
+MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_mcp_toolkit/plugin.cfg")
 
 [rendering]
 

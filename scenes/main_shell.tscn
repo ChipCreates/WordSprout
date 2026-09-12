@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main_shell.gd" id="1_shell"]
+
+[node name="MainShell" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_shell")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 0
+
+[node name="CoachmarkBanner" type="PanelContainer" parent="VBox"]
+visible = false
+layout_mode = 2
+
+[node name="CoachmarkMargin" type="MarginContainer" parent="VBox/CoachmarkBanner"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="CoachmarkRow" type="HBoxContainer" parent="VBox/CoachmarkBanner/CoachmarkMargin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="CoachmarkText" type="VBoxContainer" parent="VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CoachmarkTitle" type="Label" parent="VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow/CoachmarkText"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Title"
+
+[node name="CoachmarkBody" type="Label" parent="VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow/CoachmarkText"]
+layout_mode = 2
+autowrap_mode = 2
+modulate = Color(1, 1, 1, 0.8)
+text = "Body"
+
+[node name="CoachmarkDismiss" type="Button" parent="VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "Got it"
+
+[node name="Content" type="Control" parent="VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LockStatusLabel" type="Label" parent="VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+modulate = Color(1, 0.7, 0.4, 1)
+text = ""
+
+[node name="NavBar" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1

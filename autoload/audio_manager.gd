@@ -1,0 +1,108 @@
+extends Node
+
+## Godot equivalent of the original WordSprout's src/hooks/useAudio.ts:
+## shuffled ambient-music playlist (auto-advancing), a round-robin SFX pool
+## so rapid repeats of the same effect don't cut each other off, and the 3
+## "signature motif" stingers (level-complete / major-bloom / region-complete)
+## the original's audio plan calls out as one melodic family at 3 intensities,
+## not interchangeable one-shots.
+##
+## Registered as an autoload singleton (see project.godot).
+
+const AMBIENT_TRACKS: Array[String] = [
+	"res://assets/sounds/background-music/lotus-meditation.mp3",
+	"res://assets/sounds/background-music/quiet-quest.mp3",
+	"res://assets/sounds/background-music/word-search-zen.mp3",
+]
+const SIGNATURE_TRACKS := {
+	"level-complete": "res://assets/sounds/background-music/music_level-complete.ogg",
+	"major-bloom": "res://assets/sounds/background-music/music_major-bloom.ogg",
+	"region-complete": "res://assets/sounds/background-music/music_region-complete.ogg",
+}
+
+const SFX_POOL_SIZE := 4
+
+var _music_player: AudioStreamPlayer
+var _signature_player: AudioStreamPlayer
+var _sfx_pool: Array[AudioStreamPlayer] = []
+var _sfx_cursor := 0
+var _playlist: Array[String] = []
+var _track_index := 0
+
+func _ready() -> void:
+	_music_player = AudioStreamPlayer.new()
+	_music_player.bus = "Master"
+	add_child(_music_player)
+	_music_player.finished.connect(_play_next_ambient_track)
+
+	_signature_player = AudioStreamPlayer.new()
+	add_child(_signature_player)
+
+	for i in range(SFX_POOL_SIZE):
+		var player := AudioStreamPlayer.new()
+		add_child(player)
+		_sfx_pool.append(player)
+
+	_playlist = AMBIENT_TRACKS.duplicate()
+	_playlist.shuffle()
+	_apply_volume_settings()
+	_play_next_ambient_track()
+
+func _apply_volume_settings() -> void:
+	var music_muted: bool = GameState.data.get("music_muted", false)
+	var music_volume: float = GameState.data.get("music_volume", 1.0)
+	_music_player.volume_db = linear_to_db(music_volume) if not music_muted else -80.0
+	_signature_player.volume_db = _music_player.volume_db
+
+func _play_next_ambient_track() -> void:
+	if _playlist.is_empty():
+		return
+	var stream: AudioStream = load(_playlist[_track_index])
+	_music_player.stream = stream
+	_music_player.play()
+	_track_index = (_track_index + 1) % _playlist.size()
+
+## Plays a one-shot SFX for a manifest event ("target-found", "bonus-found",
+## "watering", etc. -- see AudioManifest.MANIFEST for the full list).
+func play_event(event: String) -> void:
+	var sfx_muted: bool = GameState.data.get("sfx_muted", false)
+	if sfx_muted:
+		return
+	var path := AudioManifest.get_sfx_path(event)
+	if path == "":
+		return
+	var stream: AudioStream = load(path)
+	if stream == null:
+		return
+	var player: AudioStreamPlayer = _sfx_pool[_sfx_cursor]
+	_sfx_cursor = (_sfx_cursor + 1) % _sfx_pool.size()
+	player.volume_db = linear_to_db(GameState.data.get("sfx_volume", 1.0))
+	player.stream = stream
+	player.play()
+
+## Plays one of the 3 signature-motif stingers: "level-complete",
+## "major-bloom" (reserved for the biggest blooms -- see BloomEvents'
+## rarity-to-intensity mapping), or "region-complete".
+func play_signature(variant: String) -> void:
+	var music_muted: bool = GameState.data.get("music_muted", false)
+	if music_muted or not SIGNATURE_TRACKS.has(variant):
+		return
+	var stream: AudioStream = load(SIGNATURE_TRACKS[variant])
+	if stream == null:
+		return
+	_signature_player.stream = stream
+	_signature_player.play()
+
+func set_music_muted(muted: bool) -> void:
+	GameState.data["music_muted"] = muted
+	_apply_volume_settings()
+
+func set_sfx_muted(muted: bool) -> void:
+	GameState.data["sfx_muted"] = muted
+
+func set_music_volume(volume: float) -> void:
+	GameState.data["music_volume"] = clampf(volume, 0.0, 1.0)
+	_apply_volume_settings()
+
+func set_sfx_volume(volume: float) -> void:
+	GameState.data["sfx_volume"] = clampf(volume, 0.0, 1.0)

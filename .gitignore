@@ -29,3 +29,10 @@ Thumbs.db
 # Build output
 build/
 export/
+
+# Auto-installed by a Godot MCP toolkit plugin (@npgamedev/godot-mcp-server),
+# not something added deliberately -- see project memory/session notes.
+# Excluded pending the user's review, not because it's necessarily unwanted.
+/.mcp.json
+/addons/godot_mcp_toolkit/
+/docs/godot-presentation-foundation-plan.md

@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dwttgcygyvk6g"
-valid=false
+uid="uid://ifcu4cisp5eg"
+path="res://.godot/imported/bg_mystical.jpg-6933c39fb0908f67bf5b3696a3d86fd0.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/backgrounds/bg_mystical.png"
+source_file="res://assets/backgrounds/bg_mystical.jpg"
+dest_files=["res://.godot/imported/bg_mystical.jpg-6933c39fb0908f67bf5b3696a3d86fd0.ctex"]
 
 [params]
 

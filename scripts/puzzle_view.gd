@@ -18,6 +18,7 @@ extends Control
 ## events are surfaced as status-line text for now, not the full-screen
 ## celebrations the original builds.
 
+@onready var background: TextureRect = $Background
 @onready var board_container: HBoxContainer = $Margin/VBox/HBox
 @onready var word_list: VBoxContainer = $Margin/VBox/HBox/Sidebar/WordList
 @onready var bonus_word_list: VBoxContainer = $Margin/VBox/HBox/Sidebar/BonusWordList
@@ -92,6 +93,9 @@ func _generate() -> void:
 		categories_seen.append(result["category"])
 		GameState.data["categories_seen"] = categories_seen
 
+	var category_theme := CategoryThemes.get_theme_for_category(result["category"])
+	background.texture = load(category_theme["background"])
+
 	category_label.text = "%s — Level %d — %s" % [result["category"], playing_level, region["name"]]
 	_update_status("Find the words!")
 	_rebuild_board()
@@ -149,6 +153,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 	var kind: String = result["kind"]
 	var found_word: String = result["word"]
 	if kind != "target-found" and kind != "bonus-found":
+		AudioManager.play_event("duplicate" if kind == "already-found" else "invalid")
 		return
 
 	# Judged on the raw drag itself, exactly like the original: a diagonal
@@ -163,6 +168,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 		GameState.record_field_note_event({ "kind": "word_found_reverse" })
 
 	if kind == "target-found":
+		AudioManager.play_event("target-found")
 		found_words[found_word] = found_word
 		var color := Color(TARGET_COLORS[found_words.size() % TARGET_COLORS.size()])
 		board_view.add_found_path(found_word, path, color)
@@ -173,6 +179,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 		if found_words.size() >= target_words.size():
 			_complete_level()
 	elif kind == "bonus-found":
+		AudioManager.play_event("bonus-found")
 		found_words[found_word] = found_word
 		board_view.add_found_path(found_word, path, Color(BONUS_COLOR))
 		if bonus_word_labels.has(found_word):
@@ -195,12 +202,15 @@ func _on_word_selected(word: String, path: Array) -> void:
 
 func _complete_level() -> void:
 	level_complete = true
+	AudioManager.play_event("level-complete")
+	AudioManager.play_signature("level-complete")
 	var result := LevelFlow.complete_level(playing_level, puzzle["category"], hint_used_this_level, bonus_words_this_level)
 
 	var messages: Array = ["🎉 Triumph! Level complete. +%d Seeds" % result["seeds_earned"]]
 	if not LevelFlow.promotion_queue.is_empty():
 		var promotion: Dictionary = LevelFlow.promotion_queue[0]
 		messages.append("🌟 Promoted to %s!" % promotion["to"]["title"])
+		AudioManager.play_event("rank-up")
 		LevelFlow.dismiss_promotion()
 	while not LevelFlow.milestone_queue.is_empty():
 		var event: Dictionary = LevelFlow.milestone_queue[0]
@@ -211,6 +221,9 @@ func _complete_level() -> void:
 		else:
 			var region: Dictionary = Regions.get_region_by_id(event["region_id"])
 			messages.append("🗺 %s %s: +%d Seeds" % [region["name"], event["transition"], event["reward_seeds"]])
+			if event["transition"] == "completion":
+				AudioManager.play_event("region-complete")
+				AudioManager.play_signature("region-complete")
 		LevelFlow.dismiss_milestone()
 
 	_check_achievements()
@@ -219,6 +232,12 @@ func _complete_level() -> void:
 
 func _on_next_level_pressed() -> void:
 	playing_level = int(GameState.data["highest_unlocked_level"])
+	_generate()
+
+## Public entry point for other screens (LevelsView) to jump straight to a
+## specific level -- e.g. replaying a completed one.
+func load_level(level: int) -> void:
+	playing_level = level
 	_generate()
 
 func _rebuild_field_notes() -> void:
@@ -246,6 +265,7 @@ func _check_achievements() -> void:
 	for achievement_id in newly_unlocked:
 		var achievement: Variant = Achievements.get_achievement_by_id(achievement_id)
 		if achievement != null:
+			AudioManager.play_event("achievement-unlocked")
 			_update_status("🏆 Achievement unlocked: %s!" % achievement["name"])
 
 func _update_status(message: String) -> void:

@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8x6afrf4tmtp"
-valid=false
+uid="uid://bpjfwwdvul2te"
+path="res://.godot/imported/bg_nature.jpg-793726ca9c98bf072f9ea79effaf3287.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/backgrounds/parchment-texture.png"
+source_file="res://assets/backgrounds/bg_nature.jpg"
+dest_files=["res://.godot/imported/bg_nature.jpg-793726ca9c98bf072f9ea79effaf3287.ctex"]
 
 [params]
 

@@ -72,10 +72,7 @@ static func default_data() -> Dictionary:
 		"sfx_muted": false,
 
 		# Onboarding (src/onboarding.ts)
-		"onboarding_seen": {
-			"version": 1,
-			"dismissed": {},
-		},
+		"onboarding_seen": Onboarding.default_seen(),
 	}
 
 ## Backfills any field missing from a loaded (or partial) save onto a fresh

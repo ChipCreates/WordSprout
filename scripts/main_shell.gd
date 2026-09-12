@@ -1,0 +1,125 @@
+extends Control
+
+## Godot equivalent of App.tsx's primary navigation: 5 tabs (Play, Levels,
+## Garden, Trophies, Field Kit), swapped by visibility rather than
+## instantiate/free so each tab keeps its own state across switches (the
+## puzzle screen keeps its in-progress board, the garden screen keeps its
+## scroll position, etc.) -- matching the original's single-page-app model
+## more closely than a scene-reload-per-tab approach would.
+##
+## Level-gating from the original's onboarding.ts: Garden locked until
+## highest_unlocked_level >= GARDEN_UNLOCK_LEVEL (3), Trophies locked until
+## >= STORE_AND_TROPHIES_UNLOCK_LEVEL (5). Field Kit and Play/Levels are
+## always reachable.
+##
+## NOT YET BUILT: Settings/About/Store utility views (secondary nav, no
+## gear/store icon wired yet) and the onboarding coachmark sequence -- both
+## still to come in this same phase.
+
+const TAB_SCENES := {
+	"play": "res://scenes/puzzle.tscn",
+	"levels": "res://scenes/levels_view.tscn",
+	"garden": "res://scenes/garden.tscn",
+	"trophies": "res://scenes/trophies_view.tscn",
+	"field_kit": "res://scenes/field_kit_view.tscn",
+}
+const TAB_ORDER := ["play", "levels", "garden", "trophies", "field_kit"]
+const TAB_ICONS := {
+	"play": "res://assets/navigation/play.webp",
+	"levels": "res://assets/navigation/levels.webp",
+	"garden": "res://assets/navigation/garden.webp",
+	"trophies": "res://assets/navigation/trophies.webp",
+	"field_kit": "res://assets/navigation/field-kit.webp",
+}
+const TAB_LABELS := {
+	"play": "Play", "levels": "Levels", "garden": "Garden",
+	"trophies": "Trophies", "field_kit": "Field Kit",
+}
+
+@onready var content_container: Control = $VBox/Content
+@onready var nav_bar: HBoxContainer = $VBox/NavBar
+@onready var lock_status_label: Label = $VBox/LockStatusLabel
+@onready var coachmark_banner: PanelContainer = $VBox/CoachmarkBanner
+@onready var coachmark_title: Label = $VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow/CoachmarkText/CoachmarkTitle
+@onready var coachmark_body: Label = $VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow/CoachmarkText/CoachmarkBody
+@onready var coachmark_dismiss: Button = $VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow/CoachmarkDismiss
+
+var tab_instances: Dictionary = {}
+var nav_buttons: Dictionary = {}
+var active_tab: String = "play"
+
+func _ready() -> void:
+	for tab_id in TAB_ORDER:
+		var instance: Control = load(TAB_SCENES[tab_id]).instantiate()
+		instance.visible = false
+		content_container.add_child(instance)
+		tab_instances[tab_id] = instance
+
+		var button := Button.new()
+		button.text = TAB_LABELS[tab_id]
+		button.toggle_mode = true
+		var icon: Texture2D = load(TAB_ICONS[tab_id])
+		if icon != null:
+			button.icon = icon
+		button.pressed.connect(_select_tab.bind(tab_id))
+		nav_bar.add_child(button)
+		nav_buttons[tab_id] = button
+
+	tab_instances["levels"].level_selected.connect(_on_level_selected)
+	for tab_id in ["garden", "trophies", "field_kit"]:
+		tab_instances[tab_id].visibility_changed.connect(_make_rebuild_callback(tab_id))
+
+	coachmark_dismiss.pressed.connect(_on_coachmark_dismissed)
+
+	_update_gating()
+	_select_tab("play")
+	_refresh_coachmark()
+
+func _refresh_coachmark() -> void:
+	var levels_completed: int = GameState.data["completed_levels"].size()
+	var step: Variant = Onboarding.next_step(levels_completed, GameState.data["onboarding_seen"])
+	if step == null:
+		coachmark_banner.visible = false
+		return
+	coachmark_title.text = step["title"]
+	coachmark_body.text = step["body"]
+	coachmark_banner.visible = true
+
+func _on_coachmark_dismissed() -> void:
+	var levels_completed: int = GameState.data["completed_levels"].size()
+	var step: Variant = Onboarding.next_step(levels_completed, GameState.data["onboarding_seen"])
+	if step == null:
+		return
+	GameState.data["onboarding_seen"] = Onboarding.dismiss_step(GameState.data["onboarding_seen"], step["id"])
+	_refresh_coachmark()
+
+func _make_rebuild_callback(tab_id: String) -> Callable:
+	return func():
+		if tab_instances[tab_id].visible:
+			tab_instances[tab_id]._rebuild()
+
+func _update_gating() -> void:
+	var highest_unlocked: int = int(GameState.data.get("highest_unlocked_level", 1))
+	nav_buttons["garden"].disabled = highest_unlocked < Onboarding.GARDEN_UNLOCK_LEVEL
+	nav_buttons["trophies"].disabled = highest_unlocked < Onboarding.STORE_AND_TROPHIES_UNLOCK_LEVEL
+
+func _select_tab(tab_id: String) -> void:
+	_update_gating()
+	if nav_buttons[tab_id].disabled:
+		var needed: int = Onboarding.GARDEN_UNLOCK_LEVEL if tab_id == "garden" else Onboarding.STORE_AND_TROPHIES_UNLOCK_LEVEL
+		lock_status_label.text = "🔒 Unlocks at level %d" % needed
+		AudioManager.play_event("invalid")
+		return
+	lock_status_label.text = ""
+	if tab_id != active_tab:
+		AudioManager.play_event("navigation")
+
+	for id in TAB_ORDER:
+		tab_instances[id].visible = (id == tab_id)
+		nav_buttons[id].button_pressed = (id == tab_id)
+	active_tab = tab_id
+	_refresh_coachmark()
+
+func _on_level_selected(level: int) -> void:
+	tab_instances["play"].load_level(level)
+	_select_tab("play")

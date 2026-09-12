@@ -58,6 +58,7 @@ static func water_plant(plant_id: String, plant_name: String, now: int = -1) -> 
 	var last_watered: int = int(watered_timestamps.get(plant_id, 0))
 	if now - last_watered < GardenCare.GARDEN_WATERING_COOLDOWN_MS:
 		return { "success": false, "message": "This plant is already hydrated. Come back in 2 hours!", "bloomed": false }
+	AudioManager.play_event("watering")
 
 	var current_growth: float = _current_growth(plant_id)
 	var new_growth: float = min(100, current_growth + GROWTH_INCREMENT)
@@ -79,6 +80,7 @@ static func fertilize_plant(plant_id: String, plant_name: String) -> Dictionary:
 	var fertilizer_cost: int = Economy.get_plant_economy(plant)["fertilizer_cost"] if plant != null else Economy.MIN_FERTILIZER_COST
 	if int(GameState.data.get("seeds", 0)) < fertilizer_cost:
 		return { "success": false, "message": "Not enough Seeds for Botanical Fertilizer! (Costs %d Seeds) 🌱" % fertilizer_cost, "bloomed": false }
+	AudioManager.play_event("fertilizing")
 	GameState.data["seeds"] = int(GameState.data["seeds"]) - fertilizer_cost
 
 	var new_growth: float = min(100, current_growth + GROWTH_INCREMENT)
@@ -95,6 +97,9 @@ static func _apply_bloom_if_crossed(plant_id: String, plant_name: String, previo
 		var bounty: int = Economy.get_plant_economy(plant)["bloom_bounty"] if plant != null else Economy.STARTER_BLOOM_BOUNTY
 		GameState.data["seeds"] = int(GameState.data.get("seeds", 0)) + bounty
 		record_plant_bloom({ "plant_id": plant_id, "plant_name": plant_name, "tier": tier, "bounty": bounty })
+		AudioManager.play_event("bloom")
+		if BloomEvents.bloom_intensity(tier) == "exceptional":
+			AudioManager.play_signature("major-bloom")
 		return { "success": true, "message": "🎉 %s bloomed! +%d Seeds" % [plant_name, bounty], "bloomed": true }
 	return { "success": true, "message": growth_message, "bloomed": false }
 
@@ -109,6 +114,7 @@ static func treat_plant(plant_id: String) -> bool:
 		return false
 	GameState.data["remedy_charges"] = max(0, remedy_charges - 1)
 	GameState.data["afflictions"] = PlantAffliction.clear_affliction(afflictions, plant_id)
+	AudioManager.play_event("remedy-applied")
 	return true
 
 static func compost_plant(plant_id: String) -> bool:
@@ -160,6 +166,7 @@ static func water_all_ready(now: int = -1) -> Dictionary:
 	GameState.data["watered_timestamps"] = watered_timestamps
 	GameState.data["growth_by_plant"] = growth_by_plant
 	GameState.record_field_note_event({ "kind": "plant_watered" })
+	AudioManager.play_event("watering")
 	if bloom_count > 0:
 		GameState.data["seeds"] = int(GameState.data.get("seeds", 0)) + total_bounty
 		var tiers: Array = []
@@ -168,6 +175,11 @@ static func water_all_ready(now: int = -1) -> Dictionary:
 		register_blooms(tiers)
 		bloom_event_queue.append_array(BloomEvents.make_bloom_events(bloomed_occurrences))
 		GameState.record_field_note_event({ "kind": "plant_bloomed" })
+		AudioManager.play_event("bloom")
+		for tier in tiers:
+			if BloomEvents.bloom_intensity(tier) == "exceptional":
+				AudioManager.play_signature("major-bloom")
+				break
 
 	return { "watered": ready_plants.size(), "bloomed": bloom_count, "seeds": total_bounty }
 

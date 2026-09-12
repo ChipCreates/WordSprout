@@ -15,9 +15,9 @@ const CARD_IMAGE_SIZE := 96.0
 
 func _ready() -> void:
 	water_all_button.pressed.connect(_on_water_all_pressed)
-	_refresh()
+	_rebuild()
 
-func _refresh() -> void:
+func _rebuild() -> void:
 	_update_header("")
 	_rebuild_plant_list()
 
