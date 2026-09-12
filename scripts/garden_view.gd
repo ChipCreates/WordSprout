@@ -15,6 +15,7 @@ const CARD_IMAGE_SIZE := 96.0
 
 func _ready() -> void:
 	water_all_button.pressed.connect(_on_water_all_pressed)
+	water_all_button.tooltip_text = "Water every plant that is ready."
 	_rebuild()
 
 func _rebuild() -> void:
@@ -25,6 +26,7 @@ func _update_header(message: String) -> void:
 	if message != "":
 		status_label.text = message
 	seeds_label.text = "🌰 %d Seeds   🌿 %d Remedy" % [int(GameState.data.get("seeds", 0)), int(GameState.data.get("remedy_charges", 0))]
+	seeds_label.tooltip_text = "Inventory: %d seeds and %d garden remedies." % [int(GameState.data.get("seeds", 0)), int(GameState.data.get("remedy_charges", 0))]
 
 func _drain_bloom_messages() -> String:
 	if GardenManager.bloom_event_queue.is_empty():

@@ -28,6 +28,7 @@ theme_override_constants/separation = 14
 
 [node name="Heading" type="Label" parent="SettingsCard/Margin/Column"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.86, 0.5, 1)
 theme_override_font_sizes/font_size = 28
 text = "Accessibility"
 
@@ -74,6 +75,7 @@ tooltip_text = "Move through celebration cards without waiting for a timed hold.
 
 [node name="AudioHeading" type="Label" parent="SettingsCard/Margin/Column"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.85, 0.48, 1)
 theme_override_font_sizes/font_size = 22
 text = "Audio"
 

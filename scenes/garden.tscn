@@ -25,6 +25,7 @@ theme_override_constants/separation = 12
 
 [node name="TitleLabel" type="Label" parent="Margin/VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.86, 0.5, 1)
 theme_override_font_sizes/font_size = 28
 text = "The Garden"
 
@@ -35,12 +36,14 @@ text = "🌰 0 Seeds   🌿 0 Remedy"
 
 [node name="StatusLabel" type="Label" parent="Margin/VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.88, 0.54, 1)
 modulate = Color(1, 1, 1, 0.75)
 text = ""
 
 [node name="WaterAllButton" type="Button" parent="Margin/VBox"]
 layout_mode = 2
 size_flags_horizontal = 0
+theme_override_colors/font_color = Color(0.95, 0.98, 0.82, 1)
 text = "💧 Water All Ready"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="Margin/VBox"]

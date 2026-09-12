@@ -5,8 +5,8 @@ extends Control
 
 signal level_selected(level: int)
 
-@onready var region_list: VBoxContainer = $Margin/ScrollContainer/RegionList
-@onready var map_scroll: ScrollContainer = $Margin/ScrollContainer
+@onready var region_list: VBoxContainer = $Margin/Content/ScrollContainer/RegionList
+@onready var map_scroll: ScrollContainer = $Margin/Content/ScrollContainer
 
 func _ready() -> void:
 	_rebuild()
