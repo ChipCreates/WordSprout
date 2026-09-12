@@ -63,6 +63,12 @@ func add_found_path(word: String, path: Array, color: Color) -> void:
 			else:
 				final_tile.play_found_final()
 
+func show_hint(path: Array) -> void:
+	for cell in path:
+		var tile: BoardTile = _tiles.get(cell)
+		if tile != null:
+			tile.play_hint()
+
 func _cell_at(local_pos: Vector2) -> Vector2i:
 	return Vector2i(int(floor(local_pos.x / CELL_SIZE)), int(floor(local_pos.y / CELL_SIZE)))
 

@@ -81,6 +81,10 @@ layout_mode = 2
 visible = false
 text = "Next Level ▶"
 
+[node name="HintButton" type="Button" parent="Margin/VBox/HBox/Sidebar"]
+layout_mode = 2
+text = "Hint"
+
 [node name="FieldKit" type="VBoxContainer" parent="Margin/VBox/HBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(220, 0)

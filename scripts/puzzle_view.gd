@@ -12,8 +12,8 @@ extends Control
 ## CategoryLoader.validate_word) and isn't a target counts as a bonus find
 ## too -- not just the pre-placed candidates.
 ##
-## NOT YET WIRED: hints/powerup activation (hint_used_this_level is always
-## false until Powerups gets a real activation UI). Completion celebrations
+## NOT YET WIRED: the remaining tactical powerup activation UI. The basic
+## target-path hint is available directly on this screen. Completion celebrations
 ## are emitted as domain events and sequenced by PresentationLayer.
 
 @onready var background: TextureRect = $Background
@@ -25,6 +25,7 @@ extends Control
 @onready var status_label: Label = $Margin/VBox/StatusLabel
 @onready var new_puzzle_button: Button = $Margin/VBox/HBox/Sidebar/NewPuzzleButton
 @onready var next_level_button: Button = $Margin/VBox/HBox/Sidebar/NextLevelButton
+@onready var hint_button: Button = $Margin/VBox/HBox/Sidebar/HintButton
 @onready var field_notes_list: VBoxContainer = $Margin/VBox/HBox/FieldKit/FieldNotesList
 
 const MODE := "standard"
@@ -63,8 +64,10 @@ func _apply_reading_style(label: Label, base_size: int = 0) -> void:
 func _ready() -> void:
 	new_puzzle_button.pressed.connect(_generate)
 	next_level_button.pressed.connect(_on_next_level_pressed)
+	hint_button.pressed.connect(_on_hint_pressed)
 	new_puzzle_button.tooltip_text = "Start a new word puzzle."
 	next_level_button.tooltip_text = "Open the next unlocked level."
+	hint_button.tooltip_text = "Highlight the path of the first unfound target word."
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	playing_level = int(GameState.data.get("highest_unlocked_level", 1))
 	_generate()
@@ -75,6 +78,7 @@ func _generate() -> void:
 	hint_used_this_level = false
 	level_complete = false
 	next_level_button.visible = false
+	hint_button.disabled = false
 
 	# Region tuning layers on top of the player's own mode -- never replaces
 	# it (see RegionTuning.get_region_puzzle_difficulty).
@@ -295,6 +299,36 @@ func _complete_level() -> void:
 func _on_next_level_pressed() -> void:
 	playing_level = int(GameState.data["highest_unlocked_level"])
 	_generate()
+
+func _on_hint_pressed() -> void:
+	if board_view == null or level_complete:
+		return
+	for target in puzzle.get("target_words", []):
+		var word := str(target)
+		if found_words.has(word):
+			continue
+		var path := _path_for_word(word)
+		if path.is_empty():
+			_update_status("Hint unavailable for %s" % word)
+			return
+		hint_used_this_level = true
+		hint_button.disabled = true
+		board_view.show_hint(path)
+		AudioManager.play_event("hint-used")
+		Haptics.pulse("hint")
+		_update_status("Hint: follow the highlighted path for %s" % word)
+		return
+
+func _path_for_word(word: String) -> Array:
+	var placement: Dictionary = puzzle.get("placements", {}).get(word, {})
+	if placement.is_empty():
+		return []
+	var path: Array = []
+	var start := Vector2i(int(placement.get("col", 0)), int(placement.get("row", 0)))
+	var step := Vector2i(int(placement.get("dc", 0)), int(placement.get("dr", 0)))
+	for index in range(word.length()):
+		path.append(start + step * index)
+	return path
 
 ## Public entry point for other screens (LevelsView) to jump straight to a
 ## specific level -- e.g. replaying a completed one.
