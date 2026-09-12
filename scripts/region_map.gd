@@ -7,6 +7,7 @@ var _region: Dictionary = {}
 var _highest_unlocked := 1
 var _completed: Array = []
 var _node_positions: Array[Vector2] = []
+var _route_progress := 1.0
 
 func setup(region: Dictionary, highest_unlocked: int, completed: Array) -> void:
 	_region = region
@@ -15,6 +16,7 @@ func setup(region: Dictionary, highest_unlocked: int, completed: Array) -> void:
 	for child in get_children():
 		child.queue_free()
 	_node_positions.clear()
+	_route_progress = 1.0 if bool(GameState.data.get("reduced_motion", false)) else 0.0
 	var count: int = int(region["end"]) - int(region["start"]) + 1
 	var columns := 5
 	var rows := ceili(float(count) / columns)
@@ -37,12 +39,34 @@ func setup(region: Dictionary, highest_unlocked: int, completed: Array) -> void:
 		if not button.disabled:
 			button.pressed.connect(level_selected.emit.bind(level))
 		add_child(button)
+	if not bool(GameState.data.get("reduced_motion", false)):
+		var route_tween := create_tween()
+		route_tween.tween_property(self, "_route_progress", 1.0, 0.65)
+		for index in range(get_child_count()):
+			var node_button: Button = get_child(index)
+			node_button.modulate = Color(1, 1, 1, 0)
+			node_button.scale = Vector2(0.82, 0.82)
+			var reveal := create_tween()
+			reveal.tween_interval(0.12 + index * 0.025)
+			reveal.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			reveal.tween_property(node_button, "modulate", Color.WHITE, 0.16)
+			reveal.parallel().tween_property(node_button, "scale", Vector2.ONE, 0.22)
 	queue_redraw()
 
 func _draw() -> void:
 	if _node_positions.size() > 1:
 		var route_color := Color("#ffffff") if bool(GameState.data.get("high_contrast", false)) else Color("#79a968")
-		draw_polyline(PackedVector2Array(_node_positions), route_color, 4.0, true)
+		var visible_points := PackedVector2Array()
+		var segment_count := _node_positions.size() - 1
+		var visible_segments := clampf(_route_progress * segment_count, 0.0, float(segment_count))
+		var whole_segments := int(floor(visible_segments))
+		for index in range(whole_segments + 1):
+			visible_points.append(_node_positions[index])
+		if whole_segments < segment_count:
+			var remainder := visible_segments - whole_segments
+			visible_points.append(_node_positions[whole_segments].lerp(_node_positions[whole_segments + 1], remainder))
+		if visible_points.size() > 1:
+			draw_polyline(visible_points, route_color, 4.0, true)
 	for index in range(_node_positions.size()):
 		var node_color := Color("#ffffff") if bool(GameState.data.get("high_contrast", false)) else Color("#d5ae55")
 		if int(_region["start"]) + index > _highest_unlocked:
