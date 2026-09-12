@@ -1,22 +1,25 @@
 class_name PuzzleBoardView
 extends Control
 
-## Renders a word-search grid and handles click-drag selection along the 8
-## legal straight-line directions (horizontal, vertical, diagonal). Emits
-## word_selected with the dragged letters and the cell path so the owning
-## screen can classify it via WordSelection.
+## Scene-backed word-search board. It preserves the old adapter API while
+## making each cell an addressable Tile scene with its own feedback hooks.
 
 signal word_selected(word: String, path: Array)
 
 const CELL_SIZE := 48.0
-const FONT_SIZE := 22
 
 var grid: Array = []
-var grid_size: int = 0
+var grid_size := 0
 var found_paths: Array = []
 var selecting := false
-var start_cell: Vector2i
+var start_cell := Vector2i.ZERO
 var current_path: Array = []
+var _pointer_id := -1
+var _tiles: Dictionary = {}
+var _visual_set: TileVisualSet = preload("res://resources/visuals/default_tile_visual_set.tres")
+var _tile_scene: PackedScene = preload("res://scenes/board_tile.tscn")
+
+@onready var tile_grid: GridContainer = $TileGrid
 
 func setup(new_grid: Array) -> void:
 	grid = new_grid
@@ -24,24 +27,38 @@ func setup(new_grid: Array) -> void:
 	found_paths = []
 	current_path = []
 	selecting = false
+	_pointer_id = -1
+	_tiles.clear()
+	for child in tile_grid.get_children():
+		child.queue_free()
+	tile_grid.columns = grid_size
 	custom_minimum_size = Vector2(grid_size * CELL_SIZE, grid_size * CELL_SIZE)
-	queue_redraw()
+	tile_grid.custom_minimum_size = custom_minimum_size
+	for row in range(grid_size):
+		for col in range(grid_size):
+			var tile: BoardTile = _tile_scene.instantiate()
+			tile_grid.add_child(tile)
+			tile.configure(str(grid[row][col]), Vector2i(col, row), _visual_set)
+			_tiles[Vector2i(col, row)] = tile
 
 func add_found_path(word: String, path: Array, color: Color) -> void:
-	found_paths.append({ "word": word, "cells": path, "color": color })
-	queue_redraw()
+	found_paths.append({"word": word, "cells": path, "color": color})
+	for index in range(path.size()):
+		var tile: BoardTile = _tiles.get(path[index])
+		if tile == null:
+			continue
+		var delay := _visual_set.found_stagger_seconds * index
+		if delay > 0.0:
+			get_tree().create_timer(delay).timeout.connect(tile.set_found.bind(color), CONNECT_ONE_SHOT)
+		else:
+			tile.set_found(color)
 
 func _cell_at(local_pos: Vector2) -> Vector2i:
-	var col := int(floor(local_pos.x / CELL_SIZE))
-	var row := int(floor(local_pos.y / CELL_SIZE))
-	return Vector2i(col, row)
+	return Vector2i(int(floor(local_pos.x / CELL_SIZE)), int(floor(local_pos.y / CELL_SIZE)))
 
 func _in_bounds(cell: Vector2i) -> bool:
 	return cell.x >= 0 and cell.x < grid_size and cell.y >= 0 and cell.y < grid_size
 
-## Builds the straight-line cell path from start to end, in one of the 8
-## legal directions. If end isn't aligned with start on any of those, the
-## previous path is kept (drag simply doesn't extend/shrink this frame).
 func _line_path(start: Vector2i, end: Vector2i) -> Array:
 	var dr := end.y - start.y
 	var dc := end.x - start.x
@@ -60,50 +77,56 @@ func _line_path(start: Vector2i, end: Vector2i) -> Array:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			var cell := _cell_at(event.position)
-			if _in_bounds(cell):
-				selecting = true
-				start_cell = cell
-				current_path = [cell]
-				queue_redraw()
-		elif selecting:
-			selecting = false
-			if current_path.size() > 0:
-				word_selected.emit(_path_word(current_path), current_path.duplicate())
-			current_path = []
-			queue_redraw()
-	elif event is InputEventMouseMotion and selecting:
-		var cell := _cell_at(event.position)
-		if _in_bounds(cell):
-			current_path = _line_path(start_cell, cell)
-			queue_redraw()
+			_begin_pointer(0, event.position)
+		else:
+			_end_pointer(0)
+	elif event is InputEventMouseMotion and selecting and _pointer_id == 0:
+		_update_pointer(event.position)
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			_begin_pointer(event.index, event.position)
+		elif selecting and _pointer_id == event.index:
+			_end_pointer(event.index)
+	elif event is InputEventScreenDrag and selecting and _pointer_id == event.index:
+		_update_pointer(event.position)
+
+func _begin_pointer(pointer_id: int, position: Vector2) -> void:
+	if selecting:
+		return
+	var cell := _cell_at(position)
+	if not _in_bounds(cell):
+		return
+	selecting = true
+	_pointer_id = pointer_id
+	start_cell = cell
+	current_path = [cell]
+	_update_tile_selection()
+
+func _update_pointer(position: Vector2) -> void:
+	if not selecting:
+		return
+	var cell := _cell_at(position)
+	if _in_bounds(cell):
+		current_path = _line_path(start_cell, cell)
+		_update_tile_selection()
+
+func _end_pointer(pointer_id: int) -> void:
+	if not selecting or _pointer_id != pointer_id:
+		return
+	selecting = false
+	_pointer_id = -1
+	if not current_path.is_empty():
+		word_selected.emit(_path_word(current_path), current_path.duplicate())
+	current_path = []
+	_update_tile_selection()
+
+func _update_tile_selection() -> void:
+	for cell in _tiles:
+		var tile: BoardTile = _tiles[cell]
+		tile.set_selected(selecting and current_path.has(cell))
 
 func _path_word(path: Array) -> String:
-	var s := ""
+	var result := ""
 	for cell in path:
-		s += grid[cell.y][cell.x]
-	return s
-
-func _draw() -> void:
-	var font := ThemeDB.fallback_font
-	for row in range(grid_size):
-		for col in range(grid_size):
-			var rect := Rect2(col * CELL_SIZE, row * CELL_SIZE, CELL_SIZE, CELL_SIZE)
-			draw_rect(rect, Color(0.11, 0.18, 0.13, 1.0), true)
-			draw_rect(rect, Color(0.3, 0.42, 0.32, 1.0), false, 1.0)
-
-	for found in found_paths:
-		_draw_path_highlight(found["cells"], found["color"])
-	if selecting and current_path.size() > 0:
-		_draw_path_highlight(current_path, Color(1, 1, 1, 0.35))
-
-	for row in range(grid_size):
-		for col in range(grid_size):
-			var letter: String = grid[row][col]
-			var pos := Vector2(col * CELL_SIZE + CELL_SIZE * 0.32, row * CELL_SIZE + CELL_SIZE * 0.68)
-			draw_string(font, pos, letter, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
-
-func _draw_path_highlight(cells: Array, color: Color) -> void:
-	for cell in cells:
-		var rect := Rect2(cell.x * CELL_SIZE, cell.y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
-		draw_rect(rect, color, true)
+		result += str(grid[cell.y][cell.x])
+	return result

@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle_board_view.gd" id="1_board"]
+
+[node name="PuzzleBoardView" type="Control"]
+mouse_filter = 0
+script = ExtResource("1_board")
+
+[node name="TileGrid" type="GridContainer" parent="."]
+layout_mode = 0
+mouse_filter = 2
+

@@ -30,12 +30,14 @@ var _playlist: Array[String] = []
 var _track_index := 0
 
 func _ready() -> void:
+	_ensure_audio_buses()
 	_music_player = AudioStreamPlayer.new()
-	_music_player.bus = "Master"
+	_music_player.bus = "Music"
 	add_child(_music_player)
 	_music_player.finished.connect(_play_next_ambient_track)
 
 	_signature_player = AudioStreamPlayer.new()
+	_signature_player.bus = "Celebration"
 	add_child(_signature_player)
 
 	for i in range(SFX_POOL_SIZE):
@@ -53,6 +55,25 @@ func _apply_volume_settings() -> void:
 	var music_volume: float = GameState.data.get("music_volume", 1.0)
 	_music_player.volume_db = linear_to_db(music_volume) if not music_muted else -80.0
 	_signature_player.volume_db = _music_player.volume_db
+
+func _ensure_audio_buses() -> void:
+	var buses := {
+		"Music": "Master",
+		"Ambience": "Master",
+		"UI": "Master",
+		"Gameplay": "Master",
+		"Tile": "Gameplay",
+		"Word": "Gameplay",
+		"Celebration": "Master",
+		"Environmental": "Ambience",
+	}
+	for bus_name in buses:
+		var bus_index := AudioServer.get_bus_index(bus_name)
+		if bus_index < 0:
+			AudioServer.add_bus()
+			bus_index = AudioServer.get_bus_count() - 1
+			AudioServer.set_bus_name(bus_index, bus_name)
+		AudioServer.set_bus_send(bus_index, buses[bus_name])
 
 func _play_next_ambient_track() -> void:
 	if _playlist.is_empty():
@@ -76,7 +97,9 @@ func play_event(event: String) -> void:
 		return
 	var player: AudioStreamPlayer = _sfx_pool[_sfx_cursor]
 	_sfx_cursor = (_sfx_cursor + 1) % _sfx_pool.size()
+	player.bus = "Word" if event.contains("found") or event == "duplicate" else "UI"
 	player.volume_db = linear_to_db(GameState.data.get("sfx_volume", 1.0))
+	player.pitch_scale = randf_range(0.96, 1.04)
 	player.stream = stream
 	player.play()
 

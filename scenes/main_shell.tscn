@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/main_shell.gd" id="1_shell"]
+[ext_resource type="Script" path="res://scripts/presentation_layer.gd" id="2_presentation"]
 
 [node name="MainShell" type="Control"]
 layout_mode = 3
@@ -65,3 +66,51 @@ text = ""
 layout_mode = 2
 theme_override_constants/separation = 4
 alignment = 1
+
+[node name="PresentationLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_presentation")
+
+[node name="Center" type="CenterContainer" parent="PresentationLayer"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -60.0
+offset_right = 180.0
+offset_bottom = 60.0
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="PresentationLayer/Center"]
+custom_minimum_size = Vector2(360, 120)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="PresentationLayer/Center/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 22
+
+[node name="Body" type="VBoxContainer" parent="PresentationLayer/Center/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="PresentationLayer/Center/Card/Margin/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+text = "Level complete"
+
+[node name="Detail" type="Label" parent="PresentationLayer/Center/Card/Margin/Body"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "+0 Seeds"

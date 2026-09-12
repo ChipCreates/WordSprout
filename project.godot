@@ -20,6 +20,7 @@ config/icon="res://assets/branding/app-icon.png"
 GameState="*res://autoload/game_state.gd"
 AudioManager="*res://autoload/audio_manager.gd"
 MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
+PresentationBus="*res://scripts/presentation_bus.gd"
 
 [editor_plugins]
 

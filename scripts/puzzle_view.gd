@@ -105,7 +105,7 @@ func _generate() -> void:
 func _rebuild_board() -> void:
 	if board_view:
 		board_view.queue_free()
-	board_view = PuzzleBoardView.new()
+	board_view = preload("res://scenes/puzzle_board_view.tscn").instantiate()
 	board_view.word_selected.connect(_on_word_selected)
 	board_container.add_child(board_view)
 	board_container.move_child(board_view, 0)
@@ -172,6 +172,14 @@ func _on_word_selected(word: String, path: Array) -> void:
 		found_words[found_word] = found_word
 		var color := Color(TARGET_COLORS[found_words.size() % TARGET_COLORS.size()])
 		board_view.add_found_path(found_word, path, color)
+		PresentationBus.emit_event("word_found", {
+			"word": found_word,
+			"kind": "target",
+			"path": path.duplicate(),
+			"color": color,
+			"diagonal": is_diagonal,
+			"reverse": found_word != word,
+		})
 		if word_labels.has(found_word):
 			word_labels[found_word].add_theme_color_override("font_color", color)
 			word_labels[found_word].text = "✓ " + found_word
@@ -182,6 +190,14 @@ func _on_word_selected(word: String, path: Array) -> void:
 		AudioManager.play_event("bonus-found")
 		found_words[found_word] = found_word
 		board_view.add_found_path(found_word, path, Color(BONUS_COLOR))
+		PresentationBus.emit_event("word_found", {
+			"word": found_word,
+			"kind": "bonus",
+			"path": path.duplicate(),
+			"color": Color(BONUS_COLOR),
+			"diagonal": is_diagonal,
+			"reverse": found_word != word,
+		})
 		if bonus_word_labels.has(found_word):
 			bonus_word_labels[found_word].modulate = Color(BONUS_COLOR)
 			bonus_word_labels[found_word].text = "✓ " + found_word
@@ -225,6 +241,13 @@ func _complete_level() -> void:
 				AudioManager.play_event("region-complete")
 				AudioManager.play_signature("region-complete")
 		LevelFlow.dismiss_milestone()
+	PresentationBus.emit_event("puzzle_completed", {
+		"level": playing_level,
+		"category": puzzle["category"],
+		"seeds_earned": result["seeds_earned"],
+		"bonus_words": bonus_words_this_level,
+		"messages": messages,
+	})
 
 	_check_achievements()
 	_update_status(" · ".join(messages))
@@ -266,6 +289,7 @@ func _check_achievements() -> void:
 		var achievement: Variant = Achievements.get_achievement_by_id(achievement_id)
 		if achievement != null:
 			AudioManager.play_event("achievement-unlocked")
+			PresentationBus.emit_event("achievement_unlocked", {"achievement": achievement})
 			_update_status("🏆 Achievement unlocked: %s!" % achievement["name"])
 
 func _update_status(message: String) -> void:

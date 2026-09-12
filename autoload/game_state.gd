@@ -70,6 +70,10 @@ static func default_data() -> Dictionary:
 		"sfx_volume": 1.0,
 		"music_muted": false,
 		"sfx_muted": false,
+		"reduced_motion": false,
+		"particles_enabled": true,
+		"high_contrast": false,
+		"large_text": false,
 
 		# Onboarding (src/onboarding.ts)
 		"onboarding_seen": Onboarding.default_seen(),
