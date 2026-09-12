@@ -64,6 +64,7 @@ func _generate() -> void:
 	# it (see RegionTuning.get_region_puzzle_difficulty).
 	var region_id := RegionTuning.region_id_for_level(playing_level)
 	var region: Dictionary = Regions.get_region_by_id(region_id)
+	AudioManager.play_region_ambience(str(region.get("ambient_theme_key", region_id)))
 	var difficulty := RegionTuning.get_region_puzzle_difficulty(playing_level, MODE, region_id)
 	var target_count: int = difficulty["target_count"]
 	var bonus_count: int = difficulty["bonus_candidate_count"]

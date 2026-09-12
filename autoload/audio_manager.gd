@@ -16,6 +16,14 @@ const AMBIENT_TRACKS: Array[String] = [
 	"res://assets/sounds/background-music/quiet-quest.mp3",
 	"res://assets/sounds/background-music/word-search-zen.mp3",
 ]
+const REGION_AMBIENT_TRACKS := {
+	"glowing-grove": "res://assets/sounds/background-music/lotus-meditation.mp3",
+	"sunlit-falls": "res://assets/sounds/background-music/quiet-quest.mp3",
+	"crystal-conservatory": "res://assets/sounds/background-music/word-search-zen.mp3",
+	"mosswood-hollows": "res://assets/sounds/background-music/lotus-meditation.mp3",
+	"cloudreach-summit": "res://assets/sounds/background-music/quiet-quest.mp3",
+	"verdant-beyond": "res://assets/sounds/background-music/word-search-zen.mp3",
+}
 const SIGNATURE_TRACKS := {
 	"level-complete": "res://assets/sounds/background-music/music_level-complete.ogg",
 	"major-bloom": "res://assets/sounds/background-music/music_major-bloom.ogg",
@@ -30,6 +38,8 @@ var _sfx_pool: Array[AudioStreamPlayer] = []
 var _sfx_cursor := 0
 var _playlist: Array[String] = []
 var _track_index := 0
+var _region_ambient_key := ""
+var _ambient_crossfade: Tween
 var cue_set = DEFAULT_CUE_SET
 
 func _ready() -> void:
@@ -79,12 +89,33 @@ func _ensure_audio_buses() -> void:
 		AudioServer.set_bus_send(bus_index, buses[bus_name])
 
 func _play_next_ambient_track() -> void:
-	if _playlist.is_empty():
+	var track_path := ""
+	if _region_ambient_key != "":
+		track_path = str(REGION_AMBIENT_TRACKS.get(_region_ambient_key, ""))
+	elif not _playlist.is_empty():
+		track_path = _playlist[_track_index]
+		_track_index = (_track_index + 1) % _playlist.size()
+	if track_path == "":
 		return
-	var stream: AudioStream = load(_playlist[_track_index])
+	var stream: AudioStream = load(track_path)
 	_music_player.stream = stream
 	_music_player.play()
-	_track_index = (_track_index + 1) % _playlist.size()
+
+func play_region_ambience(region_key: String) -> void:
+	if not REGION_AMBIENT_TRACKS.has(region_key) or _region_ambient_key == region_key:
+		return
+	_region_ambient_key = region_key
+	if _music_player == null:
+		return
+	if _ambient_crossfade and _ambient_crossfade.is_valid():
+		_ambient_crossfade.kill()
+	var target_db := linear_to_db(float(GameState.data.get("music_volume", 1.0)))
+	if bool(GameState.data.get("music_muted", false)):
+		target_db = -80.0
+	_ambient_crossfade = create_tween()
+	_ambient_crossfade.tween_property(_music_player, "volume_db", -80.0, 0.35)
+	_ambient_crossfade.tween_callback(_play_next_ambient_track)
+	_ambient_crossfade.tween_property(_music_player, "volume_db", target_db, 0.5)
 
 ## Plays a one-shot SFX for a manifest event ("target-found", "bonus-found",
 ## "watering", etc. -- see AudioManifest.MANIFEST for the full list).
