@@ -1,16 +1,16 @@
 extends Control
 
-@onready var reduced_motion: CheckButton = $Margin/Column/ReducedMotion
-@onready var particles_enabled: CheckButton = $Margin/Column/ParticlesEnabled
-@onready var high_contrast: CheckButton = $Margin/Column/HighContrast
-@onready var color_blind_safe: CheckButton = $Margin/Column/ColorBlindSafe
-@onready var reading_friendly_text: CheckButton = $Margin/Column/ReadingFriendlyText
-@onready var large_text: CheckButton = $Margin/Column/LargeText
-@onready var no_timers: CheckButton = $Margin/Column/NoTimers
-@onready var music_muted: CheckButton = $Margin/Column/MusicMuted
-@onready var sfx_muted: CheckButton = $Margin/Column/SfxMuted
-@onready var music_volume: HSlider = $Margin/Column/MusicVolume
-@onready var sfx_volume: HSlider = $Margin/Column/SfxVolume
+@onready var reduced_motion: CheckButton = $SettingsCard/Margin/Column/ReducedMotion
+@onready var particles_enabled: CheckButton = $SettingsCard/Margin/Column/ParticlesEnabled
+@onready var high_contrast: CheckButton = $SettingsCard/Margin/Column/HighContrast
+@onready var color_blind_safe: CheckButton = $SettingsCard/Margin/Column/ColorBlindSafe
+@onready var reading_friendly_text: CheckButton = $SettingsCard/Margin/Column/ReadingFriendlyText
+@onready var large_text: CheckButton = $SettingsCard/Margin/Column/LargeText
+@onready var no_timers: CheckButton = $SettingsCard/Margin/Column/NoTimers
+@onready var music_muted: CheckButton = $SettingsCard/Margin/Column/MusicMuted
+@onready var sfx_muted: CheckButton = $SettingsCard/Margin/Column/SfxMuted
+@onready var music_volume: HSlider = $SettingsCard/Margin/Column/MusicVolume
+@onready var sfx_volume: HSlider = $SettingsCard/Margin/Column/SfxVolume
 
 func _ready() -> void:
 	reduced_motion.toggled.connect(_set_preference.bind("reduced_motion"))

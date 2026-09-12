@@ -9,77 +9,80 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1_settings")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="SettingsCard" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+
+[node name="Margin" type="MarginContainer" parent="SettingsCard"]
+layout_mode = 2
 theme_override_constants/margin_left = 32
 theme_override_constants/margin_top = 28
 theme_override_constants/margin_right = 32
 theme_override_constants/margin_bottom = 28
 
-[node name="Column" type="VBoxContainer" parent="Margin"]
+[node name="Column" type="VBoxContainer" parent="SettingsCard/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Heading" type="Label" parent="Margin/Column"]
+[node name="Heading" type="Label" parent="SettingsCard/Margin/Column"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "Accessibility"
 
-[node name="Intro" type="Label" parent="Margin/Column"]
+[node name="Intro" type="Label" parent="SettingsCard/Margin/Column"]
 layout_mode = 2
 autowrap_mode = 2
 modulate = Color(1, 1, 1, 0.8)
 text = "Adjust presentation feedback to make WordSprout comfortable to read and play."
 
-[node name="ReducedMotion" type="CheckButton" parent="Margin/Column"]
+[node name="ReducedMotion" type="CheckButton" parent="SettingsCard/Margin/Column"]
 layout_mode = 2
 text = "Reduced motion"
 tooltip_text = "Use simpler transitions and remove motion-heavy feedback."
 
-[node name="ParticlesEnabled" type="CheckButton" parent="Margin/Column"]
+[node name="ParticlesEnabled" type="CheckButton" parent="SettingsCard/Margin/Column"]
 layout_mode = 2
 text = "Particle effects"
 tooltip_text = "Show small procedural bursts when words are found."
 
-[node name="HighContrast" type="CheckButton" parent="Margin/Column"]
+[node name="HighContrast" type="CheckButton" parent="SettingsCard/Margin/Column"]
 layout_mode = 2
 text = "High contrast"
 tooltip_text = "Use stronger tile borders and non-color feedback."
 
-[node name="ColorBlindSafe" type="CheckButton" parent="Margin/Column"]
+[node name="ColorBlindSafe" type="CheckButton" parent="SettingsCard/Margin/Column"]
 layout_mode = 2
 text = "Color-blind-safe palette"
 tooltip_text = "Use high-separation colors for found-word paths."
 
-[node name="ReadingFriendlyText" type="CheckButton" parent="Margin/Column"]
+[node name="ReadingFriendlyText" type="CheckButton" parent="SettingsCard/Margin/Column"]
 layout_mode = 2
 text = "Reading-friendly text"
 tooltip_text = "Add extra spacing and slightly larger supporting text for easier reading."
 
-[node name="LargeText" type="CheckButton" parent="Margin/Column"]
+[node name="LargeText" type="CheckButton" parent="SettingsCard/Margin/Column"]
 layout_mode = 2
 text = "Large text"
 tooltip_text = "Increase puzzle glyphs, word lists, and celebration text."
 
-[node name="NoTimers" type="CheckButton" parent="Margin/Column"]
+[node name="NoTimers" type="CheckButton" parent="SettingsCard/Margin/Column"]
 layout_mode = 2
 text = "Skip timed celebration holds"
 tooltip_text = "Move through celebration cards without waiting for a timed hold."
 
-[node name="AudioHeading" type="Label" parent="Margin/Column"]
+[node name="AudioHeading" type="Label" parent="SettingsCard/Margin/Column"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Audio"
 
-[node name="MusicMuted" type="CheckButton" parent="Margin/Column"]
+[node name="MusicMuted" type="CheckButton" parent="SettingsCard/Margin/Column"]
 layout_mode = 2
 text = "Mute music"
 tooltip_text = "Turn background music on or off."
 
-[node name="MusicVolume" type="HSlider" parent="Margin/Column"]
+[node name="MusicVolume" type="HSlider" parent="SettingsCard/Margin/Column"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 max_value = 1.0
@@ -87,12 +90,12 @@ step = 0.05
 value = 1.0
 tooltip_text = "Music volume"
 
-[node name="SfxMuted" type="CheckButton" parent="Margin/Column"]
+[node name="SfxMuted" type="CheckButton" parent="SettingsCard/Margin/Column"]
 layout_mode = 2
 text = "Mute sound effects"
 tooltip_text = "Turn gameplay and interface sounds on or off."
 
-[node name="SfxVolume" type="HSlider" parent="Margin/Column"]
+[node name="SfxVolume" type="HSlider" parent="SettingsCard/Margin/Column"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 max_value = 1.0
