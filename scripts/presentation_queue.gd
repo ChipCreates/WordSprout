@@ -31,6 +31,7 @@ const KIND_ORDER := {
 	"region-transition": 1,
 	"milestone": 1,
 	"achievement": 2,
+	"reward-summary": 3,
 }
 
 ## Stable identity for a queued milestone/region event, so appends to an

@@ -54,6 +54,14 @@ func add_found_path(word: String, path: Array, color: Color) -> void:
 			get_tree().create_timer(delay).timeout.connect(tile.set_found.bind(color), CONNECT_ONE_SHOT)
 		else:
 			tile.set_found(color)
+	if not path.is_empty():
+		var final_tile: BoardTile = _tiles.get(path.back())
+		if final_tile != null:
+			var final_delay: float = _visual_set.found_stagger_seconds * max(0, path.size() - 1)
+			if final_delay > 0.0:
+				get_tree().create_timer(final_delay).timeout.connect(final_tile.play_found_final, CONNECT_ONE_SHOT)
+			else:
+				final_tile.play_found_final()
 
 func _cell_at(local_pos: Vector2) -> Vector2i:
 	return Vector2i(int(floor(local_pos.x / CELL_SIZE)), int(floor(local_pos.y / CELL_SIZE)))

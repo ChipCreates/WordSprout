@@ -2,7 +2,11 @@ extends Control
 
 ## Presentation coordinator: turns domain events into one deterministic,
 ## readable sequence without changing reward or queue semantics.
-const CELEBRATION_SCENE := preload("res://scenes/presentation_celebration.tscn")
+const LEVEL_COMPLETE_SCENE := preload("res://scenes/presentation/level_complete_celebration.tscn")
+const PROMOTION_SCENE := preload("res://scenes/presentation/botanist_promotion.tscn")
+const REGION_SCENE := preload("res://scenes/presentation/region_transition_celebration.tscn")
+const ACHIEVEMENT_SCENE := preload("res://scenes/presentation/achievement_celebration.tscn")
+const REWARD_SUMMARY_SCENE := preload("res://scenes/presentation/reward_summary.tscn")
 
 var _pending_achievements: Array = []
 var _sequence_active := false
@@ -42,7 +46,7 @@ func _run_sequence(events: Array) -> void:
 		_run_sequence(PresentationQueue.build_presentation_queue(remaining))
 
 func _present_event(event: Dictionary) -> void:
-	var card := CELEBRATION_SCENE.instantiate()
+	var card: Control = _scene_for_event(str(event.get("kind", ""))).instantiate()
 	$Center.add_child(card)
 	var kind := str(event.get("kind", ""))
 	match kind:
@@ -57,7 +61,24 @@ func _present_event(event: Dictionary) -> void:
 				AudioManager.play_signature("region-complete")
 		"achievement":
 			AudioManager.play_event("achievement-unlocked")
+		"reward-summary":
+			if int(event.get("bonus_words", 0)) > 0:
+				AudioManager.play_event("bonus-found")
 	card.present(event, 2.8 if kind == "level-complete" else 2.4)
 	await card.finished
 	LevelFlow.dismiss_presentation_event(event)
 	card.queue_free()
+
+func _scene_for_event(kind: String) -> PackedScene:
+	match kind:
+		"level-complete":
+			return LEVEL_COMPLETE_SCENE
+		"rank-promotion":
+			return PROMOTION_SCENE
+		"milestone", "region-transition":
+			return REGION_SCENE
+		"achievement":
+			return ACHIEVEMENT_SCENE
+		"reward-summary":
+			return REWARD_SUMMARY_SCENE
+	return LEVEL_COMPLETE_SCENE

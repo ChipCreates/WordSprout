@@ -234,6 +234,12 @@ func _complete_level() -> void:
 		"seeds_earned": result["seeds_earned"],
 		"bonus_words": bonus_words_this_level,
 	})
+	presentation_events.append({
+		"kind": "reward-summary",
+		"level": playing_level,
+		"seeds_earned": result["seeds_earned"],
+		"bonus_words": bonus_words_this_level,
+	})
 	PresentationBus.emit_event("presentation_sequence", {
 		"level": playing_level,
 		"category": puzzle["category"],

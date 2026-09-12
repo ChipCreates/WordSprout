@@ -42,6 +42,12 @@ func _copy_for_event(event: Dictionary) -> Dictionary:
 		"achievement":
 			var achievement: Dictionary = event.get("achievement", {})
 			return {"title": "Achievement unlocked", "detail": str(achievement.get("name", "New discovery"))}
+		"reward-summary":
+			var bonus_words := int(event.get("bonus_words", 0))
+			var detail := "+%d Seeds" % int(event.get("seeds_earned", 0))
+			if bonus_words > 0:
+				detail += " · %d bonus word%s" % [bonus_words, "" if bonus_words == 1 else "s"]
+			return {"title": "Rewards gathered", "detail": detail}
 	return {"title": "WordSprout", "detail": "A new discovery"}
 
 func _finish() -> void:

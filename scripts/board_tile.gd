@@ -7,6 +7,7 @@ extends Control
 @onready var overlay: ColorRect = $Overlay
 @onready var found_mark: Label = $FoundMark
 @onready var particles: GPUParticles2D = $FXAnchor/FoundParticles
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 var cell := Vector2i.ZERO
 var visual_set: TileVisualSet
@@ -21,10 +22,12 @@ func configure(letter: String, cell_position: Vector2i, next_visual_set: TileVis
 	visual_set = next_visual_set
 	glyph.text = letter
 	_apply_visuals()
+	_install_feedback_animations()
 
 func set_visual_variant(next_visual_set: TileVisualSet) -> void:
 	visual_set = next_visual_set
 	_apply_visuals()
+	_install_feedback_animations()
 
 func set_selected(selected: bool) -> void:
 	if visual_set == null:
@@ -42,28 +45,49 @@ func set_found(color: Color) -> void:
 func play_hover() -> void:
 	if visual_set == null or GameState.data.get("reduced_motion", false):
 		return
-	var tween := create_tween()
-	tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "scale", _base_scale * visual_set.hover_scale, 0.08)
-	tween.tween_property(self, "scale", _base_scale, 0.10)
+	animation_player.play("hover")
 
 func play_pressed() -> void:
 	if visual_set == null or GameState.data.get("reduced_motion", false):
 		return
-	var tween := create_tween()
-	tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "scale", _base_scale * 0.94, 0.04)
-	tween.tween_property(self, "scale", _base_scale, 0.08)
+	animation_player.play("press")
 
 func play_found() -> void:
 	if visual_set == null or GameState.data.get("reduced_motion", false):
 		return
-	var tween := create_tween()
-	tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "scale", _base_scale * visual_set.found_scale, 0.10)
-	tween.tween_property(self, "scale", _base_scale, 0.18)
+	animation_player.play("word_found")
 	if bool(GameState.data.get("particles_enabled", true)):
 		particles.restart()
+
+func play_found_final() -> void:
+	if visual_set == null or GameState.data.get("reduced_motion", false):
+		return
+	animation_player.play("word_found_final")
+
+func _install_feedback_animations() -> void:
+	var library := AnimationLibrary.new()
+	library.add_animation("hover", _make_scale_animation(0.16, [
+		[0.0, _base_scale], [0.07, _base_scale * visual_set.hover_scale], [0.16, _base_scale]
+	]))
+	library.add_animation("press", _make_scale_animation(0.12, [
+		[0.0, _base_scale], [0.04, _base_scale * 0.94], [0.12, _base_scale]
+	]))
+	library.add_animation("word_found", _make_scale_animation(0.28, [
+		[0.0, _base_scale], [0.10, _base_scale * visual_set.found_scale], [0.28, _base_scale]
+	]))
+	library.add_animation("word_found_final", _make_scale_animation(0.36, [
+		[0.0, _base_scale], [0.12, _base_scale * (visual_set.found_scale + 0.04)], [0.36, _base_scale]
+	]))
+	animation_player.add_animation_library("", library)
+
+func _make_scale_animation(duration: float, keys: Array) -> Animation:
+	var animation := Animation.new()
+	animation.length = duration
+	var track := animation.add_track(Animation.TYPE_VALUE)
+	animation.track_set_path(track, NodePath(".:scale"))
+	for key in keys:
+		animation.track_insert_key(track, float(key[0]), key[1])
+	return animation
 
 func play_hint() -> void:
 	if visual_set == null or GameState.data.get("reduced_motion", false):
