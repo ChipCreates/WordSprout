@@ -9,6 +9,8 @@ extends Node
 ##
 ## Registered as an autoload singleton (see project.godot).
 
+const DEFAULT_CUE_SET = preload("res://resources/audio/default_audio_cue_set.tres")
+
 const AMBIENT_TRACKS: Array[String] = [
 	"res://assets/sounds/background-music/lotus-meditation.mp3",
 	"res://assets/sounds/background-music/quiet-quest.mp3",
@@ -28,6 +30,7 @@ var _sfx_pool: Array[AudioStreamPlayer] = []
 var _sfx_cursor := 0
 var _playlist: Array[String] = []
 var _track_index := 0
+var cue_set = DEFAULT_CUE_SET
 
 func _ready() -> void:
 	_ensure_audio_buses()
@@ -97,9 +100,10 @@ func play_event(event: String) -> void:
 		return
 	var player: AudioStreamPlayer = _sfx_pool[_sfx_cursor]
 	_sfx_cursor = (_sfx_cursor + 1) % _sfx_pool.size()
-	player.bus = "Word" if event.contains("found") or event == "duplicate" else "UI"
-	player.volume_db = linear_to_db(GameState.data.get("sfx_volume", 1.0))
-	player.pitch_scale = randf_range(0.96, 1.04)
+	var cue: Dictionary = cue_set.get_cue(event)
+	player.bus = cue["bus"]
+	player.volume_db = linear_to_db(GameState.data.get("sfx_volume", 1.0) * cue["volume_scale"])
+	player.pitch_scale = randf_range(cue["pitch_min"], cue["pitch_max"])
 	player.stream = stream
 	player.play()
 

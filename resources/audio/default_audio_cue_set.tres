@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AudioCueSet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/visuals/audio_cue_set.gd" id="1_cues"]
+
+[resource]
+script = ExtResource("1_cues")
+default_bus = "UI"
+default_volume_scale = 1.0
+default_pitch_min = 0.96
+default_pitch_max = 1.04
+cues = {
+"target-found": {"bus": "Word", "pitch_min": 0.98, "pitch_max": 1.03},
+"bonus-found": {"bus": "Word", "pitch_min": 1.0, "pitch_max": 1.06, "volume_scale": 1.05},
+"duplicate": {"bus": "Word", "pitch_min": 0.94, "pitch_max": 0.98},
+"invalid": {"bus": "UI", "pitch_min": 0.96, "pitch_max": 1.0},
+"achievement-unlocked": {"bus": "Celebration", "pitch_min": 1.0, "pitch_max": 1.0},
+"rank-up": {"bus": "Celebration", "pitch_min": 1.0, "pitch_max": 1.0},
+"region-complete": {"bus": "Celebration", "pitch_min": 1.0, "pitch_max": 1.0}
+}
