@@ -34,7 +34,7 @@ static func default_data() -> Dictionary:
 		"seeds": 0,
 
 		# Garden / plants (src/plantAffliction.ts, gardenCare.ts, plantsCatalog.ts)
-		"owned_plants": [],
+		"owned_plants": [Economy.STARTER_PLANT_ID], # matching the original's default save data
 		"watered_timestamps": {},
 		"growth_by_plant": {},
 		"afflictions": {},

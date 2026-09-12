@@ -13,6 +13,15 @@ const FERTILIZER_RATE := 0.1
 const MIN_FERTILIZER_COST := 25
 const FERTILIZER_ROUNDING := 5
 
+## Ported from src/gameMechanics.ts's REWARDS -- housed here as this port's
+## canonical economy-constants home (see GardenCare's header for the same
+## reasoning re: GARDEN_WATERING_COOLDOWN_MS).
+const REWARDS := {
+	"BONUS_WORD_SEEDS": 10,
+	"LEVEL_COMPLETE_SEEDS": 50,
+	"REPLAY_COMPLETE_SEEDS": 10,
+}
+
 static func _round_readable(value: float) -> int:
 	return max(FERTILIZER_ROUNDING, int(round(value / FERTILIZER_ROUNDING)) * FERTILIZER_ROUNDING)
 

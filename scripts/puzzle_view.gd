@@ -16,6 +16,8 @@ extends Control
 @onready var word_list: VBoxContainer = $Margin/VBox/HBox/Sidebar/WordList
 @onready var bonus_word_list: VBoxContainer = $Margin/VBox/HBox/Sidebar/BonusWordList
 @onready var category_label: Label = $Margin/VBox/CategoryLabel
+@onready var seeds_label: Label = $Margin/VBox/SeedsLabel
+@onready var status_label: Label = $Margin/VBox/StatusLabel
 @onready var new_puzzle_button: Button = $Margin/VBox/HBox/Sidebar/NewPuzzleButton
 
 const LEVEL := 11
@@ -69,6 +71,7 @@ func _generate() -> void:
 	puzzle = PuzzleGenerator.generate_puzzle(target_words, bonus_pool, result["category"], LEVEL, MODE, null, difficulty)
 
 	category_label.text = "%s — Level %d — %s" % [result["category"], LEVEL, region["name"]]
+	_update_status("Find the words!")
 	_rebuild_board()
 	_rebuild_word_list()
 
@@ -134,3 +137,15 @@ func _on_word_selected(word: String, path: Array) -> void:
 		if bonus_word_labels.has(found_word):
 			bonus_word_labels[found_word].modulate = Color(BONUS_COLOR)
 			bonus_word_labels[found_word].text = "✓ " + found_word
+
+		var bonus_seeds: int = Economy.REWARDS["BONUS_WORD_SEEDS"]
+		GameState.data["seeds"] = int(GameState.data.get("seeds", 0)) + bonus_seeds
+		var earned_remedy := GardenManager.maybe_earn_remedy_from_bonus_word(found_word)
+		var message := "Bonus sprout! %s +%d Seeds" % [found_word, bonus_seeds]
+		if earned_remedy:
+			message += " · 🌿 +1 Garden Remedy"
+		_update_status(message)
+
+func _update_status(message: String) -> void:
+	status_label.text = message
+	seeds_label.text = "🌰 %d Seeds   🌿 %d Remedy" % [int(GameState.data.get("seeds", 0)), int(GameState.data.get("remedy_charges", 0))]
