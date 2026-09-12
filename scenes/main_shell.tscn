@@ -87,30 +87,3 @@ offset_top = -60.0
 offset_right = 180.0
 offset_bottom = 60.0
 mouse_filter = 2
-
-[node name="Card" type="PanelContainer" parent="PresentationLayer/Center"]
-custom_minimum_size = Vector2(360, 120)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Margin" type="MarginContainer" parent="PresentationLayer/Center/Card"]
-layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 22
-
-[node name="Body" type="VBoxContainer" parent="PresentationLayer/Center/Card/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Title" type="Label" parent="PresentationLayer/Center/Card/Margin/Body"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 26
-horizontal_alignment = 1
-text = "Level complete"
-
-[node name="Detail" type="Label" parent="PresentationLayer/Center/Card/Margin/Body"]
-layout_mode = 2
-horizontal_alignment = 1
-text = "+0 Seeds"

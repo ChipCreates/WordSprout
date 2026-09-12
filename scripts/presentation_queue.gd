@@ -26,6 +26,7 @@ extends RefCounted
 ## Rank promotion, region-transition/milestone, and achievement never
 ## visually combine with each other -- they strictly sequence.
 const KIND_ORDER := {
+	"level-complete": -1,
 	"rank-promotion": 0,
 	"region-transition": 1,
 	"milestone": 1,

@@ -21,8 +21,10 @@ var _tile_scene: PackedScene = preload("res://scenes/board_tile.tscn")
 
 @onready var tile_grid: GridContainer = $TileGrid
 
-func setup(new_grid: Array) -> void:
+func setup(new_grid: Array, next_visual_set: TileVisualSet = null) -> void:
 	grid = new_grid
+	if next_visual_set != null:
+		_visual_set = next_visual_set
 	grid_size = grid.size()
 	found_paths = []
 	current_path = []

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TileVisualSet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/visuals/tile_visual_set.gd" id="1_tiles"]
+
+[resource]
+script = ExtResource("1_tiles")
+normal_color = Color(0.11, 0.23, 0.15, 1)
+border_color = Color(0.36, 0.62, 0.34, 1)
+glyph_color = Color(0.93, 0.98, 0.84, 1)
+selected_color = Color(0.62, 0.9, 0.42, 0.3)
+found_color = Color(0.45, 0.76, 0.32, 1)

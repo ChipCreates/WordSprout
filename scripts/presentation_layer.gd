@@ -1,44 +1,63 @@
 extends Control
 
-@onready var card: PanelContainer = $Center/Card
-@onready var title_label: Label = $Center/Card/Margin/Body/Title
-@onready var detail_label: Label = $Center/Card/Margin/Body/Detail
+## Presentation coordinator: turns domain events into one deterministic,
+## readable sequence without changing reward or queue semantics.
+const CELEBRATION_SCENE := preload("res://scenes/presentation_celebration.tscn")
 
-var _dismiss_tween: Tween
+var _pending_achievements: Array = []
+var _sequence_active := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.visible = false
 	PresentationBus.event_emitted.connect(_on_presentation_event)
 
 func _on_presentation_event(event_name: String, payload: Dictionary) -> void:
 	match event_name:
+		"presentation_sequence":
+			var events: Array = payload.get("events", []).duplicate(true)
+			for achievement in _pending_achievements:
+				events.append(achievement)
+			_pending_achievements.clear()
+			_run_sequence(PresentationQueue.build_presentation_queue(events))
 		"puzzle_completed":
-			_show_completion(payload)
+			# Compatibility for older callers that still emit the original event.
+			_run_sequence([{
+				"kind": "level-complete",
+				"level": payload.get("level", 0),
+				"seeds_earned": payload.get("seeds_earned", 0),
+			}])
 		"achievement_unlocked":
-			_show_achievement(payload)
+			_pending_achievements.append({"kind": "achievement", "achievement": payload.get("achievement", {})})
 
-func _show_completion(payload: Dictionary) -> void:
-	var level := int(payload.get("level", 0))
-	var seeds := int(payload.get("seeds_earned", 0))
-	title_label.text = "Level %d complete" % level
-	detail_label.text = "+%d Seeds" % seeds
-	_show_card(2.8)
+func _run_sequence(events: Array) -> void:
+	if _sequence_active:
+		return
+	_sequence_active = true
+	for event in events:
+		await _present_event(event)
+	_sequence_active = false
+	if not _pending_achievements.is_empty():
+		var remaining := _pending_achievements.duplicate(true)
+		_pending_achievements.clear()
+		_run_sequence(PresentationQueue.build_presentation_queue(remaining))
 
-func _show_achievement(payload: Dictionary) -> void:
-	var achievement: Dictionary = payload.get("achievement", {})
-	title_label.text = "Achievement unlocked"
-	detail_label.text = str(achievement.get("name", "New discovery"))
-	_show_card(3.2)
-
-func _show_card(seconds: float) -> void:
-	if _dismiss_tween and _dismiss_tween.is_valid():
-		_dismiss_tween.kill()
-	card.visible = true
-	card.modulate = Color(1, 1, 1, 0)
-	_dismiss_tween = create_tween()
-	_dismiss_tween.tween_property(card, "modulate", Color.WHITE, 0.18)
-	_dismiss_tween.tween_interval(seconds)
-	_dismiss_tween.tween_property(card, "modulate", Color(1, 1, 1, 0), 0.24)
-	_dismiss_tween.tween_callback(card.hide)
-
+func _present_event(event: Dictionary) -> void:
+	var card := CELEBRATION_SCENE.instantiate()
+	$Center.add_child(card)
+	var kind := str(event.get("kind", ""))
+	match kind:
+		"level-complete":
+			AudioManager.play_event("level-complete")
+			AudioManager.play_signature("level-complete")
+		"rank-promotion":
+			AudioManager.play_event("rank-up")
+		"region-transition":
+			if str(event.get("transition", "")) == "completion":
+				AudioManager.play_event("region-complete")
+				AudioManager.play_signature("region-complete")
+		"achievement":
+			AudioManager.play_event("achievement-unlocked")
+	card.present(event, 2.8 if kind == "level-complete" else 2.4)
+	await card.finished
+	LevelFlow.dismiss_presentation_event(event)
+	card.queue_free()

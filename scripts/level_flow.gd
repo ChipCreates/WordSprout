@@ -23,6 +23,15 @@ static func dismiss_milestone() -> void:
 	if not milestone_queue.is_empty():
 		milestone_queue.pop_front()
 
+static func dismiss_presentation_event(event: Dictionary) -> void:
+	## Consume only after its celebration has finished. The queues remain
+	## ephemeral, but the visual coordinator now owns their timing.
+	match str(event.get("kind", "")):
+		"rank-promotion":
+			dismiss_promotion()
+		"milestone", "region-transition":
+			dismiss_milestone()
+
 ## Call once when every target word in the current puzzle has been found.
 ## `bonus_words_this_level_count`: how many bonus words were found in THIS
 ## puzzle (resets each level -- track it in the puzzle screen).

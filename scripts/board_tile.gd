@@ -5,10 +5,16 @@ extends Control
 @onready var border: ColorRect = $Border
 @onready var glyph: Label = $Glyph
 @onready var overlay: ColorRect = $Overlay
+@onready var found_mark: Label = $FoundMark
+@onready var particles: GPUParticles2D = $FXAnchor/FoundParticles
 
 var cell := Vector2i.ZERO
 var visual_set: TileVisualSet
 var _base_scale := Vector2.ONE
+
+func _ready() -> void:
+	found_mark.visible = false
+	particles.emitting = false
 
 func configure(letter: String, cell_position: Vector2i, next_visual_set: TileVisualSet) -> void:
 	cell = cell_position
@@ -29,6 +35,8 @@ func set_selected(selected: bool) -> void:
 
 func set_found(color: Color) -> void:
 	overlay.color = Color(color, 0.48)
+	found_mark.visible = true
+	found_mark.modulate = color.lightened(0.28)
 	play_found()
 
 func play_hover() -> void:
@@ -54,6 +62,8 @@ func play_found() -> void:
 	tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(self, "scale", _base_scale * visual_set.found_scale, 0.10)
 	tween.tween_property(self, "scale", _base_scale, 0.18)
+	if bool(GameState.data.get("particles_enabled", true)):
+		particles.restart()
 
 func play_hint() -> void:
 	if visual_set == null or GameState.data.get("reduced_motion", false):

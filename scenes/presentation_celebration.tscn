@@ -1,0 +1,30 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentation_celebration.gd" id="1_card"]
+
+[node name="CelebrationCard" type="PanelContainer"]
+custom_minimum_size = Vector2(380, 132)
+mouse_filter = 2
+script = ExtResource("1_card")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 22
+
+[node name="Body" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Margin/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+text = "WordSprout"
+
+[node name="Detail" type="Label" parent="Margin/Body"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "A new discovery"

@@ -13,10 +13,8 @@ extends Control
 ## too -- not just the pre-placed candidates.
 ##
 ## NOT YET WIRED: hints/powerup activation (hint_used_this_level is always
-## false until Powerups gets a real activation UI), and a proper
-## SuccessScreen/promotion-ceremony/milestone-card presentation -- those
-## events are surfaced as status-line text for now, not the full-screen
-## celebrations the original builds.
+## false until Powerups gets a real activation UI). Completion celebrations
+## are emitted as domain events and sequenced by PresentationLayer.
 
 @onready var background: TextureRect = $Background
 @onready var board_container: HBoxContainer = $Margin/VBox/HBox
@@ -47,6 +45,7 @@ var playing_level: int = 1
 var bonus_words_this_level: int = 0
 var hint_used_this_level: bool = false
 var level_complete: bool = false
+var visual_theme: VisualTheme
 
 func _ready() -> void:
 	new_puzzle_button.pressed.connect(_generate)
@@ -93,8 +92,8 @@ func _generate() -> void:
 		categories_seen.append(result["category"])
 		GameState.data["categories_seen"] = categories_seen
 
-	var category_theme := CategoryThemes.get_theme_for_category(result["category"])
-	background.texture = load(category_theme["background"])
+	visual_theme = VisualThemeManager.get_theme_for_category(result["category"])
+	background.texture = VisualThemeManager.get_background(visual_theme)
 
 	category_label.text = "%s — Level %d — %s" % [result["category"], playing_level, region["name"]]
 	_update_status("Find the words!")
@@ -109,7 +108,7 @@ func _rebuild_board() -> void:
 	board_view.word_selected.connect(_on_word_selected)
 	board_container.add_child(board_view)
 	board_container.move_child(board_view, 0)
-	board_view.setup(puzzle["grid"])
+	board_view.setup(puzzle["grid"], visual_theme.tiles)
 
 func _rebuild_word_list() -> void:
 	for child in word_list.get_children():
@@ -223,33 +222,26 @@ func _complete_level() -> void:
 	var result := LevelFlow.complete_level(playing_level, puzzle["category"], hint_used_this_level, bonus_words_this_level)
 
 	var messages: Array = ["🎉 Triumph! Level complete. +%d Seeds" % result["seeds_earned"]]
-	if not LevelFlow.promotion_queue.is_empty():
-		var promotion: Dictionary = LevelFlow.promotion_queue[0]
-		messages.append("🌟 Promoted to %s!" % promotion["to"]["title"])
-		AudioManager.play_event("rank-up")
-		LevelFlow.dismiss_promotion()
-	while not LevelFlow.milestone_queue.is_empty():
-		var event: Dictionary = LevelFlow.milestone_queue[0]
-		if event["kind"] == "milestone":
-			var content: Variant = Milestones.get_milestone_content(event["level"])
-			if content != null:
-				messages.append("🏔 %s" % content["title"])
-		else:
-			var region: Dictionary = Regions.get_region_by_id(event["region_id"])
-			messages.append("🗺 %s %s: +%d Seeds" % [region["name"], event["transition"], event["reward_seeds"]])
-			if event["transition"] == "completion":
-				AudioManager.play_event("region-complete")
-				AudioManager.play_signature("region-complete")
-		LevelFlow.dismiss_milestone()
-	PresentationBus.emit_event("puzzle_completed", {
+	var presentation_events: Array = []
+	for promotion in LevelFlow.promotion_queue:
+		presentation_events.append({"kind": "rank-promotion", "promotion": promotion})
+	for milestone_event in LevelFlow.milestone_queue:
+		presentation_events.append(milestone_event.duplicate(true))
+	_check_achievements()
+	presentation_events.push_front({
+		"kind": "level-complete",
+		"level": playing_level,
+		"seeds_earned": result["seeds_earned"],
+		"bonus_words": bonus_words_this_level,
+	})
+	PresentationBus.emit_event("presentation_sequence", {
 		"level": playing_level,
 		"category": puzzle["category"],
 		"seeds_earned": result["seeds_earned"],
 		"bonus_words": bonus_words_this_level,
+		"events": presentation_events,
 		"messages": messages,
 	})
-
-	_check_achievements()
 	_update_status(" · ".join(messages))
 	next_level_button.visible = true
 

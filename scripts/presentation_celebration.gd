@@ -1,0 +1,52 @@
+extends PanelContainer
+
+## Reusable presentation card. The coordinator owns sequencing; this scene
+## owns only the visual entrance, readable copy, and completion signal.
+signal finished
+
+@onready var title_label: Label = $Margin/Body/Title
+@onready var detail_label: Label = $Margin/Body/Detail
+
+var _finished := false
+
+func present(event: Dictionary, duration: float = 2.4) -> void:
+	_finished = false
+	var copy := _copy_for_event(event)
+	title_label.text = copy["title"]
+	detail_label.text = copy["detail"]
+	visible = true
+	modulate = Color(1, 1, 1, 0)
+	var tween := create_tween()
+	tween.tween_property(self, "modulate", Color.WHITE, 0.18)
+	if not bool(GameState.data.get("reduced_motion", false)):
+		tween.parallel().tween_property(self, "scale", Vector2.ONE, 0.18).from(Vector2(0.96, 0.96))
+	tween.tween_interval(duration)
+	tween.tween_property(self, "modulate", Color(1, 1, 1, 0), 0.22)
+	tween.tween_callback(_finish)
+
+func _copy_for_event(event: Dictionary) -> Dictionary:
+	match str(event.get("kind", "")):
+		"level-complete":
+			return {"title": "Level %d complete" % int(event.get("level", 0)), "detail": "+%d Seeds" % int(event.get("seeds_earned", 0))}
+		"rank-promotion":
+			var promotion: Dictionary = event.get("promotion", {})
+			var rank: Dictionary = promotion.get("to", {})
+			return {"title": "New botanist rank", "detail": "Promoted to %s" % str(rank.get("title", "a new rank"))}
+		"milestone":
+			var content: Variant = Milestones.get_milestone_content(int(event.get("level", 0)))
+			return {"title": "Milestone reached", "detail": str(content.get("title", "A new field milestone")) if content != null else "A new field milestone"}
+		"region-transition":
+			var region: Dictionary = Regions.get_region_by_id(str(event.get("region_id", "")))
+			var transition := "completed" if str(event.get("transition", "")) == "completion" else "entered"
+			return {"title": "%s region %s" % [region.get("name", "New"), transition], "detail": "+%d Seeds" % int(event.get("reward_seeds", 0))}
+		"achievement":
+			var achievement: Dictionary = event.get("achievement", {})
+			return {"title": "Achievement unlocked", "detail": str(achievement.get("name", "New discovery"))}
+	return {"title": "WordSprout", "detail": "A new discovery"}
+
+func _finish() -> void:
+	if _finished:
+		return
+	_finished = true
+	visible = false
+	finished.emit()
