@@ -4,13 +4,9 @@ extends RefCounted
 ## Word-search grid generator, ported from the original WordSprout's
 ## src/puzzleGenerator.ts. Places target/bonus words on a grid in one of the
 ## 8 straight-line directions, scores the result against the difficulty
-## profile, and falls back to a guaranteed-valid (if plain) layout if no
-## board clears the quality bar within the attempt budget.
-##
-## NOT YET PORTED: the original also runs findAccidentalDeniedStrings /
-## sanitizeAccidentalDeniedStrings (src/contentSafety.ts) to keep random
-## filler letters from spelling denylisted words. Left out of this first
-## pass -- see project notes.
+## profile, sanitizes filler letters via ContentSafety, and falls back to a
+## guaranteed-valid (if plain) layout if no board clears the quality bar
+## within the attempt budget.
 
 const DIRECTIONS: Array[Vector2i] = [
 	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
@@ -212,6 +208,15 @@ static func _is_placeable_word(word: String) -> bool:
 			return false
 	return true
 
+## Every cell any placed word (target or bonus) occupies, as "row,col" keys.
+static func _placed_cell_set(placements: Dictionary) -> Dictionary:
+	var cells := {}
+	for word in placements:
+		var p: Dictionary = placements[word]
+		for i in range(word.length()):
+			cells["%d,%d" % [p["row"] + i * p["dr"], p["col"] + i * p["dc"]]] = true
+	return cells
+
 static func generate_puzzle(target_words: Array, bonus_words: Array, category: String, level: int, mode: String, rng: RandomNumberGenerator = null) -> Dictionary:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
@@ -264,7 +269,16 @@ static func generate_puzzle(target_words: Array, bonus_words: Array, category: S
 				placed_bonus_words.append(word)
 
 		_fill_grid(grid, requested_targets, rng)
-		# NOTE: content-safety filler sanitization not yet ported -- see header.
+		var placed_cells: Dictionary = _placed_cell_set(placements)
+		ContentSafety.sanitize_accidental_denied_strings(grid, placements, func(r, c): return placed_cells.has("%d,%d" % [r, c]), rng)
+		# The one thing sanitize can't fix without corrupting a legitimate
+		# placed word: two separately-placed words sitting adjacently such
+		# that their own letters, read together, spell a denied term -- every
+		# cell there already belongs to a real word, nothing safe to mutate.
+		# Discard the whole candidate and let the outer loop try a different
+		# layout, same as a failed placement.
+		if not ContentSafety.find_accidental_denied_strings(grid, placements).is_empty():
+			continue
 
 		valid_attempts += 1
 		var score: float = score_puzzle_quality(placements, placed_bonus_words.size(), bonus_goal_count, difficulty)["total"]
@@ -320,6 +334,12 @@ static func _emergency_fallback(requested_targets: Array, bonus_candidates: Arra
 			grid[row_index][col] = word[col]
 		placements[word] = { "row": row_index, "col": 0, "dc": 1, "dr": 0 }
 	_fill_grid(grid, requested_targets, rng)
+	# Unlike the main loop, there's no attempt budget left to discard-and-retry
+	# here -- sanitize in place and accept the rare residual case (two
+	# adjacent word-rows' own letters spelling a denied term) if it can't be
+	# fixed without corrupting a word.
+	var placed_cells: Dictionary = _placed_cell_set(placements)
+	ContentSafety.sanitize_accidental_denied_strings(grid, placements, func(r, c): return placed_cells.has("%d,%d" % [r, c]), rng)
 
 	return {
 		"grid": grid, "target_words": requested_targets, "bonus_words": placed_bonus_words,
