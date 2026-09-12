@@ -10,4 +10,5 @@ script = ExtResource("1_theme")
 key = "default"
 background = ExtResource("2_bg")
 background_dark = ExtResource("3_dark")
+map_background = ExtResource("2_bg")
 tiles = ExtResource("4_tiles")

@@ -8,9 +8,14 @@ var _highest_unlocked := 1
 var _completed: Array = []
 var _node_positions: Array[Vector2] = []
 var _route_progress := 1.0
+var _background_texture: Texture2D
+
+const BOTANICAL_THEME = preload("res://resources/themes/botanical.tres")
+const DEFAULT_THEME = preload("res://resources/themes/default.tres")
 
 func setup(region: Dictionary, highest_unlocked: int, completed: Array) -> void:
 	_region = region
+	_background_texture = BOTANICAL_THEME.map_background if str(region.get("id", "")) == "glowing-grove" else DEFAULT_THEME.map_background
 	_highest_unlocked = highest_unlocked
 	_completed = completed
 	for child in get_children():
@@ -54,6 +59,9 @@ func setup(region: Dictionary, highest_unlocked: int, completed: Array) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if _background_texture != null:
+		draw_texture_rect(_background_texture, Rect2(Vector2.ZERO, size), false, Color(1, 1, 1, 0.24))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.04, 0.08, 0.06, 0.18), true)
 	if _node_positions.size() > 1:
 		var route_color := Color("#ffffff") if bool(GameState.data.get("high_contrast", false)) else Color("#79a968")
 		var visible_points := PackedVector2Array()

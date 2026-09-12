@@ -6,4 +6,5 @@ extends Resource
 @export var key := "default"
 @export var background: Texture2D
 @export var background_dark: Texture2D
+@export var map_background: Texture2D
 @export var tiles: TileVisualSet
