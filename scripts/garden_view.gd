@@ -150,13 +150,22 @@ func _on_water_pressed(plant_id: String, plant_name: String) -> void:
 	var result := GardenManager.water_plant(plant_id, plant_name)
 	var bloom_message := _drain_bloom_messages()
 	_update_header(bloom_message if bloom_message != "" else result["message"])
+	_check_achievements()
 	_rebuild_plant_list()
 
 func _on_fertilize_pressed(plant_id: String, plant_name: String) -> void:
 	var result := GardenManager.fertilize_plant(plant_id, plant_name)
 	var bloom_message := _drain_bloom_messages()
 	_update_header(bloom_message if bloom_message != "" else result["message"])
+	_check_achievements()
 	_rebuild_plant_list()
+
+func _check_achievements() -> void:
+	var newly_unlocked: Array = GameState.check_for_new_achievements()
+	for achievement_id in newly_unlocked:
+		var achievement: Variant = Achievements.get_achievement_by_id(achievement_id)
+		if achievement != null:
+			_update_header("🏆 Achievement unlocked: %s!" % achievement["name"])
 
 func _on_treat_pressed(plant_id: String, plant_name: String) -> void:
 	var success := GardenManager.treat_plant(plant_id)

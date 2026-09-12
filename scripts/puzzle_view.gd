@@ -19,6 +19,7 @@ extends Control
 @onready var seeds_label: Label = $Margin/VBox/SeedsLabel
 @onready var status_label: Label = $Margin/VBox/StatusLabel
 @onready var new_puzzle_button: Button = $Margin/VBox/HBox/Sidebar/NewPuzzleButton
+@onready var field_notes_list: VBoxContainer = $Margin/VBox/HBox/FieldKit/FieldNotesList
 
 const LEVEL := 11
 const MODE := "standard"
@@ -70,10 +71,16 @@ func _generate() -> void:
 
 	puzzle = PuzzleGenerator.generate_puzzle(target_words, bonus_pool, result["category"], LEVEL, MODE, null, difficulty)
 
+	var categories_seen: Array = GameState.data.get("categories_seen", [])
+	if not categories_seen.has(result["category"]):
+		categories_seen.append(result["category"])
+		GameState.data["categories_seen"] = categories_seen
+
 	category_label.text = "%s — Level %d — %s" % [result["category"], LEVEL, region["name"]]
 	_update_status("Find the words!")
 	_rebuild_board()
 	_rebuild_word_list()
+	_rebuild_field_notes()
 
 func _rebuild_board() -> void:
 	if board_view:
@@ -123,6 +130,19 @@ func _on_word_selected(word: String, path: Array) -> void:
 	var result := WordSelection.classify(word, reversed, target_words, found_words, valid_bonus_candidates)
 	var kind: String = result["kind"]
 	var found_word: String = result["word"]
+	if kind != "target-found" and kind != "bonus-found":
+		return
+
+	# Judged on the raw drag itself, exactly like the original: a diagonal
+	# drag is diagonal regardless of which word matched, and "reverse" means
+	# the match came from the reversed candidate, not the forward one.
+	var is_diagonal: bool = path.size() > 1 and path[1].x != path[0].x and path[1].y != path[0].y
+	if is_diagonal and not GameState.data["found_diagonal"]:
+		GameState.data["found_diagonal"] = true
+		GameState.record_field_note_event({ "kind": "word_found_diagonal" })
+	if found_word != word:
+		GameState.data["reverse_words_found"] = int(GameState.data["reverse_words_found"]) + 1
+		GameState.record_field_note_event({ "kind": "word_found_reverse" })
 
 	if kind == "target-found":
 		found_words[found_word] = found_word
@@ -131,6 +151,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 		if word_labels.has(found_word):
 			word_labels[found_word].add_theme_color_override("font_color", color)
 			word_labels[found_word].text = "✓ " + found_word
+		_check_achievements()
 	elif kind == "bonus-found":
 		found_words[found_word] = found_word
 		board_view.add_found_path(found_word, path, Color(BONUS_COLOR))
@@ -138,6 +159,8 @@ func _on_word_selected(word: String, path: Array) -> void:
 			bonus_word_labels[found_word].modulate = Color(BONUS_COLOR)
 			bonus_word_labels[found_word].text = "✓ " + found_word
 
+		GameState.data["bonus_words_found"] = int(GameState.data["bonus_words_found"]) + 1
+		GameState.record_field_note_event({ "kind": "bonus_word_found" })
 		var bonus_seeds: int = Economy.REWARDS["BONUS_WORD_SEEDS"]
 		GameState.data["seeds"] = int(GameState.data.get("seeds", 0)) + bonus_seeds
 		var earned_remedy := GardenManager.maybe_earn_remedy_from_bonus_word(found_word)
@@ -145,6 +168,36 @@ func _on_word_selected(word: String, path: Array) -> void:
 		if earned_remedy:
 			message += " · 🌿 +1 Garden Remedy"
 		_update_status(message)
+		_check_achievements()
+
+	_rebuild_field_notes()
+
+func _rebuild_field_notes() -> void:
+	# Auto-claim any note that just completed -- there's no dedicated Field
+	# Kit screen yet (Phase 5), so this readout claims on completion rather
+	# than leaving a claim button nobody can reach from here.
+	for note in FieldNotes.get_field_notes_view(GameState.data["field_notes_state"]):
+		if note["completed"] and not note["claimed"]:
+			var reward: int = GameState.claim_field_note(note["id"])
+			if reward > 0:
+				_update_status("📓 Field Note complete: %s! +%d Seeds" % [note["title"], reward])
+
+	for child in field_notes_list.get_children():
+		child.queue_free()
+	for note in FieldNotes.get_field_notes_view(GameState.data["field_notes_state"]):
+		var label := Label.new()
+		var mark := "✓ " if note["claimed"] else ""
+		label.text = "%s%s (%d/%d)" % [mark, note["title"], note["progress"], note["target"]]
+		if note["claimed"]:
+			label.modulate = Color(0.6, 0.9, 0.6, 1)
+		field_notes_list.add_child(label)
+
+func _check_achievements() -> void:
+	var newly_unlocked: Array = GameState.check_for_new_achievements()
+	for achievement_id in newly_unlocked:
+		var achievement: Variant = Achievements.get_achievement_by_id(achievement_id)
+		if achievement != null:
+			_update_status("🏆 Achievement unlocked: %s!" % achievement["name"])
 
 func _update_status(message: String) -> void:
 	status_label.text = message

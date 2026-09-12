@@ -39,6 +39,7 @@ static func register_blooms(tiers: Array) -> void:
 static func record_plant_bloom(bloom: Dictionary) -> void:
 	register_blooms([bloom["tier"]])
 	bloom_event_queue.append_array(BloomEvents.make_bloom_events([bloom]))
+	GameState.record_field_note_event({ "kind": "plant_bloomed" })
 
 static func dismiss_bloom_event(event_id: String) -> void:
 	for i in range(bloom_event_queue.size()):
@@ -158,6 +159,7 @@ static func water_all_ready(now: int = -1) -> Dictionary:
 
 	GameState.data["watered_timestamps"] = watered_timestamps
 	GameState.data["growth_by_plant"] = growth_by_plant
+	GameState.record_field_note_event({ "kind": "plant_watered" })
 	if bloom_count > 0:
 		GameState.data["seeds"] = int(GameState.data.get("seeds", 0)) + total_bounty
 		var tiers: Array = []
@@ -165,6 +167,7 @@ static func water_all_ready(now: int = -1) -> Dictionary:
 			tiers.append(occurrence["tier"])
 		register_blooms(tiers)
 		bloom_event_queue.append_array(BloomEvents.make_bloom_events(bloomed_occurrences))
+		GameState.record_field_note_event({ "kind": "plant_bloomed" })
 
 	return { "watered": ready_plants.size(), "bloomed": bloom_count, "seeds": total_bounty }
 

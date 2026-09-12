@@ -42,20 +42,22 @@ static func default_data() -> Dictionary:
 		"plants_bloomed": 0,
 		"bloomed_rarity_tier_ids": [],
 
-		# Achievements (src/achievements.ts)
+		# Achievements (src/achievements.ts) -- lifetime stats the achievement
+		# predicates are evaluated against.
 		"unlocked_achievements": [],
+		"found_diagonal": false,
+		"bonus_words_found": 0,
+		"levels_completed_without_hint": 0,
+		"max_bonus_words_in_level": 0,
+		"reverse_words_found": 0,
+		"unique_categories_completed": [],
+		"powerups_used": 0,
 
 		# Field Notes (src/fieldNotes.ts)
-		"field_notes_state": {
-			"expedition_index": 0,
-			"active_ids": [],
-			"progress": {},
-			"claimed_ids": [],
-			"categories": [],
-		},
+		"field_notes_state": FieldNotes.create_field_notes_state(0),
 
 		# Powerups (src/powerups.ts)
-		"powerup_inventory": {},
+		"powerup_inventory": Powerups.default_inventory(),
 
 		# Preferences
 		"difficulty_mode": "standard",
@@ -107,3 +109,57 @@ func save_data() -> void:
 func reset_to_defaults() -> void:
 	data = default_data()
 	save_data()
+
+## Builds the Achievements.evaluate_achievements() input snapshot from
+## current save data -- the Godot equivalent of the original's
+## AchievementStats bag, assembled fresh each time rather than persisted
+## itself (it's derived from other persisted fields).
+func build_achievement_stats() -> Dictionary:
+	return {
+		"levels_completed": data["completed_levels"].size(),
+		"seeds": data["seeds"],
+		"categories_seen": data["categories_seen"].size(),
+		"found_diagonal": data["found_diagonal"],
+		"total_categories": CategoryLoader.get_all_categories().size(),
+		"bonus_words_found": data["bonus_words_found"],
+		"levels_completed_without_hint": data["levels_completed_without_hint"],
+		"max_bonus_words_in_level": data["max_bonus_words_in_level"],
+		"reverse_words_found": data["reverse_words_found"],
+		"plants_bloomed": data["plants_bloomed"],
+		"bloomed_rarity_tiers": data["bloomed_rarity_tier_ids"].size(),
+		"unique_categories_completed": data["unique_categories_completed"].size(),
+		"powerups_used": data["powerups_used"],
+	}
+
+## Evaluates achievements against current stats, records any newly-earned
+## ones into unlocked_achievements, and returns just the NEW ids (for a
+## caller to show an unlock toast/banner for). Achievements are never
+## revoked once earned, matching the original's policy.
+func check_for_new_achievements() -> Array:
+	var stats := build_achievement_stats()
+	var unlockable: Array = Achievements.evaluate_achievements(stats)
+	var already_unlocked: Array = data["unlocked_achievements"]
+	var newly_unlocked := []
+	for achievement_id in unlockable:
+		if not already_unlocked.has(achievement_id):
+			newly_unlocked.append(achievement_id)
+	if not newly_unlocked.is_empty():
+		data["unlocked_achievements"] = already_unlocked + newly_unlocked
+	return newly_unlocked
+
+## Routes a gameplay event to the active Field Notes and returns a claimed
+## reward if this event happened to auto-complete something already claimed
+## -- in practice the caller should still call claim_field_note explicitly;
+## this just keeps field_notes_state up to date as a side effect.
+func record_field_note_event(event: Dictionary) -> void:
+	data["field_notes_state"] = FieldNotes.apply_field_note_event(data["field_notes_state"], event)
+
+## Returns the reward seed amount if the note was newly claimed, or -1 if
+## it couldn't be claimed (not completed, or already claimed).
+func claim_field_note(note_id: String) -> int:
+	var result: Variant = FieldNotes.claim_field_note(data["field_notes_state"], note_id)
+	if result == null:
+		return -1
+	data["field_notes_state"] = result["state"]
+	data["seeds"] = int(data.get("seeds", 0)) + int(result["reward"])
+	return result["reward"]
