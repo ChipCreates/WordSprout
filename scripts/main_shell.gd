@@ -12,9 +12,8 @@ extends Control
 ## >= STORE_AND_TROPHIES_UNLOCK_LEVEL (5). Field Kit and Play/Levels are
 ## always reachable.
 ##
-## NOT YET BUILT: Settings/About/Store utility views (secondary nav, no
-## gear/store icon wired yet) and the onboarding coachmark sequence -- both
-## still to come in this same phase.
+## Settings is a secondary utility view; About/Store remain future utility
+## views.
 
 const TAB_SCENES := {
 	"play": "res://scenes/puzzle.tscn",
@@ -47,6 +46,8 @@ const TAB_LABELS := {
 var tab_instances: Dictionary = {}
 var nav_buttons: Dictionary = {}
 var active_tab: String = "play"
+var settings_view: Control
+var settings_button: Button
 
 func _ready() -> void:
 	for tab_id in TAB_ORDER:
@@ -64,6 +65,15 @@ func _ready() -> void:
 		button.pressed.connect(_select_tab.bind(tab_id))
 		nav_bar.add_child(button)
 		nav_buttons[tab_id] = button
+
+	settings_view = load("res://scenes/settings_view.tscn").instantiate()
+	settings_view.visible = false
+	content_container.add_child(settings_view)
+	settings_button = Button.new()
+	settings_button.text = "Settings"
+	settings_button.toggle_mode = true
+	settings_button.pressed.connect(_select_settings)
+	nav_bar.add_child(settings_button)
 
 	tab_instances["levels"].level_selected.connect(_on_level_selected)
 	for tab_id in ["garden", "trophies", "field_kit"]:
@@ -111,6 +121,8 @@ func _select_tab(tab_id: String) -> void:
 		AudioManager.play_event("invalid")
 		return
 	lock_status_label.text = ""
+	settings_view.visible = false
+	settings_button.button_pressed = false
 	if tab_id != active_tab:
 		AudioManager.play_event("navigation")
 
@@ -119,6 +131,15 @@ func _select_tab(tab_id: String) -> void:
 		nav_buttons[id].button_pressed = (id == tab_id)
 	active_tab = tab_id
 	_refresh_coachmark()
+
+func _select_settings() -> void:
+	for id in TAB_ORDER:
+		tab_instances[id].visible = false
+		nav_buttons[id].button_pressed = false
+	settings_view.visible = true
+	settings_button.button_pressed = true
+	lock_status_label.text = ""
+	AudioManager.play_event("navigation")
 
 func _on_level_selected(level: int) -> void:
 	tab_instances["play"].load_level(level)

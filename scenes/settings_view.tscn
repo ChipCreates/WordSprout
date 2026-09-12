@@ -1,0 +1,55 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/settings_view.gd" id="1_settings"]
+
+[node name="SettingsView" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_settings")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 28
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Heading" type="Label" parent="Margin/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Accessibility"
+
+[node name="Intro" type="Label" parent="Margin/Column"]
+layout_mode = 2
+autowrap_mode = 2
+modulate = Color(1, 1, 1, 0.8)
+text = "Adjust presentation feedback to make WordSprout comfortable to read and play."
+
+[node name="ReducedMotion" type="CheckButton" parent="Margin/Column"]
+layout_mode = 2
+text = "Reduced motion"
+tooltip_text = "Use simpler transitions and remove motion-heavy feedback."
+
+[node name="ParticlesEnabled" type="CheckButton" parent="Margin/Column"]
+layout_mode = 2
+text = "Particle effects"
+tooltip_text = "Show small procedural bursts when words are found."
+
+[node name="HighContrast" type="CheckButton" parent="Margin/Column"]
+layout_mode = 2
+text = "High contrast"
+tooltip_text = "Use stronger tile borders and non-color feedback."
+
+[node name="LargeText" type="CheckButton" parent="Margin/Column"]
+layout_mode = 2
+text = "Large text"
+tooltip_text = "Increase puzzle glyphs, word lists, and celebration text."
