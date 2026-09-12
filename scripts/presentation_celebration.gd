@@ -4,8 +4,10 @@ extends PanelContainer
 ## owns only the visual entrance, readable copy, and completion signal.
 signal finished
 
-@onready var title_label: Label = $Margin/Body/Title
-@onready var detail_label: Label = $Margin/Body/Detail
+@onready var title_label: Label = $CardBody/Margin/Body/Title
+@onready var detail_label: Label = $CardBody/Margin/Body/Detail
+@onready var badge_label: Label = $CardBody/Margin/Body/Badge
+@onready var accent: ColorRect = $CardBody/Accent
 
 var _finished := false
 
@@ -16,6 +18,8 @@ func present(event: Dictionary, duration: float = 2.4) -> void:
 	var copy := _copy_for_event(event)
 	title_label.text = copy["title"]
 	detail_label.text = copy["detail"]
+	badge_label.text = _badge_for_kind(str(event.get("kind", "")))
+	accent.color = _accent_for_kind(str(event.get("kind", "")))
 	title_label.add_theme_font_size_override("font_size", 32 if bool(GameState.data.get("large_text", false)) else 26)
 	detail_label.add_theme_font_size_override("font_size", 22 if bool(GameState.data.get("large_text", false)) else 16)
 	if bool(GameState.data.get("reading_friendly_text", false)):
@@ -30,6 +34,25 @@ func present(event: Dictionary, duration: float = 2.4) -> void:
 	tween.tween_interval(duration)
 	tween.tween_property(self, "modulate", Color(1, 1, 1, 0), 0.22)
 	tween.tween_callback(_finish)
+
+func _badge_for_kind(kind: String) -> String:
+	match kind:
+		"level-complete": return "✦"
+		"rank-promotion": return "♕"
+		"milestone": return "✿"
+		"region-transition": return "◈"
+		"achievement": return "🏆"
+		"rare-word": return "✧"
+		"reward-summary": return "🌰"
+	return "✦"
+
+func _accent_for_kind(kind: String) -> Color:
+	match kind:
+		"rank-promotion", "achievement": return Color("#f4c95d")
+		"region-transition", "milestone": return Color("#56b4e9")
+		"rare-word": return Color("#cc79a7")
+		"reward-summary": return Color("#e69f00")
+	return Color("#74c365")
 
 func _copy_for_event(event: Dictionary) -> Dictionary:
 	match str(event.get("kind", "")):

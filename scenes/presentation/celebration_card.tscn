@@ -7,24 +7,39 @@ custom_minimum_size = Vector2(380, 132)
 mouse_filter = 2
 script = ExtResource("1_card")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="CardBody" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Accent" type="ColorRect" parent="CardBody"]
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.454902, 0.764706, 0.396078, 1)
+
+[node name="Margin" type="MarginContainer" parent="CardBody"]
 layout_mode = 2
 theme_override_constants/margin_left = 28
 theme_override_constants/margin_top = 22
 theme_override_constants/margin_right = 28
 theme_override_constants/margin_bottom = 22
 
-[node name="Body" type="VBoxContainer" parent="Margin"]
+[node name="Body" type="VBoxContainer" parent="CardBody/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="Margin/Body"]
+[node name="Badge" type="Label" parent="CardBody/Margin/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+text = "✦"
+
+[node name="Title" type="Label" parent="CardBody/Margin/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 text = "WordSprout"
 
-[node name="Detail" type="Label" parent="Margin/Body"]
+[node name="Detail" type="Label" parent="CardBody/Margin/Body"]
 layout_mode = 2
 horizontal_alignment = 1
 text = "A new discovery"
