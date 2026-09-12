@@ -10,12 +10,10 @@ var _node_positions: Array[Vector2] = []
 var _route_progress := 1.0
 var _background_texture: Texture2D
 
-const BOTANICAL_THEME = preload("res://resources/themes/botanical.tres")
-const DEFAULT_THEME = preload("res://resources/themes/default.tres")
-
 func setup(region: Dictionary, highest_unlocked: int, completed: Array) -> void:
 	_region = region
-	_background_texture = BOTANICAL_THEME.map_background if str(region.get("id", "")) == "glowing-grove" else DEFAULT_THEME.map_background
+	var region_theme = RegionVisualManager.get_theme_for_region(str(region.get("id", "")))
+	_background_texture = region_theme.map_background
 	_highest_unlocked = highest_unlocked
 	_completed = completed
 	for child in get_children():
