@@ -51,9 +51,9 @@ func add_found_path(word: String, path: Array, color: Color) -> void:
 			continue
 		var delay := _visual_set.found_stagger_seconds * index
 		if delay > 0.0:
-			get_tree().create_timer(delay).timeout.connect(tile.set_found.bind(color), CONNECT_ONE_SHOT)
+			get_tree().create_timer(delay).timeout.connect(tile.set_found.bind(color, word), CONNECT_ONE_SHOT)
 		else:
-			tile.set_found(color)
+			tile.set_found(color, word)
 	if not path.is_empty():
 		var final_tile: BoardTile = _tiles.get(path.back())
 		if final_tile != null:

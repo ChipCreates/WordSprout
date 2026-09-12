@@ -37,7 +37,7 @@ const TARGET_COLORS := [
 const BONUS_COLOR := "#f4c95d"
 const COLOR_BLIND_SAFE_TARGET_COLORS := [
 	"#0072b2", "#e69f00", "#009e73", "#d55e00",
-	"#cc79a7", "#56b4e9", "#f0e442", "#000000",
+	"#cc79a7", "#56b4e9", "#f0e442", "#882255",
 ]
 
 var board_view: PuzzleBoardView
@@ -50,6 +50,9 @@ var bonus_words_this_level: int = 0
 var hint_used_this_level: bool = false
 var level_complete: bool = false
 var visual_theme: VisualTheme
+
+func _completion_mark() -> String:
+	return "◆" if bool(GameState.data.get("color_blind_safe", false)) else "✓"
 
 func _ready() -> void:
 	new_puzzle_button.pressed.connect(_generate)
@@ -200,7 +203,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 		})
 		if word_labels.has(found_word):
 			word_labels[found_word].add_theme_color_override("font_color", color)
-			word_labels[found_word].text = "✓ " + found_word
+			word_labels[found_word].text = "%s %s" % [_completion_mark(), found_word]
 		_check_achievements()
 		if found_words.size() >= target_words.size():
 			_complete_level()
@@ -219,7 +222,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 		})
 		if bonus_word_labels.has(found_word):
 			bonus_word_labels[found_word].modulate = Color(BONUS_COLOR)
-			bonus_word_labels[found_word].text = "✓ " + found_word
+			bonus_word_labels[found_word].text = "%s %s" % [_completion_mark(), found_word]
 
 		bonus_words_this_level += 1
 		if found_word.length() >= 6:

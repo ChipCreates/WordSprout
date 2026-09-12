@@ -21,6 +21,7 @@ func configure(letter: String, cell_position: Vector2i, next_visual_set: TileVis
 	cell = cell_position
 	visual_set = next_visual_set
 	glyph.text = letter
+	tooltip_text = "Letter %s. Not found." % letter
 	_apply_visuals()
 	_install_feedback_animations()
 
@@ -37,10 +38,12 @@ func set_selected(selected: bool) -> void:
 	if selected:
 		play_pressed()
 
-func set_found(color: Color) -> void:
+func set_found(color: Color, word: String = "") -> void:
 	overlay.color = Color(1, 1, 1, 0.32) if bool(GameState.data.get("high_contrast", false)) else Color(color, 0.48)
 	found_mark.visible = true
+	found_mark.text = "◆" if bool(GameState.data.get("color_blind_safe", false)) else "✓"
 	found_mark.modulate = Color.WHITE if bool(GameState.data.get("high_contrast", false)) else color.lightened(0.28)
+	tooltip_text = "Found word tile%s." % ((" for %s" % word) if not word.is_empty() else "")
 	play_found()
 
 func play_hover() -> void:
