@@ -105,6 +105,7 @@ func _generate() -> void:
 	_apply_background_for_viewport()
 
 	category_label.text = "%s — Level %d — %s" % [result["category"], playing_level, region["name"]]
+	category_label.tooltip_text = "Puzzle category %s, level %d, region %s." % [result["category"], playing_level, region["name"]]
 	_update_status("Find the words!")
 	_rebuild_board()
 	_rebuild_word_list()
@@ -133,6 +134,7 @@ func _rebuild_word_list() -> void:
 	for word in puzzle["target_words"]:
 		var label := Label.new()
 		label.text = word
+		label.tooltip_text = "Target word: %s. Not found." % word
 		if bool(GameState.data.get("large_text", false)):
 			label.add_theme_font_size_override("font_size", 22)
 		word_list.add_child(label)
@@ -144,6 +146,7 @@ func _rebuild_word_list() -> void:
 	for word in puzzle["bonus_words"]:
 		var label := Label.new()
 		label.text = word
+		label.tooltip_text = "Bonus word candidate: %s." % word
 		label.modulate = Color(1, 1, 1, 0.6)
 		if bool(GameState.data.get("large_text", false)):
 			label.add_theme_font_size_override("font_size", 22)
@@ -204,6 +207,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 		if word_labels.has(found_word):
 			word_labels[found_word].add_theme_color_override("font_color", color)
 			word_labels[found_word].text = "%s %s" % [_completion_mark(), found_word]
+			word_labels[found_word].tooltip_text = "Target word found: %s." % found_word
 		_check_achievements()
 		if found_words.size() >= target_words.size():
 			_complete_level()
@@ -223,6 +227,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 		if bonus_word_labels.has(found_word):
 			bonus_word_labels[found_word].modulate = Color(BONUS_COLOR)
 			bonus_word_labels[found_word].text = "%s %s" % [_completion_mark(), found_word]
+			bonus_word_labels[found_word].tooltip_text = "Bonus word found: %s." % found_word
 
 		bonus_words_this_level += 1
 		if found_word.length() >= 6:
@@ -318,4 +323,6 @@ func _check_achievements() -> void:
 
 func _update_status(message: String) -> void:
 	status_label.text = message
+	status_label.tooltip_text = "Game status: %s" % message
 	seeds_label.text = "🌰 %d Seeds   🌿 %d Remedy" % [int(GameState.data.get("seeds", 0)), int(GameState.data.get("remedy_charges", 0))]
+	seeds_label.tooltip_text = "Inventory: %d seeds and %d garden remedies." % [int(GameState.data.get("seeds", 0)), int(GameState.data.get("remedy_charges", 0))]

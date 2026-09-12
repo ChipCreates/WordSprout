@@ -72,6 +72,7 @@ text = "Audio"
 [node name="MusicMuted" type="CheckButton" parent="Margin/Column"]
 layout_mode = 2
 text = "Mute music"
+tooltip_text = "Turn background music on or off."
 
 [node name="MusicVolume" type="HSlider" parent="Margin/Column"]
 custom_minimum_size = Vector2(0, 28)
@@ -84,6 +85,7 @@ tooltip_text = "Music volume"
 [node name="SfxMuted" type="CheckButton" parent="Margin/Column"]
 layout_mode = 2
 text = "Mute sound effects"
+tooltip_text = "Turn gameplay and interface sounds on or off."
 
 [node name="SfxVolume" type="HSlider" parent="Margin/Column"]
 custom_minimum_size = Vector2(0, 28)
