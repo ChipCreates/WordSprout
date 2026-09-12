@@ -35,6 +35,10 @@ const TARGET_COLORS := [
 	"#9b5de5", "#c49dff", "#dab9ff", "#b185e0",
 ]
 const BONUS_COLOR := "#f4c95d"
+const COLOR_BLIND_SAFE_TARGET_COLORS := [
+	"#0072b2", "#e69f00", "#009e73", "#d55e00",
+	"#cc79a7", "#56b4e9", "#f0e442", "#000000",
+]
 
 var board_view: PuzzleBoardView
 var puzzle: Dictionary = {}
@@ -183,7 +187,8 @@ func _on_word_selected(word: String, path: Array) -> void:
 		AudioManager.play_event("target-found")
 		Haptics.pulse("word_found")
 		found_words[found_word] = found_word
-		var color := Color(TARGET_COLORS[found_words.size() % TARGET_COLORS.size()])
+		var palette: Array = COLOR_BLIND_SAFE_TARGET_COLORS if bool(GameState.data.get("color_blind_safe", false)) else TARGET_COLORS
+		var color := Color(palette[found_words.size() % palette.size()])
 		board_view.add_found_path(found_word, path, color)
 		PresentationBus.emit_event("word_found", {
 			"word": found_word,

@@ -73,6 +73,7 @@ static func default_data() -> Dictionary:
 		"reduced_motion": false,
 		"particles_enabled": true,
 		"high_contrast": false,
+		"color_blind_safe": false,
 		"large_text": false,
 		"no_timers": false,
 

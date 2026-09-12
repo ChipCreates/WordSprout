@@ -3,6 +3,7 @@ extends Control
 @onready var reduced_motion: CheckButton = $Margin/Column/ReducedMotion
 @onready var particles_enabled: CheckButton = $Margin/Column/ParticlesEnabled
 @onready var high_contrast: CheckButton = $Margin/Column/HighContrast
+@onready var color_blind_safe: CheckButton = $Margin/Column/ColorBlindSafe
 @onready var large_text: CheckButton = $Margin/Column/LargeText
 @onready var no_timers: CheckButton = $Margin/Column/NoTimers
 @onready var music_muted: CheckButton = $Margin/Column/MusicMuted
@@ -14,6 +15,7 @@ func _ready() -> void:
 	reduced_motion.toggled.connect(_set_preference.bind("reduced_motion"))
 	particles_enabled.toggled.connect(_set_preference.bind("particles_enabled"))
 	high_contrast.toggled.connect(_set_preference.bind("high_contrast"))
+	color_blind_safe.toggled.connect(_set_preference.bind("color_blind_safe"))
 	large_text.toggled.connect(_set_preference.bind("large_text"))
 	no_timers.toggled.connect(_set_preference.bind("no_timers"))
 	music_muted.toggled.connect(AudioManager.set_music_muted)
@@ -31,6 +33,7 @@ func _refresh() -> void:
 	reduced_motion.button_pressed = bool(data.get("reduced_motion", false))
 	particles_enabled.button_pressed = bool(data.get("particles_enabled", true))
 	high_contrast.button_pressed = bool(data.get("high_contrast", false))
+	color_blind_safe.button_pressed = bool(data.get("color_blind_safe", false))
 	large_text.button_pressed = bool(data.get("large_text", false))
 	no_timers.button_pressed = bool(data.get("no_timers", false))
 	music_muted.button_pressed = bool(data.get("music_muted", false))

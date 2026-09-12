@@ -49,6 +49,11 @@ layout_mode = 2
 text = "High contrast"
 tooltip_text = "Use stronger tile borders and non-color feedback."
 
+[node name="ColorBlindSafe" type="CheckButton" parent="Margin/Column"]
+layout_mode = 2
+text = "Color-blind-safe palette"
+tooltip_text = "Use high-separation colors for found-word paths."
+
 [node name="LargeText" type="CheckButton" parent="Margin/Column"]
 layout_mode = 2
 text = "Large text"
