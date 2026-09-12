@@ -38,11 +38,11 @@ func _rebuild() -> void:
 		map.level_selected.connect(_on_level_pressed)
 		map.setup(region, highest_unlocked, completed)
 		section.add_child(map)
+		var region_card := PanelContainer.new()
+		region_card.add_child(section)
 		if is_active_region:
-			active_section = section
-
-		region_list.add_child(section)
-		region_list.add_child(HSeparator.new())
+			active_section = region_card
+		region_list.add_child(region_card)
 	if active_section != null:
 		call_deferred("_focus_active_region", active_section)
 
