@@ -217,11 +217,17 @@ static func _placed_cell_set(placements: Dictionary) -> Dictionary:
 			cells["%d,%d" % [p["row"] + i * p["dr"], p["col"] + i * p["dc"]]] = true
 	return cells
 
-static func generate_puzzle(target_words: Array, bonus_words: Array, category: String, level: int, mode: String, rng: RandomNumberGenerator = null) -> Dictionary:
+## `difficulty_override`, when non-empty, is used verbatim instead of
+## deriving a difficulty from level/mode/grid_size -- the caller's job to
+## build it FROM get_puzzle_difficulty(level, mode) first (see
+## RegionTuning.get_region_puzzle_difficulty), so region tuning stays a
+## modifier on the player's own mode, never a second difficulty system this
+## generator has to know anything about.
+static func generate_puzzle(target_words: Array, bonus_words: Array, category: String, level: int, mode: String, rng: RandomNumberGenerator = null, difficulty_override: Dictionary = {}) -> Dictionary:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
-	var difficulty: Dictionary = get_puzzle_difficulty(level, mode)
+	var difficulty: Dictionary = difficulty_override if not difficulty_override.is_empty() else get_puzzle_difficulty(level, mode)
 	var target_count: int = difficulty["target_count"]
 	var grid_size: int = difficulty["grid_size"]
 

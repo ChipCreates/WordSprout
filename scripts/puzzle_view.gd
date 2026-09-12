@@ -41,10 +41,15 @@ func _ready() -> void:
 func _generate() -> void:
 	found_words.clear()
 
-	var difficulty := PuzzleGenerator.get_puzzle_difficulty(LEVEL, MODE)
+	# Region tuning layers on top of the player's own mode -- never replaces
+	# it (see RegionTuning.get_region_puzzle_difficulty).
+	var region_id := RegionTuning.region_id_for_level(LEVEL)
+	var region: Dictionary = Regions.get_region_by_id(region_id)
+	var difficulty := RegionTuning.get_region_puzzle_difficulty(LEVEL, MODE, region_id)
 	var target_count: int = difficulty["target_count"]
 	var bonus_count: int = difficulty["bonus_candidate_count"]
 	var max_word_length: int = difficulty["max_word_length"]
+	var category_bias := RegionTuning.get_category_bias(region_id)
 
 	# Same request shape as useWordSearchGame.ts's initGame: ask for
 	# target_count + bonus_count words from one category in one shuffle,
@@ -55,14 +60,15 @@ func _generate() -> void:
 		"level": LEVEL,
 		"count": target_count + bonus_count,
 		"max_length": max_word_length,
+		"bias": category_bias,
 	})
 	var words: Array = result["words"]
 	var target_words: Array = words.slice(0, target_count)
 	var bonus_pool: Array = words.slice(target_count)
 
-	puzzle = PuzzleGenerator.generate_puzzle(target_words, bonus_pool, result["category"], LEVEL, MODE)
+	puzzle = PuzzleGenerator.generate_puzzle(target_words, bonus_pool, result["category"], LEVEL, MODE, null, difficulty)
 
-	category_label.text = "%s — Level %d" % [result["category"], LEVEL]
+	category_label.text = "%s — Level %d — %s" % [result["category"], LEVEL, region["name"]]
 	_rebuild_board()
 	_rebuild_word_list()
 
