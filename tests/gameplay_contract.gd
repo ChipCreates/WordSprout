@@ -10,6 +10,7 @@ func _run() -> void:
 	_test_presentation_order()
 	_test_level_completion_and_replay()
 	_test_region_rewards_are_exactly_once()
+	_test_visual_theme_contract()
 	if _failures.is_empty():
 		print("gameplay-contract: passed")
 		get_tree().quit(0)
@@ -72,6 +73,16 @@ func _test_region_rewards_are_exactly_once() -> void:
 	_check(int(GameState.data["seeds"]) == first_seed_total, "region rewards should not repeat")
 	_check(GameState.data["claimed_region_rewards"].has("glowing-grove:completion"), "completion claim should persist")
 	_check(GameState.data["claimed_region_rewards"].has("sunlit-falls:entry"), "entry claim should persist")
+
+func _test_visual_theme_contract() -> void:
+	var default_theme = VisualThemeManager.DEFAULT_THEME
+	var botanical_theme = VisualThemeManager.BOTANICAL_THEME
+	var mystical_theme = VisualThemeManager.MYSTICAL_THEME
+	_check(default_theme.background_portrait != null, "default theme should provide a portrait background")
+	_check(botanical_theme.background_portrait != null, "botanical theme should provide a portrait background")
+	_check(mystical_theme.background_portrait != null, "mystical theme should provide a portrait background")
+	_check(RegionVisualManager.get_theme_for_region("glowing-grove").key == "botanical", "grove should use botanical map visuals")
+	_check(RegionVisualManager.get_theme_for_region("crystal-conservatory").key == "mystical", "conservatory should use mystical map visuals")
 
 func _rng(seed: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
