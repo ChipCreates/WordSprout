@@ -1,12 +1,7 @@
 extends Control
 
-## Functional level-select: one section per region (using the same region
-## background art already migrated), a button per level. Locked levels
-## (beyond highest_unlocked_level) are disabled; completed levels show a
-## checkmark. NOT a recreation of the original's hand-authored winding
-## trail map (src/data/trailLayout.json) -- see project plan notes; this is
-## the "browse regions, pick a level" mechanic without that large art-layout
-## recreation effort.
+## Region-aware level map: each region owns a connected 2D node route while
+## Regions remains the source of level and gating facts.
 
 signal level_selected(level: int)
 
@@ -36,21 +31,10 @@ func _rebuild() -> void:
 		tagline.modulate = Color(1, 1, 1, 0.6)
 		section.add_child(tagline)
 
-		var grid := GridContainer.new()
-		grid.columns = 10
-		grid.add_theme_constant_override("h_separation", 6)
-		grid.add_theme_constant_override("v_separation", 6)
-		for level in range(region["start"], region["end"] + 1):
-			var button := Button.new()
-			var locked: bool = level > highest_unlocked
-			var mark := "✓" if completed.has(level) else str(level)
-			button.text = mark
-			button.custom_minimum_size = Vector2(36, 36)
-			button.disabled = locked
-			if not locked:
-				button.pressed.connect(_on_level_pressed.bind(level))
-			grid.add_child(button)
-		section.add_child(grid)
+		var map = preload("res://scenes/region_map.tscn").instantiate()
+		map.level_selected.connect(_on_level_pressed)
+		map.setup(region, highest_unlocked, completed)
+		section.add_child(map)
 
 		region_list.add_child(section)
 		region_list.add_child(HSeparator.new())
