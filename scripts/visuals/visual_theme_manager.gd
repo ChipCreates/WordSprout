@@ -21,6 +21,12 @@ static func get_theme_for_category(category_name: String) -> VisualTheme:
 		return MYSTICAL_THEME
 	return DEFAULT_THEME
 
-static func get_background(theme: VisualTheme) -> Texture2D:
+static func get_background(theme: VisualTheme, viewport_size: Vector2 = Vector2.ZERO) -> Texture2D:
 	var dark_mode := ThemeTokens.resolve_theme_name(str(GameState.data.get("theme_mode", "system"))) == "midnight"
+	var portrait := viewport_size.y > viewport_size.x and viewport_size.x > 0.0
+	if portrait:
+		if dark_mode and theme.background_dark_portrait != null:
+			return theme.background_dark_portrait
+		if theme.background_portrait != null:
+			return theme.background_portrait
 	return theme.background_dark if dark_mode and theme.background_dark != null else theme.background

@@ -50,6 +50,7 @@ var visual_theme: VisualTheme
 func _ready() -> void:
 	new_puzzle_button.pressed.connect(_generate)
 	next_level_button.pressed.connect(_on_next_level_pressed)
+	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	playing_level = int(GameState.data.get("highest_unlocked_level", 1))
 	_generate()
 
@@ -94,7 +95,7 @@ func _generate() -> void:
 		GameState.data["categories_seen"] = categories_seen
 
 	visual_theme = VisualThemeManager.get_theme_for_category(result["category"])
-	background.texture = VisualThemeManager.get_background(visual_theme)
+	_apply_background_for_viewport()
 
 	category_label.text = "%s — Level %d — %s" % [result["category"], playing_level, region["name"]]
 	_update_status("Find the words!")
@@ -110,6 +111,13 @@ func _rebuild_board() -> void:
 	board_container.add_child(board_view)
 	board_container.move_child(board_view, 0)
 	board_view.setup(puzzle["grid"], visual_theme.tiles)
+
+func _on_viewport_size_changed() -> void:
+	_apply_background_for_viewport()
+
+func _apply_background_for_viewport() -> void:
+	if visual_theme != null:
+		background.texture = VisualThemeManager.get_background(visual_theme, get_viewport_rect().size)
 
 func _rebuild_word_list() -> void:
 	for child in word_list.get_children():
