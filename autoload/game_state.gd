@@ -50,7 +50,7 @@ static func default_data() -> Dictionary:
 		"levels_completed_without_hint": 0,
 		"max_bonus_words_in_level": 0,
 		"reverse_words_found": 0,
-		"unique_categories_completed": [],
+		"unique_categories_completed": 0, # a running Math.max count, not a collection -- see LevelFlow.complete_level
 		"powerups_used": 0,
 
 		# Field Notes (src/fieldNotes.ts)
@@ -127,7 +127,7 @@ func build_achievement_stats() -> Dictionary:
 		"reverse_words_found": data["reverse_words_found"],
 		"plants_bloomed": data["plants_bloomed"],
 		"bloomed_rarity_tiers": data["bloomed_rarity_tier_ids"].size(),
-		"unique_categories_completed": data["unique_categories_completed"].size(),
+		"unique_categories_completed": data["unique_categories_completed"],
 		"powerups_used": data["powerups_used"],
 	}
 

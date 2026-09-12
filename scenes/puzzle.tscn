@@ -67,6 +67,11 @@ theme_override_constants/separation = 4
 layout_mode = 2
 text = "New Puzzle"
 
+[node name="NextLevelButton" type="Button" parent="Margin/VBox/HBox/Sidebar"]
+layout_mode = 2
+visible = false
+text = "Next Level ▶"
+
 [node name="FieldKit" type="VBoxContainer" parent="Margin/VBox/HBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(220, 0)

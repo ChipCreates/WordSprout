@@ -2,8 +2,8 @@ extends Control
 
 ## Screen-level puzzle controller: sources a category's words via
 ## CategoryLoader, generates a board via PuzzleGenerator, wires up
-## PuzzleBoardView for input, and classifies each dragged selection via
-## WordSelection.
+## PuzzleBoardView for input, classifies each dragged selection via
+## WordSelection, and hands off to LevelFlow when every target word is found.
 ##
 ## Bonus-word discovery mirrors the original's real mechanic (see
 ## useWordSearchGame.ts's submitSelection): the generator's placed bonus
@@ -11,6 +11,12 @@ extends Control
 ## selection that's a real dictionary word (checked live via
 ## CategoryLoader.validate_word) and isn't a target counts as a bonus find
 ## too -- not just the pre-placed candidates.
+##
+## NOT YET WIRED: hints/powerup activation (hint_used_this_level is always
+## false until Powerups gets a real activation UI), and a proper
+## SuccessScreen/promotion-ceremony/milestone-card presentation -- those
+## events are surfaced as status-line text for now, not the full-screen
+## celebrations the original builds.
 
 @onready var board_container: HBoxContainer = $Margin/VBox/HBox
 @onready var word_list: VBoxContainer = $Margin/VBox/HBox/Sidebar/WordList
@@ -19,9 +25,9 @@ extends Control
 @onready var seeds_label: Label = $Margin/VBox/SeedsLabel
 @onready var status_label: Label = $Margin/VBox/StatusLabel
 @onready var new_puzzle_button: Button = $Margin/VBox/HBox/Sidebar/NewPuzzleButton
+@onready var next_level_button: Button = $Margin/VBox/HBox/Sidebar/NextLevelButton
 @onready var field_notes_list: VBoxContainer = $Margin/VBox/HBox/FieldKit/FieldNotesList
 
-const LEVEL := 11
 const MODE := "standard"
 
 # From the original WordSprout's src/constants.ts (HIGHLIGHT_COLORS).
@@ -36,19 +42,29 @@ var puzzle: Dictionary = {}
 var found_words: Dictionary = {}
 var word_labels: Dictionary = {}
 var bonus_word_labels: Dictionary = {}
+var playing_level: int = 1
+var bonus_words_this_level: int = 0
+var hint_used_this_level: bool = false
+var level_complete: bool = false
 
 func _ready() -> void:
 	new_puzzle_button.pressed.connect(_generate)
+	next_level_button.pressed.connect(_on_next_level_pressed)
+	playing_level = int(GameState.data.get("highest_unlocked_level", 1))
 	_generate()
 
 func _generate() -> void:
 	found_words.clear()
+	bonus_words_this_level = 0
+	hint_used_this_level = false
+	level_complete = false
+	next_level_button.visible = false
 
 	# Region tuning layers on top of the player's own mode -- never replaces
 	# it (see RegionTuning.get_region_puzzle_difficulty).
-	var region_id := RegionTuning.region_id_for_level(LEVEL)
+	var region_id := RegionTuning.region_id_for_level(playing_level)
 	var region: Dictionary = Regions.get_region_by_id(region_id)
-	var difficulty := RegionTuning.get_region_puzzle_difficulty(LEVEL, MODE, region_id)
+	var difficulty := RegionTuning.get_region_puzzle_difficulty(playing_level, MODE, region_id)
 	var target_count: int = difficulty["target_count"]
 	var bonus_count: int = difficulty["bonus_candidate_count"]
 	var max_word_length: int = difficulty["max_word_length"]
@@ -60,7 +76,7 @@ func _generate() -> void:
 	# candidates the generator tries to also place as bonus words.
 	var result := CategoryLoader.get_puzzle_words({
 		"tier": MODE,
-		"level": LEVEL,
+		"level": playing_level,
 		"count": target_count + bonus_count,
 		"max_length": max_word_length,
 		"bias": category_bias,
@@ -69,14 +85,14 @@ func _generate() -> void:
 	var target_words: Array = words.slice(0, target_count)
 	var bonus_pool: Array = words.slice(target_count)
 
-	puzzle = PuzzleGenerator.generate_puzzle(target_words, bonus_pool, result["category"], LEVEL, MODE, null, difficulty)
+	puzzle = PuzzleGenerator.generate_puzzle(target_words, bonus_pool, result["category"], playing_level, MODE, null, difficulty)
 
 	var categories_seen: Array = GameState.data.get("categories_seen", [])
 	if not categories_seen.has(result["category"]):
 		categories_seen.append(result["category"])
 		GameState.data["categories_seen"] = categories_seen
 
-	category_label.text = "%s — Level %d — %s" % [result["category"], LEVEL, region["name"]]
+	category_label.text = "%s — Level %d — %s" % [result["category"], playing_level, region["name"]]
 	_update_status("Find the words!")
 	_rebuild_board()
 	_rebuild_word_list()
@@ -112,6 +128,8 @@ func _rebuild_word_list() -> void:
 		bonus_word_labels[word] = label
 
 func _on_word_selected(word: String, path: Array) -> void:
+	if level_complete:
+		return
 	var reversed := ""
 	for i in range(word.length() - 1, -1, -1):
 		reversed += word[i]
@@ -152,6 +170,8 @@ func _on_word_selected(word: String, path: Array) -> void:
 			word_labels[found_word].add_theme_color_override("font_color", color)
 			word_labels[found_word].text = "✓ " + found_word
 		_check_achievements()
+		if found_words.size() >= target_words.size():
+			_complete_level()
 	elif kind == "bonus-found":
 		found_words[found_word] = found_word
 		board_view.add_found_path(found_word, path, Color(BONUS_COLOR))
@@ -159,6 +179,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 			bonus_word_labels[found_word].modulate = Color(BONUS_COLOR)
 			bonus_word_labels[found_word].text = "✓ " + found_word
 
+		bonus_words_this_level += 1
 		GameState.data["bonus_words_found"] = int(GameState.data["bonus_words_found"]) + 1
 		GameState.record_field_note_event({ "kind": "bonus_word_found" })
 		var bonus_seeds: int = Economy.REWARDS["BONUS_WORD_SEEDS"]
@@ -171,6 +192,34 @@ func _on_word_selected(word: String, path: Array) -> void:
 		_check_achievements()
 
 	_rebuild_field_notes()
+
+func _complete_level() -> void:
+	level_complete = true
+	var result := LevelFlow.complete_level(playing_level, puzzle["category"], hint_used_this_level, bonus_words_this_level)
+
+	var messages: Array = ["🎉 Triumph! Level complete. +%d Seeds" % result["seeds_earned"]]
+	if not LevelFlow.promotion_queue.is_empty():
+		var promotion: Dictionary = LevelFlow.promotion_queue[0]
+		messages.append("🌟 Promoted to %s!" % promotion["to"]["title"])
+		LevelFlow.dismiss_promotion()
+	while not LevelFlow.milestone_queue.is_empty():
+		var event: Dictionary = LevelFlow.milestone_queue[0]
+		if event["kind"] == "milestone":
+			var content: Variant = Milestones.get_milestone_content(event["level"])
+			if content != null:
+				messages.append("🏔 %s" % content["title"])
+		else:
+			var region: Dictionary = Regions.get_region_by_id(event["region_id"])
+			messages.append("🗺 %s %s: +%d Seeds" % [region["name"], event["transition"], event["reward_seeds"]])
+		LevelFlow.dismiss_milestone()
+
+	_check_achievements()
+	_update_status(" · ".join(messages))
+	next_level_button.visible = true
+
+func _on_next_level_pressed() -> void:
+	playing_level = int(GameState.data["highest_unlocked_level"])
+	_generate()
 
 func _rebuild_field_notes() -> void:
 	# Auto-claim any note that just completed -- there's no dedicated Field
