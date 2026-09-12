@@ -58,3 +58,32 @@ tooltip_text = "Increase puzzle glyphs, word lists, and celebration text."
 layout_mode = 2
 text = "Skip timed celebration holds"
 tooltip_text = "Move through celebration cards without waiting for a timed hold."
+
+[node name="AudioHeading" type="Label" parent="Margin/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Audio"
+
+[node name="MusicMuted" type="CheckButton" parent="Margin/Column"]
+layout_mode = 2
+text = "Mute music"
+
+[node name="MusicVolume" type="HSlider" parent="Margin/Column"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
+tooltip_text = "Music volume"
+
+[node name="SfxMuted" type="CheckButton" parent="Margin/Column"]
+layout_mode = 2
+text = "Mute sound effects"
+
+[node name="SfxVolume" type="HSlider" parent="Margin/Column"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
+tooltip_text = "Sound effects volume"

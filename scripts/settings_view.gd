@@ -5,6 +5,10 @@ extends Control
 @onready var high_contrast: CheckButton = $Margin/Column/HighContrast
 @onready var large_text: CheckButton = $Margin/Column/LargeText
 @onready var no_timers: CheckButton = $Margin/Column/NoTimers
+@onready var music_muted: CheckButton = $Margin/Column/MusicMuted
+@onready var sfx_muted: CheckButton = $Margin/Column/SfxMuted
+@onready var music_volume: HSlider = $Margin/Column/MusicVolume
+@onready var sfx_volume: HSlider = $Margin/Column/SfxVolume
 
 func _ready() -> void:
 	reduced_motion.toggled.connect(_set_preference.bind("reduced_motion"))
@@ -12,6 +16,10 @@ func _ready() -> void:
 	high_contrast.toggled.connect(_set_preference.bind("high_contrast"))
 	large_text.toggled.connect(_set_preference.bind("large_text"))
 	no_timers.toggled.connect(_set_preference.bind("no_timers"))
+	music_muted.toggled.connect(AudioManager.set_music_muted)
+	sfx_muted.toggled.connect(AudioManager.set_sfx_muted)
+	music_volume.value_changed.connect(AudioManager.set_music_volume)
+	sfx_volume.value_changed.connect(AudioManager.set_sfx_volume)
 	_refresh()
 
 func _notification(what: int) -> void:
@@ -25,6 +33,10 @@ func _refresh() -> void:
 	high_contrast.button_pressed = bool(data.get("high_contrast", false))
 	large_text.button_pressed = bool(data.get("large_text", false))
 	no_timers.button_pressed = bool(data.get("no_timers", false))
+	music_muted.button_pressed = bool(data.get("music_muted", false))
+	sfx_muted.button_pressed = bool(data.get("sfx_muted", false))
+	music_volume.value = float(data.get("music_volume", 1.0))
+	sfx_volume.value = float(data.get("sfx_volume", 1.0))
 
 func _set_preference(enabled: bool, key: String) -> void:
 	GameState.data[key] = enabled
