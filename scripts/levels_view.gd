@@ -48,7 +48,13 @@ func _rebuild() -> void:
 
 func _focus_active_region(section: Control) -> void:
 	if is_instance_valid(section):
-		map_scroll.ensure_control_visible(section)
+		var target_scroll := maxi(0, int(section.position.y) - 80)
+		if bool(GameState.data.get("reduced_motion", false)):
+			map_scroll.scroll_vertical = target_scroll
+		else:
+			var camera_arrive := create_tween()
+			camera_arrive.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			camera_arrive.tween_property(map_scroll, "scroll_vertical", target_scroll, 0.55)
 
 func _on_level_pressed(level: int) -> void:
 	level_selected.emit(level)
