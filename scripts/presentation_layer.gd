@@ -55,12 +55,15 @@ func _present_event(event: Dictionary) -> void:
 			AudioManager.play_signature("level-complete")
 		"rank-promotion":
 			AudioManager.play_event("rank-up")
+			Haptics.pulse("promotion")
 		"region-transition":
 			if str(event.get("transition", "")) == "completion":
 				AudioManager.play_event("region-complete")
 				AudioManager.play_signature("region-complete")
+				Haptics.pulse("region_transition")
 		"achievement":
 			AudioManager.play_event("achievement-unlocked")
+			Haptics.pulse("achievement")
 		"reward-summary":
 			if int(event.get("bonus_words", 0)) > 0:
 				AudioManager.play_event("bonus-found")

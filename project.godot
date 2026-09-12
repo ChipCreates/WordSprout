@@ -21,6 +21,7 @@ GameState="*res://autoload/game_state.gd"
 AudioManager="*res://autoload/audio_manager.gd"
 MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
 PresentationBus="*res://scripts/presentation_bus.gd"
+Haptics="*res://autoload/haptics.gd"
 
 [editor_plugins]
 

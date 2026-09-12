@@ -173,6 +173,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 
 	if kind == "target-found":
 		AudioManager.play_event("target-found")
+		Haptics.pulse("word_found")
 		found_words[found_word] = found_word
 		var color := Color(TARGET_COLORS[found_words.size() % TARGET_COLORS.size()])
 		board_view.add_found_path(found_word, path, color)
@@ -192,6 +193,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 			_complete_level()
 	elif kind == "bonus-found":
 		AudioManager.play_event("bonus-found")
+		Haptics.pulse("bonus_word")
 		found_words[found_word] = found_word
 		board_view.add_found_path(found_word, path, Color(BONUS_COLOR))
 		PresentationBus.emit_event("word_found", {
@@ -222,6 +224,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 
 func _complete_level() -> void:
 	level_complete = true
+	Haptics.pulse("level_complete")
 	AudioManager.play_event("level-complete")
 	AudioManager.play_signature("level-complete")
 	var result := LevelFlow.complete_level(playing_level, puzzle["category"], hint_used_this_level, bonus_words_this_level)
