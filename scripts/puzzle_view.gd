@@ -18,15 +18,15 @@ extends Control
 
 @onready var background: TextureRect = $Background
 @onready var board_container: HBoxContainer = $Margin/VBox/HBox
-@onready var word_list: VBoxContainer = $Margin/VBox/HBox/Sidebar/WordList
-@onready var bonus_word_list: VBoxContainer = $Margin/VBox/HBox/Sidebar/BonusWordList
+@onready var word_list: VBoxContainer = $Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/WordList
+@onready var bonus_word_list: VBoxContainer = $Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/BonusWordList
 @onready var category_label: Label = $Margin/VBox/CategoryLabel
 @onready var seeds_label: Label = $Margin/VBox/SeedsLabel
 @onready var status_label: Label = $Margin/VBox/StatusLabel
-@onready var new_puzzle_button: Button = $Margin/VBox/HBox/Sidebar/NewPuzzleButton
-@onready var next_level_button: Button = $Margin/VBox/HBox/Sidebar/NextLevelButton
-@onready var hint_button: Button = $Margin/VBox/HBox/Sidebar/HintButton
-@onready var field_notes_list: VBoxContainer = $Margin/VBox/HBox/FieldKit/FieldNotesList
+@onready var new_puzzle_button: Button = $Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/NewPuzzleButton
+@onready var next_level_button: Button = $Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/NextLevelButton
+@onready var hint_button: Button = $Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/HintButton
+@onready var field_notes_list: VBoxContainer = $Margin/VBox/HBox/FieldKitCard/FieldKit/FieldKitMargin/FieldKitBody/FieldNotesList
 
 const MODE := "standard"
 

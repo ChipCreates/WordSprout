@@ -41,8 +41,9 @@ func _rebuild() -> void:
 			claim_button.pressed.connect(_on_claim_pressed.bind(note["id"], note["title"]))
 		row.add_child(claim_button)
 
-		note_list.add_child(row)
-		note_list.add_child(HSeparator.new())
+		var card := PanelContainer.new()
+		card.add_child(row)
+		note_list.add_child(card)
 
 func _on_claim_pressed(note_id: String, title: String) -> void:
 	var reward: int = GameState.claim_field_note(note_id)

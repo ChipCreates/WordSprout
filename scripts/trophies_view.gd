@@ -51,5 +51,7 @@ func _rebuild() -> void:
 		info.add_child(desc_label)
 
 		row.add_child(info)
-		achievement_list.add_child(row)
-		achievement_list.add_child(HSeparator.new())
+		var card := PanelContainer.new()
+		card.add_theme_constant_override("shadow_size", 4)
+		card.add_child(row)
+		achievement_list.add_child(card)
