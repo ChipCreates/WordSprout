@@ -21,6 +21,7 @@ func setup(region: Dictionary, highest_unlocked: int, completed: Array) -> void:
 	_node_positions.clear()
 	_route_progress = 1.0 if bool(GameState.data.get("reduced_motion", false)) else 0.0
 	var count: int = int(region["end"]) - int(region["start"]) + 1
+	var frontier_level: int = clampi(_highest_unlocked, int(region["start"]), int(region["end"]))
 	var columns := 5
 	var rows := ceili(float(count) / columns)
 	custom_minimum_size = Vector2(620, rows * 66 + 58)
@@ -38,7 +39,9 @@ func setup(region: Dictionary, highest_unlocked: int, completed: Array) -> void:
 		button.size = Vector2(48, 48)
 		button.text = "✓" if _completed.has(level) else str(level)
 		button.disabled = level > _highest_unlocked
-		button.tooltip_text = "Level %d" % level
+		button.tooltip_text = "Level %d%s" % [level, " · Current frontier" if level == frontier_level else ""]
+		if level == frontier_level and not button.disabled:
+			button.add_theme_color_override("font_color", Color("#f0e442") if bool(GameState.data.get("color_blind_safe", false)) else Color("#f4c95d"))
 		if not button.disabled:
 			button.pressed.connect(level_selected.emit.bind(level))
 		add_child(button)
