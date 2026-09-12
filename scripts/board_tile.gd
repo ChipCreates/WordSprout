@@ -1,7 +1,7 @@
 class_name BoardTile
 extends Control
 
-@onready var background: ColorRect = $Background
+@onready var background: Panel = $Background
 @onready var border: ColorRect = $Border
 @onready var glyph: Label = $Glyph
 @onready var overlay: ColorRect = $Overlay
@@ -134,8 +134,21 @@ func _apply_visuals() -> void:
 	if visual_set == null:
 		return
 	var high_contrast := bool(GameState.data.get("high_contrast", false))
-	background.color = Color("#101418") if high_contrast else visual_set.normal_color
-	border.color = Color("#ffffff") if high_contrast else visual_set.border_color
+	var tile_style := StyleBoxFlat.new()
+	tile_style.bg_color = Color("#101418") if high_contrast else visual_set.normal_color
+	tile_style.border_width_left = 2 if high_contrast else 1
+	tile_style.border_width_top = 2 if high_contrast else 1
+	tile_style.border_width_right = 2 if high_contrast else 1
+	tile_style.border_width_bottom = 2 if high_contrast else 1
+	tile_style.border_color = Color("#ffffff") if high_contrast else visual_set.border_color
+	tile_style.corner_radius_top_left = 9
+	tile_style.corner_radius_top_right = 9
+	tile_style.corner_radius_bottom_right = 9
+	tile_style.corner_radius_bottom_left = 9
+	tile_style.shadow_color = Color(0, 0, 0, 0.3)
+	tile_style.shadow_size = 4
+	background.add_theme_stylebox_override("panel", tile_style)
+	border.color = Color(1, 1, 1, 0)
 	glyph.add_theme_color_override("font_color", Color("#ffffff") if high_contrast else visual_set.glyph_color)
 	glyph.add_theme_font_size_override("font_size", 28 if bool(GameState.data.get("large_text", false)) else 22)
 	found_mark.add_theme_font_size_override("font_size", 20 if bool(GameState.data.get("large_text", false)) else 16)

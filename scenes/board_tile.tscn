@@ -19,13 +19,12 @@ custom_minimum_size = Vector2(48, 48)
 mouse_filter = 2
 script = ExtResource("1_tile")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="Panel" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.109804, 0.176471, 0.137255, 1)
 
 [node name="Border" type="ColorRect" parent="."]
 layout_mode = 1

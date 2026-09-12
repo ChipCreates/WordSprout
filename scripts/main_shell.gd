@@ -36,7 +36,7 @@ const TAB_LABELS := {
 }
 
 @onready var content_container: Control = $VBox/Content
-@onready var nav_bar: HBoxContainer = $VBox/NavBar
+@onready var nav_bar: HBoxContainer = $VBox/NavSurface/NavBar
 @onready var lock_status_label: Label = $VBox/LockStatusLabel
 @onready var coachmark_banner: PanelContainer = $VBox/CoachmarkBanner
 @onready var coachmark_title: Label = $VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow/CoachmarkText/CoachmarkTitle
