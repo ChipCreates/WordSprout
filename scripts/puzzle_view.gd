@@ -118,6 +118,8 @@ func _rebuild_word_list() -> void:
 	for word in puzzle["target_words"]:
 		var label := Label.new()
 		label.text = word
+		if bool(GameState.data.get("large_text", false)):
+			label.add_theme_font_size_override("font_size", 22)
 		word_list.add_child(label)
 		word_labels[word] = label
 
@@ -128,6 +130,8 @@ func _rebuild_word_list() -> void:
 		var label := Label.new()
 		label.text = word
 		label.modulate = Color(1, 1, 1, 0.6)
+		if bool(GameState.data.get("large_text", false)):
+			label.add_theme_font_size_override("font_size", 22)
 		bonus_word_list.add_child(label)
 		bonus_word_labels[word] = label
 

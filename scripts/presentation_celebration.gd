@@ -14,6 +14,8 @@ func present(event: Dictionary, duration: float = 2.4) -> void:
 	var copy := _copy_for_event(event)
 	title_label.text = copy["title"]
 	detail_label.text = copy["detail"]
+	title_label.add_theme_font_size_override("font_size", 32 if bool(GameState.data.get("large_text", false)) else 26)
+	detail_label.add_theme_font_size_override("font_size", 22 if bool(GameState.data.get("large_text", false)) else 16)
 	visible = true
 	modulate = Color(1, 1, 1, 0)
 	var tween := create_tween()

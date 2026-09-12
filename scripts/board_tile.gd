@@ -32,14 +32,15 @@ func set_visual_variant(next_visual_set: TileVisualSet) -> void:
 func set_selected(selected: bool) -> void:
 	if visual_set == null:
 		return
-	overlay.color = visual_set.selected_color if selected else Color(1, 1, 1, 0)
+	var high_contrast := bool(GameState.data.get("high_contrast", false))
+	overlay.color = (Color(1, 1, 1, 0.42) if high_contrast else visual_set.selected_color) if selected else Color(1, 1, 1, 0)
 	if selected:
 		play_pressed()
 
 func set_found(color: Color) -> void:
-	overlay.color = Color(color, 0.48)
+	overlay.color = Color(1, 1, 1, 0.32) if bool(GameState.data.get("high_contrast", false)) else Color(color, 0.48)
 	found_mark.visible = true
-	found_mark.modulate = color.lightened(0.28)
+	found_mark.modulate = Color.WHITE if bool(GameState.data.get("high_contrast", false)) else color.lightened(0.28)
 	play_found()
 
 func play_hover() -> void:
@@ -99,8 +100,11 @@ func play_hint() -> void:
 func _apply_visuals() -> void:
 	if visual_set == null:
 		return
-	background.color = visual_set.normal_color
-	border.color = visual_set.border_color
-	glyph.add_theme_color_override("font_color", visual_set.glyph_color)
+	var high_contrast := bool(GameState.data.get("high_contrast", false))
+	background.color = Color("#101418") if high_contrast else visual_set.normal_color
+	border.color = Color("#ffffff") if high_contrast else visual_set.border_color
+	glyph.add_theme_color_override("font_color", Color("#ffffff") if high_contrast else visual_set.glyph_color)
+	glyph.add_theme_font_size_override("font_size", 28 if bool(GameState.data.get("large_text", false)) else 22)
+	found_mark.add_theme_font_size_override("font_size", 20 if bool(GameState.data.get("large_text", false)) else 16)
 	overlay.color = Color(1, 1, 1, 0)
 	modulate = Color.WHITE
