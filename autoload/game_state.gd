@@ -74,6 +74,7 @@ static func default_data() -> Dictionary:
 		"particles_enabled": true,
 		"high_contrast": false,
 		"large_text": false,
+		"no_timers": false,
 
 		# Onboarding (src/onboarding.ts)
 		"onboarding_seen": Onboarding.default_seen(),

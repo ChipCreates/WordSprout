@@ -67,6 +67,7 @@ func play_found_final() -> void:
 
 func _install_feedback_animations() -> void:
 	var library := AnimationLibrary.new()
+	library.add_animation("idle", _make_scale_animation(0.01, [[0.0, _base_scale]]))
 	library.add_animation("hover", _make_scale_animation(0.16, [
 		[0.0, _base_scale], [0.07, _base_scale * visual_set.hover_scale], [0.16, _base_scale]
 	]))
@@ -79,6 +80,18 @@ func _install_feedback_animations() -> void:
 	library.add_animation("word_found_final", _make_scale_animation(0.36, [
 		[0.0, _base_scale], [0.12, _base_scale * (visual_set.found_scale + 0.04)], [0.36, _base_scale]
 	]))
+	var hint := _make_modulate_animation(0.48, [
+		[0.0, Color.WHITE], [0.12, Color(1.0, 0.92, 0.45, 1.0)],
+		[0.24, Color.WHITE], [0.36, Color(1.0, 0.92, 0.45, 1.0)], [0.48, Color.WHITE]
+	])
+	hint.loop_mode = Animation.LOOP_LINEAR
+	library.add_animation("hint", hint)
+	library.add_animation("locked", _make_modulate_animation(0.18, [
+		[0.0, Color.WHITE], [0.09, Color(0.62, 0.66, 0.64, 1.0)], [0.18, Color.WHITE]
+	]))
+	library.add_animation("transform", _make_scale_animation(0.42, [
+		[0.0, _base_scale], [0.16, _base_scale * 0.86], [0.30, _base_scale * 1.12], [0.42, _base_scale]
+	]))
 	animation_player.add_animation_library("", library)
 
 func _make_scale_animation(duration: float, keys: Array) -> Animation:
@@ -90,12 +103,29 @@ func _make_scale_animation(duration: float, keys: Array) -> Animation:
 		animation.track_insert_key(track, float(key[0]), key[1])
 	return animation
 
+func _make_modulate_animation(duration: float, keys: Array) -> Animation:
+	var animation := Animation.new()
+	animation.length = duration
+	var track := animation.add_track(Animation.TYPE_VALUE)
+	animation.track_set_path(track, NodePath(".:modulate"))
+	for key in keys:
+		animation.track_insert_key(track, float(key[0]), key[1])
+	return animation
+
 func play_hint() -> void:
 	if visual_set == null or GameState.data.get("reduced_motion", false):
 		return
-	var tween := create_tween().set_loops(2)
-	tween.tween_property(self, "modulate", Color(1.0, 0.92, 0.45, 1.0), 0.12)
-	tween.tween_property(self, "modulate", Color.WHITE, 0.12)
+	animation_player.play("hint")
+
+func play_locked() -> void:
+	if bool(GameState.data.get("reduced_motion", false)):
+		return
+	animation_player.play("locked")
+
+func play_transform() -> void:
+	if bool(GameState.data.get("reduced_motion", false)):
+		return
+	animation_player.play("transform")
 
 func _apply_visuals() -> void:
 	if visual_set == null:

@@ -209,6 +209,8 @@ func _on_word_selected(word: String, path: Array) -> void:
 			bonus_word_labels[found_word].text = "✓ " + found_word
 
 		bonus_words_this_level += 1
+		if found_word.length() >= 6:
+			PresentationBus.emit_event("rare_word_discovered", {"word": found_word})
 		GameState.data["bonus_words_found"] = int(GameState.data["bonus_words_found"]) + 1
 		GameState.record_field_note_event({ "kind": "bonus_word_found" })
 		var bonus_seeds: int = Economy.REWARDS["BONUS_WORD_SEEDS"]

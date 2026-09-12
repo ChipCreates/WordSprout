@@ -6,9 +6,11 @@ const LEVEL_COMPLETE_SCENE := preload("res://scenes/presentation/level_complete_
 const PROMOTION_SCENE := preload("res://scenes/presentation/botanist_promotion.tscn")
 const REGION_SCENE := preload("res://scenes/presentation/region_transition_celebration.tscn")
 const ACHIEVEMENT_SCENE := preload("res://scenes/presentation/achievement_celebration.tscn")
+const RARE_WORD_SCENE := preload("res://scenes/presentation/rare_word_celebration.tscn")
 const REWARD_SUMMARY_SCENE := preload("res://scenes/presentation/reward_summary.tscn")
 
 var _pending_achievements: Array = []
+var _pending_rare_words: Array = []
 var _sequence_active := false
 
 func _ready() -> void:
@@ -22,6 +24,8 @@ func _on_presentation_event(event_name: String, payload: Dictionary) -> void:
 			for achievement in _pending_achievements:
 				events.append(achievement)
 			_pending_achievements.clear()
+			events.append_array(_pending_rare_words)
+			_pending_rare_words.clear()
 			_run_sequence(PresentationQueue.build_presentation_queue(events))
 		"puzzle_completed":
 			# Compatibility for older callers that still emit the original event.
@@ -32,6 +36,8 @@ func _on_presentation_event(event_name: String, payload: Dictionary) -> void:
 			}])
 		"achievement_unlocked":
 			_pending_achievements.append({"kind": "achievement", "achievement": payload.get("achievement", {})})
+		"rare_word_discovered":
+			_pending_rare_words.append({"kind": "rare-word", "word": payload.get("word", "")})
 
 func _run_sequence(events: Array) -> void:
 	if _sequence_active:
@@ -64,6 +70,8 @@ func _present_event(event: Dictionary) -> void:
 		"achievement":
 			AudioManager.play_event("achievement-unlocked")
 			Haptics.pulse("achievement")
+		"rare-word":
+			AudioManager.play_event("bonus-found")
 		"reward-summary":
 			if int(event.get("bonus_words", 0)) > 0:
 				AudioManager.play_event("bonus-found")
@@ -82,6 +90,8 @@ func _scene_for_event(kind: String) -> PackedScene:
 			return REGION_SCENE
 		"achievement":
 			return ACHIEVEMENT_SCENE
+		"rare-word":
+			return RARE_WORD_SCENE
 		"reward-summary":
 			return REWARD_SUMMARY_SCENE
 	return LEVEL_COMPLETE_SCENE

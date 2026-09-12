@@ -53,3 +53,8 @@ tooltip_text = "Use stronger tile borders and non-color feedback."
 layout_mode = 2
 text = "Large text"
 tooltip_text = "Increase puzzle glyphs, word lists, and celebration text."
+
+[node name="NoTimers" type="CheckButton" parent="Margin/Column"]
+layout_mode = 2
+text = "Skip timed celebration holds"
+tooltip_text = "Move through celebration cards without waiting for a timed hold."

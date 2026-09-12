@@ -31,6 +31,7 @@ const KIND_ORDER := {
 	"region-transition": 1,
 	"milestone": 1,
 	"achievement": 2,
+	"rare-word": 2,
 	"reward-summary": 3,
 }
 

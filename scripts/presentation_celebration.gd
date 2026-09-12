@@ -11,6 +11,8 @@ var _finished := false
 
 func present(event: Dictionary, duration: float = 2.4) -> void:
 	_finished = false
+	if bool(GameState.data.get("no_timers", false)):
+		duration = 0.0
 	var copy := _copy_for_event(event)
 	title_label.text = copy["title"]
 	detail_label.text = copy["detail"]
@@ -44,6 +46,8 @@ func _copy_for_event(event: Dictionary) -> Dictionary:
 		"achievement":
 			var achievement: Dictionary = event.get("achievement", {})
 			return {"title": "Achievement unlocked", "detail": str(achievement.get("name", "New discovery"))}
+		"rare-word":
+			return {"title": "Rare word discovered", "detail": "%s · Bonus sprout" % str(event.get("word", "New word"))}
 		"reward-summary":
 			var bonus_words := int(event.get("bonus_words", 0))
 			var detail := "+%d Seeds" % int(event.get("seeds_earned", 0))
