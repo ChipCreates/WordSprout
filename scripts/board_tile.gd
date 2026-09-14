@@ -12,6 +12,24 @@ extends Control
 var cell := Vector2i.ZERO
 var visual_set: TileVisualSet
 var _base_scale := Vector2.ONE
+var artwork: TextureRect
+
+func resize_cell(cell_size: float, pixel_scale: float = 1.0) -> void:
+	custom_minimum_size = Vector2.ONE * cell_size
+	pivot_offset = custom_minimum_size * 0.5
+	glyph.add_theme_font_size_override("font_size", int(cell_size * (0.52 if bool(GameState.data.get("large_text", false)) else 0.44)))
+	if artwork == null:
+		artwork = TextureRect.new()
+		artwork.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		artwork.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		artwork.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		add_child(artwork)
+		move_child(artwork, 1)
+		artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	artwork.texture = visual_set.letter_texture(glyph.text, cell_size / 96.0 * pixel_scale)
+	artwork.visible = artwork.texture != null and not bool(GameState.data.get("high_contrast", false))
+	background.visible = not artwork.visible
+	glyph.visible = not artwork.visible
 
 func _ready() -> void:
 	found_mark.visible = false
@@ -136,21 +154,18 @@ func _apply_visuals() -> void:
 	var high_contrast := bool(GameState.data.get("high_contrast", false))
 	var tile_style := StyleBoxFlat.new()
 	tile_style.bg_color = Color("#101418") if high_contrast else visual_set.normal_color
-	tile_style.border_width_left = 2 if high_contrast else 1
-	tile_style.border_width_top = 2 if high_contrast else 1
-	tile_style.border_width_right = 2 if high_contrast else 1
-	tile_style.border_width_bottom = 2 if high_contrast else 1
+	tile_style.set_border_width_all(2 if high_contrast else visual_set.border_width)
 	tile_style.border_color = Color("#ffffff") if high_contrast else visual_set.border_color
-	tile_style.corner_radius_top_left = 9
-	tile_style.corner_radius_top_right = 9
-	tile_style.corner_radius_bottom_right = 9
-	tile_style.corner_radius_bottom_left = 9
+	tile_style.set_corner_radius_all(visual_set.corner_radius)
 	tile_style.shadow_color = Color(0, 0, 0, 0.3)
 	tile_style.shadow_size = 4
 	background.add_theme_stylebox_override("panel", tile_style)
 	border.color = Color(1, 1, 1, 0)
 	glyph.add_theme_color_override("font_color", Color("#ffffff") if high_contrast else visual_set.glyph_color)
+	glyph.add_theme_color_override("font_outline_color", visual_set.glyph_outline_color)
+	glyph.add_theme_constant_override("outline_size", 0 if high_contrast else 2)
 	glyph.add_theme_font_size_override("font_size", 28 if bool(GameState.data.get("large_text", false)) else 22)
 	found_mark.add_theme_font_size_override("font_size", 20 if bool(GameState.data.get("large_text", false)) else 16)
 	overlay.color = Color(1, 1, 1, 0)
 	modulate = Color.WHITE
+	resize_cell(maxf(custom_minimum_size.x, 48.0))

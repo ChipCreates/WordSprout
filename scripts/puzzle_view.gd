@@ -17,16 +17,16 @@ extends Control
 ## are emitted as domain events and sequenced by PresentationLayer.
 
 @onready var background: TextureRect = $Background
-@onready var board_container: HBoxContainer = $Margin/VBox/HBox
-@onready var word_list: VBoxContainer = $Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/WordList
-@onready var bonus_word_list: VBoxContainer = $Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/BonusWordList
-@onready var category_label: Label = $Margin/VBox/CategoryLabel
-@onready var seeds_label: Label = $Margin/VBox/SeedsLabel
-@onready var status_label: Label = $Margin/VBox/StatusLabel
-@onready var new_puzzle_button: Button = $Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/NewPuzzleButton
-@onready var next_level_button: Button = $Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/NextLevelButton
-@onready var hint_button: Button = $Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/HintButton
-@onready var field_notes_list: VBoxContainer = $Margin/VBox/HBox/FieldKitCard/FieldKit/FieldKitMargin/FieldKitBody/FieldNotesList
+@onready var board_container: BoxContainer = $Margin/Scroll/VBox/HBox
+@onready var word_list: GridContainer = $Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/WordList
+@onready var bonus_word_list: GridContainer = $Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/BonusWordList
+@onready var category_label: Label = $Margin/Scroll/VBox/CategoryLabel
+@onready var seeds_label: Label = $Margin/Scroll/VBox/SeedsLabel
+@onready var status_label: Label = $Margin/Scroll/VBox/StatusLabel
+@onready var new_puzzle_button: Button = $Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/NewPuzzleButton
+@onready var next_level_button: Button = $Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/NextLevelButton
+@onready var hint_button: Button = $Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/HintButton
+@onready var field_notes_list: VBoxContainer = $Margin/Scroll/VBox/HBox/FieldKitCard/FieldKit/FieldKitMargin/FieldKitBody/FieldNotesList
 
 const MODE := "standard"
 
@@ -51,6 +51,7 @@ var bonus_words_this_level: int = 0
 var hint_used_this_level: bool = false
 var level_complete: bool = false
 var visual_theme: VisualTheme
+var board_frame: PanelContainer
 
 func _completion_mark() -> String:
 	return "◆" if bool(GameState.data.get("color_blind_safe", false)) else "✓"
@@ -69,6 +70,7 @@ func _ready() -> void:
 	next_level_button.tooltip_text = "Open the next unlocked level."
 	hint_button.tooltip_text = "Highlight the path of the first unfound target word."
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
+	resized.connect(_resize_board_for_viewport)
 	playing_level = int(GameState.data.get("highest_unlocked_level", 1))
 	_generate()
 
@@ -86,6 +88,9 @@ func _generate() -> void:
 	var region: Dictionary = Regions.get_region_by_id(region_id)
 	AudioManager.play_region_ambience(str(region.get("ambient_theme_key", region_id)))
 	var difficulty := RegionTuning.get_region_puzzle_difficulty(playing_level, MODE, region_id)
+	var screen_width := size.x if size.x > 0.0 else get_viewport_rect().size.x
+	if screen_width < 900.0:
+		difficulty = PuzzleViewportPolicy.limit_difficulty(difficulty, screen_width - 36.0)
 	var target_count: int = difficulty["target_count"]
 	var bonus_count: int = difficulty["bonus_candidate_count"]
 	var max_word_length: int = difficulty["max_word_length"]
@@ -113,7 +118,8 @@ func _generate() -> void:
 		categories_seen.append(result["category"])
 		GameState.data["categories_seen"] = categories_seen
 
-	visual_theme = VisualThemeManager.get_theme_for_category(result["category"])
+	visual_theme = PuzzleRegionTheme.for_level(playing_level)
+	_apply_region_surfaces()
 	_apply_background_for_viewport()
 
 	category_label.text = "%s — Level %d — %s" % [result["category"], playing_level, region["name"]]
@@ -122,22 +128,85 @@ func _generate() -> void:
 	_rebuild_board()
 	_rebuild_word_list()
 	_rebuild_field_notes()
+	$Margin/Scroll.set_deferred("scroll_horizontal", 0)
+	$Margin/Scroll.set_deferred("scroll_vertical", 0)
 
 func _rebuild_board() -> void:
 	if board_view:
-		board_view.queue_free()
+		board_frame.queue_free()
+	board_frame = PanelContainer.new()
+	board_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	board_frame.add_theme_stylebox_override("panel", visual_theme.panel_style())
+	board_container.add_child(board_frame)
+	board_container.move_child(board_frame, 0)
 	board_view = preload("res://scenes/puzzle_board_view.tscn").instantiate()
 	board_view.word_selected.connect(_on_word_selected)
-	board_container.add_child(board_view)
-	board_container.move_child(board_view, 0)
+	board_frame.add_child(board_view)
 	board_view.setup(puzzle["grid"], visual_theme.tiles)
+	_resize_board_for_viewport()
 
 func _on_viewport_size_changed() -> void:
 	_apply_background_for_viewport()
+	_resize_board_for_viewport()
+
+func _resize_board_for_viewport() -> void:
+	if board_view == null:
+		return
+	var viewport_size := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	var mobile := viewport_size.x < 900.0
+	board_container.vertical = mobile
+	board_container.add_theme_constant_override("separation", 16 if mobile else 32)
+	for edge in ["left", "right", "top", "bottom"]:
+		$Margin.add_theme_constant_override("margin_%s" % edge, 12 if mobile else 24)
+	word_list.columns = 2 if mobile else 1
+	bonus_word_list.columns = 2 if mobile else 1
+	word_list.add_theme_constant_override("h_separation", 20)
+	bonus_word_list.add_theme_constant_override("h_separation", 20)
+	category_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	category_label.add_theme_font_size_override("font_size", 20 if mobile else 24)
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	board_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if mobile else Control.SIZE_SHRINK_BEGIN
+	board_frame.add_theme_stylebox_override("panel", visual_theme.panel_style(6 if mobile else 14))
+	var available_width := maxf(180.0, viewport_size.x - (36.0 if mobile else 580.0))
+	var available_height := maxf(240.0, viewport_size.y - 220.0)
+	var side := minf(760.0, available_width if mobile else minf(available_width, available_height))
+	var physical_size := Vector2(DisplayServer.window_get_size())
+	var pixel_scale := maxf(1.0, physical_size.x / maxf(viewport_size.x, 1.0))
+	board_view.resize_board(side, pixel_scale)
 
 func _apply_background_for_viewport() -> void:
 	if visual_theme != null:
-		background.texture = VisualThemeManager.get_background(visual_theme, get_viewport_rect().size)
+		var viewport_size := get_viewport_rect().size
+		var physical_size := Vector2(DisplayServer.window_get_size())
+		var pixel_scale := maxf(physical_size.x / maxf(viewport_size.x, 1.0), physical_size.y / maxf(viewport_size.y, 1.0))
+		var path := PuzzleRegionTheme.background_path(visual_theme, viewport_size, pixel_scale)
+		if background.texture == null or background.texture.resource_path != path:
+			background.texture = load(path) as Texture2D
+		var dark_mode := ThemeTokens.resolve_theme_name(str(GameState.data.get("theme_mode", "system"))) == "midnight"
+		background.modulate = Color(0.18, 0.18, 0.18, 1.0) if dark_mode else Color.WHITE
+
+func _apply_region_surfaces() -> void:
+	var region_theme := Theme.new()
+	var ink := Color.WHITE if bool(GameState.data.get("high_contrast", false)) else visual_theme.text_color
+	region_theme.set_color("font_color", "Label", ink)
+	region_theme.set_color("font_outline_color", "Label", Color(0, 0, 0, 0.8))
+	region_theme.set_constant("outline_size", "Label", 0)
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var style := visual_theme.panel_style(8)
+		if state == "hover" or state == "focus":
+			style.border_color = visual_theme.accent_color
+		region_theme.set_stylebox(state, "Button", style)
+		region_theme.set_color("font_%s_color" % state, "Button", ink)
+	region_theme.set_color("font_color", "Button", ink)
+	theme = region_theme
+	var dark_mode := ThemeTokens.resolve_theme_name(str(GameState.data.get("theme_mode", "system"))) == "midnight"
+	for label in [category_label, seeds_label, status_label]:
+		label.modulate = Color.WHITE
+		label.add_theme_color_override("font_color", ink if dark_mode else visual_theme.surface_color)
+	for card in [$Margin/Scroll/VBox/HBox/SidebarCard, $Margin/Scroll/VBox/HBox/FieldKitCard]:
+		card.add_theme_stylebox_override("panel", visual_theme.panel_style(0))
+	for header in [word_list.get_parent().get_node("WordsHeader"), bonus_word_list.get_parent().get_node("BonusWordsHeader"), field_notes_list.get_parent().get_node("FieldKitHeader")]:
+		header.add_theme_color_override("font_color", ink if bool(GameState.data.get("high_contrast", false)) else visual_theme.accent_color)
 
 func _rebuild_word_list() -> void:
 	for child in word_list.get_children():
@@ -207,7 +276,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 		AudioManager.play_event("target-found")
 		Haptics.pulse("word_found")
 		found_words[found_word] = found_word
-		var palette: Array = COLOR_BLIND_SAFE_TARGET_COLORS if bool(GameState.data.get("color_blind_safe", false)) else TARGET_COLORS
+		var palette: Array = COLOR_BLIND_SAFE_TARGET_COLORS if bool(GameState.data.get("color_blind_safe", false)) else [visual_theme.tiles.found_color, visual_theme.tiles.found_color.lightened(0.16), visual_theme.accent_color]
 		var color := Color(palette[found_words.size() % palette.size()])
 		board_view.add_found_path(found_word, path, color)
 		PresentationBus.emit_event("word_found", {

@@ -7,6 +7,7 @@ const ROWS := [144, 337, 538, 739]
 var column := 0
 var caption := ""
 var art: TextureRect
+var caption_label: Label
 var _sheet: Texture2D
 var _tier := 0
 var _row := -1
@@ -29,6 +30,7 @@ func _ready() -> void:
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(art)
 	var label := Label.new()
+	caption_label = label
 	label.text = caption
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 13)
@@ -38,6 +40,11 @@ func _ready() -> void:
 	button_down.connect(func(): _depressed = true)
 	button_up.connect(func(): _depressed = false)
 	_refresh_art()
+
+func set_mobile_layout(mobile: bool, cell_width: float) -> void:
+	custom_minimum_size = Vector2(cell_width, 68) if mobile else Vector2(88, 88)
+	art.custom_minimum_size = Vector2(40, 40) if mobile else Vector2(64, 64)
+	caption_label.add_theme_font_size_override("font_size", 11 if mobile else 13)
 
 func _process(_delta: float) -> void:
 	_refresh_art()

@@ -313,6 +313,9 @@ static func _build_result(candidate: Dictionary, requested_targets: Array, diffi
 static func _emergency_fallback(requested_targets: Array, bonus_candidates: Array, difficulty: Dictionary, category: String, mode: String, rng: RandomNumberGenerator) -> Dictionary:
 	var grid_size: int = difficulty["grid_size"]
 	var fallback_bonus_cap: int = get_bonus_goal_count(mode, grid_size, grid_size * grid_size, bonus_candidates.size())
+	if difficulty.has("grid_size_cap"):
+		# Reserve fallback rows for every target without exceeding the phone cap.
+		fallback_bonus_cap = mini(fallback_bonus_cap, maxi(0, int(difficulty["grid_size_cap"]) - requested_targets.size()))
 	var fallback_grid_size: int = grid_size
 	for w in requested_targets:
 		fallback_grid_size = max(fallback_grid_size, w.length())

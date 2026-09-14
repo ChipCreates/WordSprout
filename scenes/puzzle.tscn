@@ -28,105 +28,110 @@ theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 24
 
-[node name="VBox" type="VBoxContainer" parent="Margin"]
+[node name="Scroll" type="ScrollContainer" parent="Margin"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="VBox" type="VBoxContainer" parent="Margin/Scroll"]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="CategoryLabel" type="Label" parent="Margin/VBox"]
+[node name="CategoryLabel" type="Label" parent="Margin/Scroll/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Category"
 
-[node name="SeedsLabel" type="Label" parent="Margin/VBox"]
+[node name="SeedsLabel" type="Label" parent="Margin/Scroll/VBox"]
 layout_mode = 2
 modulate = Color(1, 0.85, 0.4, 1)
 text = "🌰 0 Seeds   🌿 0 Remedy"
 
-[node name="StatusLabel" type="Label" parent="Margin/VBox"]
+[node name="StatusLabel" type="Label" parent="Margin/Scroll/VBox"]
 layout_mode = 2
 modulate = Color(1, 1, 1, 0.75)
 text = "Find the words!"
 
-[node name="HBox" type="HBoxContainer" parent="Margin/VBox"]
+[node name="HBox" type="BoxContainer" parent="Margin/Scroll/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 32
 
-[node name="SidebarCard" type="PanelContainer" parent="Margin/VBox/HBox"]
+[node name="SidebarCard" type="PanelContainer" parent="Margin/Scroll/VBox/HBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(220, 0)
 
-[node name="Sidebar" type="VBoxContainer" parent="Margin/VBox/HBox/SidebarCard"]
+[node name="Sidebar" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SidebarMargin" type="MarginContainer" parent="Margin/VBox/HBox/SidebarCard/Sidebar"]
+[node name="SidebarMargin" type="MarginContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar"]
 layout_mode = 2
 theme_override_constants/margin_left = 18
 theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 18
 
-[node name="SidebarBody" type="VBoxContainer" parent="Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin"]
+[node name="SidebarBody" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="WordsHeader" type="Label" parent="Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
+[node name="WordsHeader" type="Label" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.86, 0.5, 1)
 theme_override_font_sizes/font_size = 18
 text = "Find these words:"
 
-[node name="WordList" type="VBoxContainer" parent="Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
+[node name="WordList" type="GridContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="BonusWordsHeader" type="Label" parent="Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
+[node name="BonusWordsHeader" type="Label" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.85, 0.48, 1)
 theme_override_font_sizes/font_size = 18
 text = "Bonus words:"
 
-[node name="BonusWordList" type="VBoxContainer" parent="Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
+[node name="BonusWordList" type="GridContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="NewPuzzleButton" type="Button" parent="Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
+[node name="NewPuzzleButton" type="Button" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
 layout_mode = 2
 text = "New Puzzle"
 
-[node name="NextLevelButton" type="Button" parent="Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
+[node name="NextLevelButton" type="Button" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
 layout_mode = 2
 visible = false
 text = "Next Level ▶"
 
-[node name="HintButton" type="Button" parent="Margin/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
+[node name="HintButton" type="Button" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
 layout_mode = 2
 text = "Hint"
 
-[node name="FieldKitCard" type="PanelContainer" parent="Margin/VBox/HBox"]
+[node name="FieldKitCard" type="PanelContainer" parent="Margin/Scroll/VBox/HBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(220, 0)
 
-[node name="FieldKit" type="VBoxContainer" parent="Margin/VBox/HBox/FieldKitCard"]
+[node name="FieldKit" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/FieldKitCard"]
 layout_mode = 2
 
-[node name="FieldKitMargin" type="MarginContainer" parent="Margin/VBox/HBox/FieldKitCard/FieldKit"]
+[node name="FieldKitMargin" type="MarginContainer" parent="Margin/Scroll/VBox/HBox/FieldKitCard/FieldKit"]
 layout_mode = 2
 theme_override_constants/margin_left = 18
 theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 18
 
-[node name="FieldKitBody" type="VBoxContainer" parent="Margin/VBox/HBox/FieldKitCard/FieldKit/FieldKitMargin"]
+[node name="FieldKitBody" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/FieldKitCard/FieldKit/FieldKitMargin"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="FieldKitHeader" type="Label" parent="Margin/VBox/HBox/FieldKitCard/FieldKit/FieldKitMargin/FieldKitBody"]
+[node name="FieldKitHeader" type="Label" parent="Margin/Scroll/VBox/HBox/FieldKitCard/FieldKit/FieldKitMargin/FieldKitBody"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.86, 0.5, 1)
 theme_override_font_sizes/font_size = 18
 text = "Field Notes:"
 
-[node name="FieldNotesList" type="VBoxContainer" parent="Margin/VBox/HBox/FieldKitCard/FieldKit/FieldKitMargin/FieldKitBody"]
+[node name="FieldNotesList" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/FieldKitCard/FieldKit/FieldKitMargin/FieldKitBody"]
 layout_mode = 2
 theme_override_constants/separation = 4

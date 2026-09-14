@@ -52,6 +52,9 @@ var settings_view: Control
 var settings_button: Button
 
 func _ready() -> void:
+	if OS.has_feature("mobile"):
+		_configure_mobile_display()
+		get_window().size_changed.connect(_configure_mobile_display)
 	for tab_id in TAB_ORDER:
 		var instance: Control = load(TAB_SCENES[tab_id]).instantiate()
 		instance.visible = false
@@ -87,6 +90,31 @@ func _ready() -> void:
 	_update_gating()
 	_select_tab("play")
 	_refresh_coachmark()
+	get_viewport().size_changed.connect(_resize_shell_for_viewport)
+	_resize_shell_for_viewport()
+
+func _resize_shell_for_viewport() -> void:
+	var width := get_viewport_rect().size.x
+	var mobile := width < 900.0
+	$VBox/Header/HeaderMargin/HeaderRow/BrandCopy.visible = not mobile
+	nav_bar.add_theme_constant_override("separation", 0 if mobile else 8)
+	var nav_style: StyleBoxFlat = $VBox/NavSurface.get_theme_stylebox("panel").duplicate()
+	nav_style.content_margin_left = 6 if mobile else 14
+	nav_style.content_margin_right = 6 if mobile else 14
+	$VBox/NavSurface.add_theme_stylebox_override("panel", nav_style)
+	var cell_width := clampf(floorf((width - 24.0) / 6.0), 44.0, 64.0)
+	for button in nav_buttons.values() + [settings_button]:
+		button.set_mobile_layout(mobile, cell_width)
+
+func _configure_mobile_display() -> void:
+	var physical_size := Vector2(DisplayServer.window_get_size())
+	var density := maxf(1.0, float(DisplayServer.screen_get_dpi()) / 160.0)
+	# Keep high-density Android displays in logical phone units.
+	var logical_size := Vector2i((physical_size / density).round())
+	var window := get_window()
+	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	if window.content_scale_size != logical_size:
+		window.content_scale_size = logical_size
 
 func _refresh_coachmark() -> void:
 	if active_tab != "play":

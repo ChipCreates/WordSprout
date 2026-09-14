@@ -7,6 +7,7 @@ extends Control
 signal word_selected(word: String, path: Array)
 
 const CELL_SIZE := 48.0
+var cell_size := CELL_SIZE
 
 var grid: Array = []
 var grid_size := 0
@@ -34,6 +35,9 @@ func setup(new_grid: Array, next_visual_set: TileVisualSet = null) -> void:
 	for child in tile_grid.get_children():
 		child.queue_free()
 	tile_grid.columns = grid_size
+	# Keep visual spacing inside each cell so hit testing stays on the 48px grid.
+	tile_grid.add_theme_constant_override("h_separation", 0)
+	tile_grid.add_theme_constant_override("v_separation", 0)
 	custom_minimum_size = Vector2(grid_size * CELL_SIZE, grid_size * CELL_SIZE)
 	tile_grid.custom_minimum_size = custom_minimum_size
 	for row in range(grid_size):
@@ -70,7 +74,17 @@ func show_hint(path: Array) -> void:
 			tile.play_hint()
 
 func _cell_at(local_pos: Vector2) -> Vector2i:
-	return Vector2i(int(floor(local_pos.x / CELL_SIZE)), int(floor(local_pos.y / CELL_SIZE)))
+	return Vector2i(int(floor(local_pos.x / cell_size)), int(floor(local_pos.y / cell_size)))
+
+func resize_board(side: float, pixel_scale: float = 1.0) -> void:
+	if grid_size == 0:
+		return
+	cell_size = floorf(side / grid_size)
+	custom_minimum_size = Vector2.ONE * cell_size * grid_size
+	tile_grid.custom_minimum_size = custom_minimum_size
+	tile_grid.size = custom_minimum_size
+	for tile: BoardTile in _tiles.values():
+		tile.resize_cell(cell_size, pixel_scale)
 
 func _in_bounds(cell: Vector2i) -> bool:
 	return cell.x >= 0 and cell.x < grid_size and cell.y >= 0 and cell.y < grid_size
@@ -105,6 +119,9 @@ func _gui_input(event: InputEvent) -> void:
 			_end_pointer(event.index)
 	elif event is InputEventScreenDrag and selecting and _pointer_id == event.index:
 		_update_pointer(event.position)
+	# Touch drags over the grid belong to word selection; scroll the cards outside it.
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		accept_event()
 
 func _begin_pointer(pointer_id: int, pointer_position: Vector2) -> void:
 	if selecting:

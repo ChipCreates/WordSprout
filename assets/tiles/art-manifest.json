@@ -1,0 +1,8 @@
+{
+  "glowing-grove": {"source": "assets/tiles/glowing-grove/source-final.png", "material": "Honey wood, broad warm bevel, raised ivory letters"},
+  "sunlit-falls": {"source": "assets/tiles/sunlit-falls/source-final.png", "material": "Turquoise stone, broad teal bevel, ivory letters"},
+  "crystal-conservatory": {"source": "assets/tiles/crystal-conservatory/source-final.png", "material": "Violet crystal, broad angular bevel, bold ivory letters"},
+  "mosswood-hollows": {"source": "assets/tiles/mosswood-hollows/source-final.png", "material": "Dark bark, broad brown bevel, raised cream letters"},
+  "cloudreach-summit": {"source": "assets/tiles/cloudreach-summit/source-final.png", "material": "Blue-gray stone, broad silver bevel, white letters"},
+  "verdant-beyond": {"source": "assets/tiles/verdant-beyond/source-final.png", "material": "Red orchard wood, broad golden bevel, ivory letters"}
+}
