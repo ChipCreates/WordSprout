@@ -1,0 +1,328 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/world_atmosphere.gdshader" id="1_dd46b"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/glowing-grove-landscape.webp" id="2_nmbcj"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/transitions/authored/grove-to-falls-path.webp" id="3_ot681"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/sunlit-falls-landscape.webp" id="4_520a7"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/transitions/authored/falls-to-conservatory-path.webp" id="5_m7gh6"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/crystal-conservatory-landscape.webp" id="6_sqib3"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/transitions/authored/conservatory-to-hollows-path.webp" id="7_64ave"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/mosswood-hollows-landscape.webp" id="8_2v68j"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/transitions/authored/hollows-to-summit-path.webp" id="9_ghfqa"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/cloudreach-summit-landscape.webp" id="10_vtvoj"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/chapters/skyblossom-terraces-draft.png" id="11_ymycr"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/chapters/starlit-ridge-draft.png" id="12_54dsf"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/chapters/ridge-to-orchard-v1.png" id="13_jwkqe"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/chapters/amberleaf-orchard-draft.png" id="14_01bfm"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/chapters/orchard-to-beyond-draft.png" id="15_n8egp"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/verdant-beyond-landscape.webp" id="16_f7ys8"]
+[ext_resource type="Curve2D" path="res://paths/panels/01-glowing-grove.tres" id="17_hrtcl"]
+[ext_resource type="Curve2D" path="res://paths/panels/02-grove-to-falls.tres" id="18_xwugt"]
+[ext_resource type="Curve2D" path="res://paths/panels/03-sunlit-falls.tres" id="19_x6t4i"]
+[ext_resource type="Curve2D" path="res://paths/panels/04-falls-to-crystal.tres" id="20_v0abr"]
+[ext_resource type="Curve2D" path="res://paths/panels/05-crystal-conservatory.tres" id="21_qbs7i"]
+[ext_resource type="Curve2D" path="res://paths/panels/06-crystal-to-hollows.tres" id="22_dho3v"]
+[ext_resource type="Curve2D" path="res://paths/panels/07-mosswood-hollows.tres" id="23_q8hdy"]
+[ext_resource type="Curve2D" path="res://paths/panels/08-hollows-to-summit.tres" id="24_f80d7"]
+[ext_resource type="Curve2D" path="res://paths/panels/09-cloudreach-summit.tres" id="25_agyan"]
+[ext_resource type="Curve2D" path="res://paths/panels/10-summit-to-beyond.tres" id="26_u1dje"]
+[ext_resource type="Curve2D" path="res://paths/panels/11-verdant-beyond.tres" id="27_04eqs"]
+[ext_resource type="Script" path="res://scripts/journey_authoring_preview.gd" id="28_tgcom"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tfx1k"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(0.9411765, 1, 0.84705883, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8ukl3"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(0.9411765, 1, 0.84705883, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ks7n7"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(0.8980392, 1, 0.9607843, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yamgi"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(0.8980392, 1, 0.9607843, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_f85o4"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(1, 0.89411765, 1, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_34v2c"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(1, 0.89411765, 1, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kemst"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(0.7882353, 0.9098039, 1, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rktwy"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(0.7882353, 0.9098039, 1, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0ejyw"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(0.93333334, 0.95686275, 1, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_a873m"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(0.93333334, 0.95686275, 1, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_y815m"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(0.93333334, 0.95686275, 1, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ppy2s"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(1, 0.9411765, 0.8156863, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_l2yrf"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(1, 0.9411765, 0.8156863, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_78hhk"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(1, 0.9411765, 0.8156863, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6kuqt"]
+shader = ExtResource("1_dd46b")
+shader_parameter/region_tint = Color(1, 0.9411765, 0.8156863, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="Curve2D" id="Curve2D_hoj4u"]
+_data = {
+"points": PackedVector2Array(-90, 0, 90, 0, 0, 470, -90, 0, 90, 0, 275, 470, -90, 0, 90, 0, 550, 470, -90, 0, 90, 0, 825, 470, -90, 0, 90, 0, 1100, 470)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve2D_xuco0"]
+_data = {
+"points": PackedVector2Array(-90, 0, 90, 0, 0, 470, -90, 0, 90, 0, 275, 470, -90, 0, 90, 0, 550, 470, -90, 0, 90, 0, 825, 470, -90, 0, 90, 0, 1100, 470)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve2D_vhkd4"]
+_data = {
+"points": PackedVector2Array(-90, 0, 90, 0, 0, 500, -90, 0, 90, 0, 275, 500, -90, 0, 90, 0, 550, 500, -90, 0, 90, 0, 825, 500, -90, 0, 90, 0, 1100, 500)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve2D_66yth"]
+_data = {
+"points": PackedVector2Array(-90, 0, 90, 0, 0, 500, -90, 0, 90, 0, 275, 500, -90, 0, 90, 0, 550, 500, -90, 0, 90, 0, 825, 500, -90, 0, 90, 0, 1100, 500)
+}
+point_count = 5
+
+[node name="JourneyExpansionDraft" type="Node2D" unique_id=978023869]
+
+[node name="Backgrounds" type="Node2D" parent="." unique_id=423618810]
+
+[node name="Panel01" type="Sprite2D" parent="Backgrounds" unique_id=1144692316]
+material = SubResource("ShaderMaterial_tfx1k")
+scale = Vector2(1, 1.0105263)
+texture = ExtResource("2_nmbcj")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1376, 760)
+
+[node name="Panel02" type="Sprite2D" parent="Backgrounds" unique_id=981232073]
+material = SubResource("ShaderMaterial_8ukl3")
+position = Vector2(1100, 0)
+scale = Vector2(0.8958333, 0.75)
+texture = ExtResource("3_ot681")
+centered = false
+
+[node name="Panel03" type="Sprite2D" parent="Backgrounds" unique_id=1677629612]
+material = SubResource("ShaderMaterial_ks7n7")
+position = Vector2(2200, 0)
+scale = Vector2(1, 1.0105263)
+texture = ExtResource("4_520a7")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1376, 760)
+
+[node name="Panel04" type="Sprite2D" parent="Backgrounds" unique_id=1294221679]
+material = SubResource("ShaderMaterial_yamgi")
+position = Vector2(3300, 0)
+scale = Vector2(0.8958333, 0.75)
+texture = ExtResource("5_m7gh6")
+centered = false
+
+[node name="Panel05" type="Sprite2D" parent="Backgrounds" unique_id=1174019229]
+material = SubResource("ShaderMaterial_f85o4")
+position = Vector2(4400, 0)
+scale = Vector2(1, 1.0105263)
+texture = ExtResource("6_sqib3")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1376, 760)
+
+[node name="Panel06" type="Sprite2D" parent="Backgrounds" unique_id=740092471]
+material = SubResource("ShaderMaterial_34v2c")
+position = Vector2(5500, 0)
+scale = Vector2(0.8958333, 0.75)
+texture = ExtResource("7_64ave")
+centered = false
+
+[node name="Panel07" type="Sprite2D" parent="Backgrounds" unique_id=845679383]
+material = SubResource("ShaderMaterial_kemst")
+position = Vector2(6600, 0)
+scale = Vector2(1, 1.0105263)
+texture = ExtResource("8_2v68j")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1376, 760)
+
+[node name="Panel08" type="Sprite2D" parent="Backgrounds" unique_id=549038787]
+material = SubResource("ShaderMaterial_rktwy")
+position = Vector2(7700, 0)
+scale = Vector2(0.8958333, 0.75)
+texture = ExtResource("9_ghfqa")
+centered = false
+
+[node name="Panel09" type="Sprite2D" parent="Backgrounds" unique_id=1702769750]
+material = SubResource("ShaderMaterial_0ejyw")
+position = Vector2(8800, 0)
+scale = Vector2(1, 1.0105263)
+texture = ExtResource("10_vtvoj")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1376, 760)
+
+[node name="Panel10" type="Sprite2D" parent="Backgrounds" unique_id=720495065]
+material = SubResource("ShaderMaterial_a873m")
+position = Vector2(9900, 0)
+scale = Vector2(0.8229665, 0.81615305)
+texture = ExtResource("11_ymycr")
+centered = false
+
+[node name="Panel11" type="Sprite2D" parent="Backgrounds" unique_id=446433870]
+material = SubResource("ShaderMaterial_y815m")
+position = Vector2(11000, 0)
+scale = Vector2(0.8229665, 0.81615305)
+texture = ExtResource("12_54dsf")
+centered = false
+
+[node name="Panel12" type="Sprite2D" parent="Backgrounds" unique_id=494003501]
+material = SubResource("ShaderMaterial_ppy2s")
+position = Vector2(12100, 0)
+scale = Vector2(0.8958333, 0.75)
+texture = ExtResource("13_jwkqe")
+centered = false
+
+[node name="Panel13" type="Sprite2D" parent="Backgrounds" unique_id=1221704292]
+material = SubResource("ShaderMaterial_l2yrf")
+position = Vector2(13200, 0)
+scale = Vector2(0.8229665, 0.81615305)
+texture = ExtResource("14_01bfm")
+centered = false
+
+[node name="Panel14" type="Sprite2D" parent="Backgrounds" unique_id=36542817]
+material = SubResource("ShaderMaterial_78hhk")
+position = Vector2(14300, 0)
+scale = Vector2(0.8229665, 0.81615305)
+texture = ExtResource("15_n8egp")
+centered = false
+
+[node name="Panel15" type="Sprite2D" parent="Backgrounds" unique_id=783273803]
+material = SubResource("ShaderMaterial_6kuqt")
+position = Vector2(15400, 0)
+scale = Vector2(1, 1.0105263)
+texture = ExtResource("16_f7ys8")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1376, 760)
+
+[node name="Paths" type="Node2D" parent="." unique_id=316527786]
+
+[node name="P01" type="Path2D" parent="Paths" unique_id=1338774302]
+curve = ExtResource("17_hrtcl")
+
+[node name="P02" type="Path2D" parent="Paths" unique_id=493485115]
+position = Vector2(1100, 0)
+curve = ExtResource("18_xwugt")
+
+[node name="P03" type="Path2D" parent="Paths" unique_id=1203829200]
+position = Vector2(2200, 0)
+curve = ExtResource("19_x6t4i")
+
+[node name="P04" type="Path2D" parent="Paths" unique_id=722372089]
+position = Vector2(3300, 0)
+curve = ExtResource("20_v0abr")
+
+[node name="P05" type="Path2D" parent="Paths" unique_id=408711111]
+position = Vector2(4400, 0)
+curve = ExtResource("21_qbs7i")
+
+[node name="P06" type="Path2D" parent="Paths" unique_id=13035206]
+position = Vector2(5500, 0)
+curve = ExtResource("22_dho3v")
+
+[node name="P07" type="Path2D" parent="Paths" unique_id=135959504]
+position = Vector2(6600, 0)
+curve = ExtResource("23_q8hdy")
+
+[node name="P08" type="Path2D" parent="Paths" unique_id=1128676999]
+position = Vector2(7700, 0)
+curve = ExtResource("24_f80d7")
+
+[node name="P09" type="Path2D" parent="Paths" unique_id=1926935122]
+position = Vector2(8800, 0)
+curve = ExtResource("25_agyan")
+
+[node name="P10" type="Path2D" parent="Paths" unique_id=820465510]
+position = Vector2(9900, 0)
+curve = SubResource("Curve2D_hoj4u")
+
+[node name="P11" type="Path2D" parent="Paths" unique_id=1894807723]
+position = Vector2(11000, 0)
+curve = SubResource("Curve2D_xuco0")
+
+[node name="P12" type="Path2D" parent="Paths" unique_id=676549521]
+position = Vector2(12100, 0)
+curve = ExtResource("26_u1dje")
+
+[node name="P13" type="Path2D" parent="Paths" unique_id=747533170]
+position = Vector2(13200, 0)
+curve = SubResource("Curve2D_vhkd4")
+
+[node name="P14" type="Path2D" parent="Paths" unique_id=1274957845]
+position = Vector2(14300, 0)
+curve = SubResource("Curve2D_66yth")
+
+[node name="P15" type="Path2D" parent="Paths" unique_id=111552440]
+position = Vector2(15400, 0)
+curve = ExtResource("27_04eqs")
+
+[node name="StonePreview" type="Node2D" parent="." unique_id=1504237016]
+script = ExtResource("28_tgcom")

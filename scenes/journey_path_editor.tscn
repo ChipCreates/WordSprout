@@ -1,0 +1,257 @@
+[gd_scene load_steps=36 format=3]
+
+[ext_resource type="Script" path="res://scripts/journey_authoring_preview.gd" id="preview"]
+[ext_resource type="Shader" path="res://shaders/world_atmosphere.gdshader" id="shader"]
+
+[ext_resource type="Curve2D" path="res://paths/panels/01-glowing-grove.tres" id="curve0"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/glowing-grove-landscape.webp" id="art0"]
+
+[ext_resource type="Curve2D" path="res://paths/panels/02-grove-to-falls.tres" id="curve1"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/transitions/authored/grove-to-falls-path.webp" id="art1"]
+
+[ext_resource type="Curve2D" path="res://paths/panels/03-sunlit-falls.tres" id="curve2"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/sunlit-falls-landscape.webp" id="art2"]
+
+[ext_resource type="Curve2D" path="res://paths/panels/04-falls-to-crystal.tres" id="curve3"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/transitions/authored/falls-to-conservatory-path.webp" id="art3"]
+
+[ext_resource type="Curve2D" path="res://paths/panels/05-crystal-conservatory.tres" id="curve4"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/crystal-conservatory-landscape.webp" id="art4"]
+
+[ext_resource type="Curve2D" path="res://paths/panels/06-crystal-to-hollows.tres" id="curve5"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/transitions/authored/conservatory-to-hollows-path.webp" id="art5"]
+
+[ext_resource type="Curve2D" path="res://paths/panels/07-mosswood-hollows.tres" id="curve6"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/mosswood-hollows-landscape.webp" id="art6"]
+
+[ext_resource type="Curve2D" path="res://paths/panels/08-hollows-to-summit.tres" id="curve7"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/transitions/authored/hollows-to-summit-path.webp" id="art7"]
+
+[ext_resource type="Curve2D" path="res://paths/panels/09-cloudreach-summit.tres" id="curve8"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/cloudreach-summit-landscape.webp" id="art8"]
+
+[ext_resource type="Curve2D" path="res://paths/panels/10-summit-to-beyond.tres" id="curve9"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/transitions/authored/summit-to-beyond-path.webp" id="art9"]
+
+[ext_resource type="Curve2D" path="res://paths/panels/11-verdant-beyond.tres" id="curve10"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/verdant-beyond-landscape.webp" id="art10"]
+
+[sub_resource type="ShaderMaterial" id="material0"]
+shader = ExtResource("shader")
+shader_parameter/region_tint = Color(0.941176, 1.000000, 0.847059, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.0
+
+[sub_resource type="ShaderMaterial" id="material1"]
+shader = ExtResource("shader")
+shader_parameter/region_tint = Color(0.941176, 1.000000, 0.847059, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="material2"]
+shader = ExtResource("shader")
+shader_parameter/region_tint = Color(0.898039, 1.000000, 0.960784, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="material3"]
+shader = ExtResource("shader")
+shader_parameter/region_tint = Color(0.898039, 1.000000, 0.960784, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="material4"]
+shader = ExtResource("shader")
+shader_parameter/region_tint = Color(1.000000, 0.894118, 1.000000, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="material5"]
+shader = ExtResource("shader")
+shader_parameter/region_tint = Color(1.000000, 0.894118, 1.000000, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="material6"]
+shader = ExtResource("shader")
+shader_parameter/region_tint = Color(0.788235, 0.909804, 1.000000, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="material7"]
+shader = ExtResource("shader")
+shader_parameter/region_tint = Color(0.788235, 0.909804, 1.000000, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="material8"]
+shader = ExtResource("shader")
+shader_parameter/region_tint = Color(0.933333, 0.956863, 1.000000, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="material9"]
+shader = ExtResource("shader")
+shader_parameter/region_tint = Color(1.000000, 0.941176, 0.815686, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[sub_resource type="ShaderMaterial" id="material10"]
+shader = ExtResource("shader")
+shader_parameter/region_tint = Color(1.000000, 0.941176, 0.815686, 1)
+shader_parameter/motion_strength = 0.0
+shader_parameter/seam_width = 0.2
+
+[node name="JourneyPathEditor" type="Node2D"]
+editor_description = "Edit Paths child curves over the paintings. Gold circles preview exact runtime stone positions. Curve resources are shared with levels_view.tscn; save the scene/resources to apply changes."
+
+[node name="Paintings" type="Node2D" parent="."]
+
+[node name="Art1" type="Sprite2D" parent="Paintings"]
+position = Vector2(0, 0)
+texture = ExtResource("art0")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1376, 760)
+material = SubResource("material0")
+scale = Vector2(1, 1.0105263)
+
+[node name="Art2" type="Sprite2D" parent="Paintings"]
+position = Vector2(1100, 0)
+texture = ExtResource("art1")
+centered = false
+material = SubResource("material1")
+scale = Vector2(0.8958333, 0.75)
+
+[node name="Art3" type="Sprite2D" parent="Paintings"]
+position = Vector2(2200, 0)
+texture = ExtResource("art2")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1376, 760)
+material = SubResource("material2")
+scale = Vector2(1, 1.0105263)
+
+[node name="Art4" type="Sprite2D" parent="Paintings"]
+position = Vector2(3300, 0)
+texture = ExtResource("art3")
+centered = false
+material = SubResource("material3")
+scale = Vector2(0.8958333, 0.75)
+
+[node name="Art5" type="Sprite2D" parent="Paintings"]
+position = Vector2(4400, 0)
+texture = ExtResource("art4")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1376, 760)
+material = SubResource("material4")
+scale = Vector2(1, 1.0105263)
+
+[node name="Art6" type="Sprite2D" parent="Paintings"]
+position = Vector2(5500, 0)
+texture = ExtResource("art5")
+centered = false
+material = SubResource("material5")
+scale = Vector2(0.8958333, 0.75)
+
+[node name="Art7" type="Sprite2D" parent="Paintings"]
+position = Vector2(6600, 0)
+texture = ExtResource("art6")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1376, 760)
+material = SubResource("material6")
+scale = Vector2(1, 1.0105263)
+
+[node name="Art8" type="Sprite2D" parent="Paintings"]
+position = Vector2(7700, 0)
+texture = ExtResource("art7")
+centered = false
+material = SubResource("material7")
+scale = Vector2(0.8958333, 0.75)
+
+[node name="Art9" type="Sprite2D" parent="Paintings"]
+position = Vector2(8800, 0)
+texture = ExtResource("art8")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1376, 760)
+material = SubResource("material8")
+scale = Vector2(1, 1.0105263)
+
+[node name="Art10" type="Sprite2D" parent="Paintings"]
+position = Vector2(9900, 0)
+texture = ExtResource("art9")
+centered = false
+material = SubResource("material9")
+scale = Vector2(0.8958333, 0.75)
+
+[node name="Art11" type="Sprite2D" parent="Paintings"]
+position = Vector2(11000, 0)
+texture = ExtResource("art10")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1376, 760)
+material = SubResource("material10")
+scale = Vector2(1, 1.0105263)
+
+[node name="Paths" type="Node2D" parent="."]
+
+[node name="P01" type="Path2D" parent="Paths"]
+position = Vector2(0, 0)
+curve = ExtResource("curve0")
+editor_description = "01-glowing-grove; keep entry/exit endpoints shared with neighboring paths."
+
+[node name="P02" type="Path2D" parent="Paths"]
+position = Vector2(1100, 0)
+curve = ExtResource("curve1")
+editor_description = "02-grove-to-falls; keep entry/exit endpoints shared with neighboring paths."
+
+[node name="P03" type="Path2D" parent="Paths"]
+position = Vector2(2200, 0)
+curve = ExtResource("curve2")
+editor_description = "03-sunlit-falls; keep entry/exit endpoints shared with neighboring paths."
+
+[node name="P04" type="Path2D" parent="Paths"]
+position = Vector2(3300, 0)
+curve = ExtResource("curve3")
+editor_description = "04-falls-to-crystal; keep entry/exit endpoints shared with neighboring paths."
+
+[node name="P05" type="Path2D" parent="Paths"]
+position = Vector2(4400, 0)
+curve = ExtResource("curve4")
+editor_description = "05-crystal-conservatory; keep entry/exit endpoints shared with neighboring paths."
+
+[node name="P06" type="Path2D" parent="Paths"]
+position = Vector2(5500, 0)
+curve = ExtResource("curve5")
+editor_description = "06-crystal-to-hollows; keep entry/exit endpoints shared with neighboring paths."
+
+[node name="P07" type="Path2D" parent="Paths"]
+position = Vector2(6600, 0)
+curve = ExtResource("curve6")
+editor_description = "07-mosswood-hollows; keep entry/exit endpoints shared with neighboring paths."
+
+[node name="P08" type="Path2D" parent="Paths"]
+position = Vector2(7700, 0)
+curve = ExtResource("curve7")
+editor_description = "08-hollows-to-summit; keep entry/exit endpoints shared with neighboring paths."
+
+[node name="P09" type="Path2D" parent="Paths"]
+position = Vector2(8800, 0)
+curve = ExtResource("curve8")
+editor_description = "09-cloudreach-summit; keep entry/exit endpoints shared with neighboring paths."
+
+[node name="P10" type="Path2D" parent="Paths"]
+position = Vector2(9900, 0)
+curve = ExtResource("curve9")
+editor_description = "10-summit-to-beyond; keep entry/exit endpoints shared with neighboring paths."
+
+[node name="P11" type="Path2D" parent="Paths"]
+position = Vector2(11000, 0)
+curve = ExtResource("curve10")
+editor_description = "11-verdant-beyond; keep entry/exit endpoints shared with neighboring paths."
+
+[node name="StonePreview" type="Node2D" parent="."]
+script = ExtResource("preview")

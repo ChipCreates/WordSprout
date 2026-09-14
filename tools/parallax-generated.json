@@ -1,0 +1,130 @@
+[
+  {
+    "key": "fern",
+    "file": "assets/backgrounds/parallax/botanical/fern-flower-cluster.png",
+    "generated": "C:\\Users\\chips\\.codex\\generated_images\\01a09cab-dc14-79e3-86b6-818a755f993c\\exec-1e5b5454-b2c9-453d-ab82-12b168db70fc.png",
+    "prompt": "Use case: background-extraction / style-transfer. Image 1 is the edit target, an existing transparent game parallax sprite. Image 2 is the approved panorama STYLE reference ONLY. Refine the existing subject to the same exceptionally crisp painterly storybook fantasy detail as image 2: individually articulated leaves, veins, fine bark, flower petals and mossy stone texture. Preserve subject composition, silhouette, quantities, relative placement, original aspect ratio and recognizable colors. Produce ONE isolated full sprite on ACTUAL TRANSPARENT RGBA background, clean antialiased alpha, no opaque checkerboard, black or white matte, no floor rectangle, sky or scenery. No added subjects, text, path, waterfall or extra elements. Generatively recover true details, not just sharpen or enlarge blur. Highest native resolution available, later saved as 1x/2x/3x game assets. Preserve the wide low arrangement of ferns, daisies, pink flowers and stones.",
+    "refs": [
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/parallax/botanical/fern-flower-cluster.png",
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/levels/panorama/Slice-01-1x.png"
+    ]
+  },
+  {
+    "key": "branch",
+    "file": "assets/backgrounds/parallax/botanical/opening-lantern-branch.png",
+    "generated": "C:\\Users\\chips\\.codex\\generated_images\\01a09cab-dc14-79e3-86b6-818a755f993c\\exec-029abb6e-af42-4b5c-97c6-44270e2c108e.png",
+    "prompt": "Use case: background-extraction / style-transfer. Image 1 is the edit target, an existing transparent game parallax sprite. Image 2 is the approved panorama STYLE reference ONLY. Refine the existing subject to the same exceptionally crisp painterly storybook fantasy detail as image 2: individually articulated leaves, veins, fine bark, flower petals and mossy stone texture. Preserve subject composition, silhouette, quantities, relative placement, original aspect ratio and recognizable colors. Produce ONE isolated full sprite on ACTUAL TRANSPARENT RGBA background, clean antialiased alpha, no opaque checkerboard, black or white matte, no floor rectangle, sky or scenery. No added subjects, text, path, waterfall or extra elements. Generatively recover true details, not just sharpen or enlarge blur. Highest native resolution available, later saved as 1x/2x/3x game assets. Preserve overhead branch entering from upper left, leaves, trailing vines and two hanging warm lanterns. Cleanly isolated glow only near lanterns.",
+    "refs": [
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/parallax/botanical/opening-lantern-branch.png",
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/levels/panorama/Slice-01-1x.png"
+    ]
+  },
+  {
+    "key": "sapling",
+    "file": "assets/backgrounds/parallax/botanical/sapling-firefly-cluster.png",
+    "generated": "C:\\Users\\chips\\.codex\\generated_images\\01a09cab-dc14-79e3-86b6-818a755f993c\\exec-e29ea5d9-defd-462c-bc87-08dd6445e44a.png",
+    "prompt": "Use case: background-extraction / style-transfer. Image 1 is the edit target, an existing transparent game parallax sprite. Image 2 is the approved panorama STYLE reference ONLY. Refine the existing subject to the same exceptionally crisp painterly storybook fantasy detail as image 2: individually articulated leaves, veins, fine bark, flower petals and mossy stone texture. Preserve subject composition, silhouette, quantities, relative placement, original aspect ratio and recognizable colors. Produce ONE isolated full sprite on ACTUAL TRANSPARENT RGBA background, clean antialiased alpha, no opaque checkerboard, black or white matte, no floor rectangle, sky or scenery. No added subjects, text, path, waterfall or extra elements. Generatively recover true details, not just sharpen or enlarge blur. Highest native resolution available, later saved as 1x/2x/3x game assets. Preserve two asymmetric young trees and the low fern/flower/rock base, small firefly points.",
+    "refs": [
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/parallax/botanical/sapling-firefly-cluster.png",
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/levels/panorama/Slice-01-1x.png"
+    ]
+  },
+  {
+    "key": "crystal",
+    "file": "assets/backgrounds/parallax/crystals/amethyst-cluster-v1.png",
+    "generated": "C:\\Users\\chips\\.codex\\generated_images\\01a09cab-dc14-79e3-86b6-818a755f993c\\exec-f2f38d9b-915f-4068-858b-dbdc11700ce2.png",
+    "prompt": "Use case: background-extraction / style-transfer. Image 1 is the edit target, an existing transparent game parallax sprite. Image 2 is the approved panorama STYLE reference ONLY. Refine the existing subject to the same exceptionally crisp painterly storybook fantasy detail as image 2: individually articulated leaves, veins, fine bark, flower petals and mossy stone texture. Preserve subject composition, silhouette, quantities, relative placement, original aspect ratio and recognizable colors. Produce ONE isolated full sprite on ACTUAL TRANSPARENT RGBA background, clean antialiased alpha, no opaque checkerboard, black or white matte, no floor rectangle, sky or scenery. No added subjects, text, path, waterfall or extra elements. Generatively recover true details, not just sharpen or enlarge blur. Highest native resolution available, later saved as 1x/2x/3x game assets. Keep this single violet crystal formation, sharply defined translucent facets and flower/moss/rock base. No building roof crystals.",
+    "refs": [
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/parallax/crystals/amethyst-cluster-v1.png",
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/levels/panorama/Slice-05-1x.png"
+    ]
+  },
+  {
+    "key": "autumn",
+    "file": "assets/backgrounds/parallax/beyond/autumn-shrub-v1.png",
+    "generated": "C:\\Users\\chips\\.codex\\generated_images\\01a09cab-dc14-79e3-86b6-818a755f993c\\exec-5344ceac-5e43-4dd9-b718-a7d2f20fc701.png",
+    "prompt": "Use case: background-extraction / style-transfer. Input1 existing parallax sprite is edit target; input2 panorama is STYLE reference. Recreate the same isolated subject and silhouette with the rich crisp painterly fantasy detail of input2, preserve composition, scale proportions and colors. Fine texture, natural articulate edges, individually detailed leaves and bark or stone, no sharpening halos. ONE sprite on ACTUAL TRANSPARENT RGBA, no matte/checkerboard or rectangular scenery, no extra subjects, text, paths or water. Highest native resolution. Preserve the small autumn shrub with red/orange maple leaves, grasses and mossy rock base.",
+    "refs": [
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/parallax/beyond/autumn-shrub-v1.png",
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/levels/panorama/Slice-18-1x.png"
+    ]
+  },
+  {
+    "key": "lantern",
+    "file": "assets/backgrounds/parallax/hollows/woodland-lantern-v1.png",
+    "generated": "C:\\Users\\chips\\.codex\\generated_images\\01a09cab-dc14-79e3-86b6-818a755f993c\\exec-66a1c046-6c4f-452c-97e5-11fd88f5c3f2.png",
+    "prompt": "Use case: background-extraction / style-transfer. Input1 existing parallax sprite is edit target; input2 panorama is STYLE reference. Recreate the same isolated subject and silhouette with the rich crisp painterly fantasy detail of input2, preserve composition, scale proportions and colors. Fine texture, natural articulate edges, individually detailed leaves and bark or stone, no sharpening halos. ONE sprite on ACTUAL TRANSPARENT RGBA, no matte/checkerboard or rectangular scenery, no extra subjects, text, paths or water. Highest native resolution. Preserve the single amber lantern on a wooden post, articulated brass hardware, glass panes, weathered bark post and mossy stones. Glow remains tightly around glass, do not flatten metal into glow.",
+    "refs": [
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/parallax/hollows/woodland-lantern-v1.png",
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/levels/panorama/Slice-07-1x.png"
+    ]
+  },
+  {
+    "key": "rock",
+    "file": "assets/backgrounds/parallax/summit/cliff-formation-v1.png",
+    "generated": "C:\\Users\\chips\\.codex\\generated_images\\01a09cab-dc14-79e3-86b6-818a755f993c\\exec-bbc9d684-2ece-4b4d-8133-6ec02899e585.png",
+    "prompt": "Use case: background-extraction / style-transfer. Input1 existing parallax sprite is edit target; input2 panorama is STYLE reference. Recreate the same isolated subject and silhouette with the rich crisp painterly fantasy detail of input2, preserve composition, scale proportions and colors. Fine texture, natural articulate edges, individually detailed leaves and bark or stone, no sharpening halos. ONE sprite on ACTUAL TRANSPARENT RGBA, no matte/checkerboard or rectangular scenery, no extra subjects, text, paths or water. Highest native resolution. Preserve this single asymmetrical mossy tiered granite outcrop, sharp cracks, layers and fern/daisy base. Absolutely no water or outlets.",
+    "refs": [
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/parallax/summit/cliff-formation-v1.png",
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/levels/panorama/Slice-11-1x.png"
+    ]
+  },
+  {
+    "key": "luminous",
+    "file": null,
+    "generated": "C:\\Users\\chips\\.codex\\generated_images\\01a09cab-dc14-79e3-86b6-818a755f993c\\exec-eab5d1b6-17d9-4525-980f-7805401a88f0.png",
+    "prompt": "Use case: background-extraction. Input1 is the approved luminous forest scene. Extract and reconstruct ONLY a foreground low clump from its lower right: teal bioluminescent veined heart leaves, finely divided ferns, two small cyan/purple mushroom caps, mossy rocks. Same exact painterly lighting, material detail and palette, crisp individual vein network. Wide low silhouette, foliage arranged at bottom, ample transparent air above. No animal, waterfall, river, path, scenery, tree trunk or new element outside these existing motifs. ACTUAL transparent RGBA sprite, not a picture on a background.",
+    "refs": [
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/levels/panorama/Slice-22-1x.png"
+    ]
+  },
+  {
+    "key": "daisy",
+    "file": "assets/backgrounds/parallax/botanical/daisy-fern-clump-transparent-v2.png",
+    "generated": "C:\\Users\\chips\\.codex\\generated_images\\01a09cab-dc14-79e3-86b6-818a755f993c\\exec-74562da8-da91-40cb-8882-4d67858dcb1e.png",
+    "prompt": "Use case: style-transfer / background-extraction. Input1 is the existing game parallax sprite edit target, input2 approved panorama style reference. Improve detail to match input2, preserving subject composition, silhouette and individual flower/leaf arrangement. Crisp painted leaf veins, fine fern pinnae, flower petal detail, painterly colors and light. Actual transparent RGBA background, clean alpha, no opaque checkerboard/matte, frame, text, path, extra plants or elements. Highest native resolution. Preserve the wide low clump of white daisies, fine fern fronds, dark foliage and small blue flowers.",
+    "refs": [
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/parallax/botanical/daisy-fern-clump-transparent-v2.png",
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/levels/panorama/Slice-01-1x.png"
+    ]
+  },
+  {
+    "key": "blue",
+    "file": "assets/backgrounds/parallax/botanical/small-blue-daisy-clump-v1.png",
+    "generated": "C:\\Users\\chips\\.codex\\generated_images\\01a09cab-dc14-79e3-86b6-818a755f993c\\exec-18a8fb24-a853-4dc9-a6a9-5a666f71efa7.png",
+    "prompt": "Use case: style-transfer / background-extraction. Input1 is the existing game parallax sprite edit target, input2 approved panorama style reference. Improve detail to match input2, preserving subject composition, silhouette and individual flower/leaf arrangement. Crisp painted leaf veins, fine fern pinnae, flower petal detail, painterly colors and light. Actual transparent RGBA background, clean alpha, no opaque checkerboard/matte, frame, text, path, extra plants or elements. Highest native resolution. Preserve this low compact dark-green leaf cluster with pale blue daisies.",
+    "refs": [
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/parallax/botanical/small-blue-daisy-clump-v1.png",
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/levels/panorama/Slice-01-1x.png"
+    ]
+  },
+  {
+    "key": "pink",
+    "file": "assets/backgrounds/parallax/botanical/tall-pink-flower-clump-v1.png",
+    "generated": "C:\\Users\\chips\\.codex\\generated_images\\01a09cab-dc14-79e3-86b6-818a755f993c\\exec-cba0144c-d746-4db4-8c46-912a6d34231c.png",
+    "prompt": "Use case: style-transfer / background-extraction. Input1 is the existing game parallax sprite edit target, input2 approved panorama style reference. Improve detail to match input2, preserving subject composition, silhouette and individual flower/leaf arrangement. Crisp painted leaf veins, fine fern pinnae, flower petal detail, painterly colors and light. Actual transparent RGBA background, clean alpha, no opaque checkerboard/matte, frame, text, path, extra plants or elements. Highest native resolution. Preserve the tall pink foxglove-like flower spires, foliage base, isolated whole plant. Articulated bell shaped flowers, velvety leaves. Do not convert into a different flower.",
+    "refs": [
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/parallax/botanical/tall-pink-flower-clump-v1.png",
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/levels/panorama/Slice-01-1x.png"
+    ]
+  },
+  {
+    "key": "haze",
+    "file": "assets/backgrounds/parallax/woodland-atmosphere-v1.png",
+    "generated": "C:\\Users\\chips\\.codex\\generated_images\\01a09cab-dc14-79e3-86b6-818a755f993c\\exec-aee16456-0eee-4db0-998f-8d38764edaf6.png",
+    "prompt": "Use case: style-transfer / background-extraction. Input1 is the existing game parallax sprite edit target, input2 approved panorama style reference. Improve detail to match input2, preserving subject composition, silhouette and individual flower/leaf arrangement. Crisp painted leaf veins, fine fern pinnae, flower petal detail, painterly colors and light. Actual transparent RGBA background, clean alpha, no opaque checkerboard/matte, frame, text, path, extra plants or elements. Highest native resolution. Preserve the translucent blue-green wispy mist and upper-right gentle sunbeams as an overlay, but refine into cleaner delicately painted cloud ribbons. Keep large negative transparent areas, smoothly fading alpha edges. No hard clouds blocking scenery. Remove baked firefly dots: runtime supplies moving particles. No tree silhouette, ground or new scenery. Keep the upper-right sunray direction.",
+    "refs": [
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/parallax/woodland-atmosphere-v1.png",
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/levels/panorama/Slice-01-1x.png"
+    ]
+  },
+  {
+    "key": "wisteria",
+    "file": null,
+    "generated": "C:\\Users\\chips\\.codex\\generated_images\\01a09cab-dc14-79e3-86b6-818a755f993c\\exec-f9d56f43-a283-4782-b0c1-26664148f144.png",
+    "prompt": "Use case: background-extraction. Input1 is the approved panorama. Pull out and reconstruct ONLY the requested existing motif as ONE standalone transparent parallax sprite, faithful to the image's crisp rich painterly fantasy detail, lighting, fine leaf veins, bark/rock texture and palette. ACTUAL TRANSPARENT RGBA background with clean antialiased edges, no opaque checkerboard, matte, sky rectangle, frame, text or extra subjects. Do not include paths, buildings, waterfalls or ground rectangles. Keep gaps between branches/needles transparent. Highest native detail/resolution available. Extract the hanging pink-purple wisteria and green canopy from the upper-left edge. A wide overhead branch arching from upper left, finely articulate bark, dense individual compound leaves and separated racemes dangling down. Main branch touches top/left canvas edges, blossom tips fully intact, transparent air to right and below. No moon or glass building.",
+    "refs": [
+      "C:/Users/chips/Projects/wordsprout-godot/assets/backgrounds/levels/panorama/Slice-05-1x.png"
+    ]
+  }
+]

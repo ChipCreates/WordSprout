@@ -23,6 +23,8 @@ const TAB_SCENES := {
 	"field_kit": "res://scenes/field_kit_view.tscn",
 }
 const TAB_ORDER := ["play", "levels", "garden", "trophies", "field_kit"]
+const NAV_BUTTON := preload("res://scripts/navigation_button.gd")
+const NAV_COLUMNS := {"play": 0, "levels": 1, "garden": 2, "trophies": 3, "field_kit": 6}
 const TAB_ICONS := {
 	"play": "res://assets/navigation/play.webp",
 	"levels": "res://assets/navigation/levels.webp",
@@ -56,14 +58,11 @@ func _ready() -> void:
 		content_container.add_child(instance)
 		tab_instances[tab_id] = instance
 
-		var button := Button.new()
-		button.text = TAB_LABELS[tab_id]
+		var button := NAV_BUTTON.new()
+		button.column = NAV_COLUMNS[tab_id]
+		button.caption = TAB_LABELS[tab_id]
 		button.toggle_mode = true
-		button.custom_minimum_size = Vector2(96, 48)
 		button.tooltip_text = "Open the %s tab." % TAB_LABELS[tab_id]
-		var icon: Texture2D = load(TAB_ICONS[tab_id])
-		if icon != null:
-			button.icon = icon
 		button.pressed.connect(_select_tab.bind(tab_id))
 		nav_bar.add_child(button)
 		nav_buttons[tab_id] = button
@@ -71,16 +70,16 @@ func _ready() -> void:
 	settings_view = load("res://scenes/settings_view.tscn").instantiate()
 	settings_view.visible = false
 	content_container.add_child(settings_view)
-	settings_button = Button.new()
-	settings_button.text = "Settings"
+	settings_button = NAV_BUTTON.new()
+	settings_button.column = 4
+	settings_button.caption = "Settings"
 	settings_button.toggle_mode = true
-	settings_button.custom_minimum_size = Vector2(96, 48)
 	settings_button.tooltip_text = "Open accessibility and audio settings."
 	settings_button.pressed.connect(_select_settings)
 	nav_bar.add_child(settings_button)
 
 	tab_instances["levels"].level_selected.connect(_on_level_selected)
-	for tab_id in ["garden", "trophies", "field_kit"]:
+	for tab_id in ["levels", "garden", "trophies", "field_kit"]:
 		tab_instances[tab_id].visibility_changed.connect(_make_rebuild_callback(tab_id))
 
 	coachmark_dismiss.pressed.connect(_on_coachmark_dismissed)
@@ -90,6 +89,9 @@ func _ready() -> void:
 	_refresh_coachmark()
 
 func _refresh_coachmark() -> void:
+	if active_tab != "play":
+		coachmark_banner.visible = false
+		return
 	var levels_completed: int = GameState.data["completed_levels"].size()
 	var step: Variant = Onboarding.next_step(levels_completed, GameState.data["onboarding_seen"])
 	if step == null:
@@ -122,9 +124,11 @@ func _select_tab(tab_id: String) -> void:
 	if nav_buttons[tab_id].disabled:
 		var needed: int = Onboarding.GARDEN_UNLOCK_LEVEL if tab_id == "garden" else Onboarding.STORE_AND_TROPHIES_UNLOCK_LEVEL
 		lock_status_label.text = "🔒 Unlocks at level %d" % needed
+		lock_status_label.show()
 		AudioManager.play_event("invalid")
 		return
 	lock_status_label.text = ""
+	lock_status_label.hide()
 	settings_view.visible = false
 	settings_button.button_pressed = false
 	if tab_id != active_tab:
@@ -143,6 +147,7 @@ func _select_settings() -> void:
 	settings_view.visible = true
 	settings_button.button_pressed = true
 	lock_status_label.text = ""
+	lock_status_label.hide()
 	AudioManager.play_event("navigation")
 
 func _on_level_selected(level: int) -> void:

@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels_view.gd" id="1_view"]
 
@@ -7,52 +7,160 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 0
 script = ExtResource("1_view")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="WorldFrame" type="SubViewportContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 24
+stretch = true
+mouse_filter = 1
 
-[node name="Content" type="VBoxContainer" parent="Margin"]
+[node name="WorldViewport" type="SubViewport" parent="WorldFrame"]
+handle_input_locally = false
+size = Vector2i(1152, 648)
+render_target_update_mode = 4
+
+[node name="World" type="Node2D" parent="WorldFrame/WorldViewport"]
+
+[node name="CanvasTint" type="CanvasModulate" parent="WorldFrame/WorldViewport/World"]
+color = Color(1, 1, 1, 1)
+
+[node name="FarParallax" type="Parallax2D" parent="WorldFrame/WorldViewport/World"]
+scroll_scale = Vector2(0.9, 0.96)
+
+[node name="Regions" type="Node2D" parent="WorldFrame/WorldViewport/World"]
+
+[node name="Transitions" type="Node2D" parent="WorldFrame/WorldViewport/World"]
+
+[node name="MidVegetationParallax" type="Parallax2D" parent="WorldFrame/WorldViewport/World"]
+scroll_scale = Vector2(0.96, 0.985)
+
+[node name="PathAuthoring" type="Node2D" parent="WorldFrame/WorldViewport/World"]
+editor_description = "Select a child Path2D, then edit its curve handles directly over the painted trail. Adjacent curves share exact endpoints and horizontal tangents."
+
+[node name="SummitNearRocks" type="Parallax2D" parent="WorldFrame/WorldViewport/World"]
+scroll_scale = Vector2(1.08, 1.025)
+
+[node name="SummitForegroundRocks" type="Parallax2D" parent="WorldFrame/WorldViewport/World"]
+scroll_scale = Vector2(1.18, 1.06)
+
+[node name="Route" type="Node2D" parent="WorldFrame/WorldViewport/World"]
+
+[node name="LevelNodes" type="Node2D" parent="WorldFrame/WorldViewport/World"]
+z_index = 8
+
+[node name="Atmosphere" type="Node2D" parent="WorldFrame/WorldViewport/World"]
+
+[node name="NearVegetationParallax" type="Parallax2D" parent="WorldFrame/WorldViewport/World"]
+scroll_scale = Vector2(1.08, 1.025)
+
+[node name="ForegroundParallax" type="Parallax2D" parent="WorldFrame/WorldViewport/World"]
+scroll_scale = Vector2(1.18, 1.06)
+
+[node name="Camera" type="Camera2D" parent="WorldFrame/WorldViewport/World"]
+position = Vector2(576, 384)
+position_smoothing_enabled = true
+position_smoothing_speed = 5.0
+
+[node name="TopShade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 112.0
+mouse_filter = 2
+color = Color(0.015, 0.09, 0.065, 0.66)
+
+[node name="TitleBlock" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 18.0
+offset_right = 530.0
+offset_bottom = 92.0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Eyebrow" type="Label" parent="TitleBlock"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_colors/font_color = Color(0.72, 0.91, 0.58, 1)
+theme_override_font_sizes/font_size = 12
+text = "YOUR WOODLAND JOURNEY"
 
-[node name="Header" type="PanelContainer" parent="Margin/Content"]
-custom_minimum_size = Vector2(0, 72)
+[node name="RegionTitle" type="Label" parent="TitleBlock"]
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.76, 1)
+theme_override_font_sizes/font_size = 28
+text = "The Glowing Grove"
 
-[node name="HeaderMargin" type="MarginContainer" parent="Margin/Content/Header"]
+[node name="RegionTagline" type="Label" parent="TitleBlock"]
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.78)
+theme_override_font_sizes/font_size = 14
+text = "Where curiosity takes root."
+
+[node name="FrontierButton" type="Button" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -176.0
+offset_top = 22.0
+offset_right = -24.0
+offset_bottom = 66.0
+text = "Find Level 1  ↗"
+
+[node name="DetailPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -350.0
+offset_top = -154.0
+offset_right = -24.0
+offset_bottom = -20.0
+
+[node name="DetailMargin" type="MarginContainer" parent="DetailPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 18
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 12
 
-[node name="HeaderBody" type="VBoxContainer" parent="Margin/Content/Header/HeaderMargin"]
+[node name="DetailBody" type="VBoxContainer" parent="DetailPanel/DetailMargin"]
 layout_mode = 2
+theme_override_constants/separation = 3
 
-[node name="Title" type="Label" parent="Margin/Content/Header/HeaderMargin/HeaderBody"]
+[node name="DetailEyebrow" type="Label" parent="DetailPanel/DetailMargin/DetailBody"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.86, 0.5, 1)
+theme_override_colors/font_color = Color(0.72, 0.91, 0.58, 1)
+theme_override_font_sizes/font_size = 11
+text = "YOUR NEXT ADVENTURE"
+
+[node name="DetailTitle" type="Label" parent="DetailPanel/DetailMargin/DetailBody"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.91, 0.48, 1)
 theme_override_font_sizes/font_size = 24
-text = "The WordSprout Journey"
+text = "Level 1"
 
-[node name="Intro" type="Label" parent="Margin/Content/Header/HeaderMargin/HeaderBody"]
+[node name="DetailRegion" type="Label" parent="DetailPanel/DetailMargin/DetailBody"]
 layout_mode = 2
-modulate = Color(1, 1, 1, 0.7)
-text = "Follow the path, unlock new regions, and grow your word garden."
+modulate = Color(1, 1, 1, 0.76)
+text = "The Glowing Grove · +50 Seeds"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Margin/Content"]
+[node name="PlayButton" type="Button" parent="DetailPanel/DetailMargin/DetailBody"]
 layout_mode = 2
-size_flags_vertical = 3
+text = "▶  Play level"
 
-[node name="RegionList" type="VBoxContainer" parent="Margin/Content/ScrollContainer"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 16
+[node name="TravelHint" type="Label" parent="."]
+layout_mode = 0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -48.0
+offset_right = 420.0
+offset_bottom = -20.0
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0.72)
+text = "Drag or scroll to travel the trail"

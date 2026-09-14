@@ -1,0 +1,574 @@
+[
+  {
+    "slice": 1,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-01-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-01-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-01-3x.png"
+      }
+    ],
+    "last_level": 10,
+    "first_level": 1
+  },
+  {
+    "slice": 2,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-02-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-02-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-02-3x.png"
+      }
+    ],
+    "last_level": 20,
+    "first_level": 11
+  },
+  {
+    "slice": 3,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-03-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-03-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-03-3x.png"
+      }
+    ],
+    "last_level": 25,
+    "first_level": 21
+  },
+  {
+    "slice": 4,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-04-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-04-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-04-3x.png"
+      }
+    ],
+    "last_level": 30,
+    "first_level": 26
+  },
+  {
+    "slice": 5,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-05-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-05-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-05-3x.png"
+      }
+    ],
+    "last_level": 34,
+    "first_level": 31
+  },
+  {
+    "slice": 6,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-06-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-06-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-06-3x.png"
+      }
+    ],
+    "last_level": 37,
+    "first_level": 35
+  },
+  {
+    "slice": 7,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-07-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-07-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-07-3x.png"
+      }
+    ],
+    "last_level": 40,
+    "first_level": 38
+  },
+  {
+    "slice": 8,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-08-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-08-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-08-3x.png"
+      }
+    ],
+    "last_level": 44,
+    "first_level": 41
+  },
+  {
+    "slice": 9,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-09-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-09-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-09-3x.png"
+      }
+    ],
+    "last_level": 47,
+    "first_level": 45
+  },
+  {
+    "slice": 10,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-10-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-10-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-10-3x.png"
+      }
+    ],
+    "last_level": 50,
+    "first_level": 48
+  },
+  {
+    "slice": 11,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-11-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-11-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-11-3x.png"
+      }
+    ],
+    "last_level": 53,
+    "first_level": 51
+  },
+  {
+    "slice": 12,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-12-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-12-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-12-3x.png"
+      }
+    ],
+    "last_level": 56,
+    "first_level": 54
+  },
+  {
+    "slice": 13,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-13-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-13-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-13-3x.png"
+      }
+    ],
+    "last_level": 59,
+    "first_level": 57
+  },
+  {
+    "slice": 14,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-14-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-14-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-14-3x.png"
+      }
+    ],
+    "last_level": 62,
+    "first_level": 60
+  },
+  {
+    "slice": 15,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-15-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-15-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-15-3x.png"
+      }
+    ],
+    "last_level": 65,
+    "first_level": 63
+  },
+  {
+    "slice": 16,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-16-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-16-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-16-3x.png"
+      }
+    ],
+    "last_level": 68,
+    "first_level": 66
+  },
+  {
+    "slice": 17,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-17-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-17-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-17-3x.png"
+      }
+    ],
+    "last_level": 70,
+    "first_level": 69
+  },
+  {
+    "slice": 18,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-18-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-18-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-18-3x.png"
+      }
+    ],
+    "last_level": 80,
+    "first_level": 71
+  },
+  {
+    "slice": 19,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-19-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-19-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-19-3x.png"
+      }
+    ],
+    "last_level": 90,
+    "first_level": 81
+  },
+  {
+    "slice": 20,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-20-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-20-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-20-3x.png"
+      }
+    ],
+    "last_level": 100,
+    "first_level": 91
+  },
+  {
+    "slice": 21,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-21-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-21-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-21-3x.png"
+      }
+    ],
+    "last_level": 105,
+    "first_level": 101
+  },
+  {
+    "slice": 22,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-22-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-22-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-22-3x.png"
+      }
+    ],
+    "last_level": 110,
+    "first_level": 106
+  },
+  {
+    "slice": 23,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-23-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-23-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-23-3x.png"
+      }
+    ],
+    "last_level": 115,
+    "first_level": 111
+  },
+  {
+    "slice": 24,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-24-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-24-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-24-3x.png"
+      }
+    ],
+    "last_level": 120,
+    "first_level": 116
+  },
+  {
+    "slice": 25,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-25-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-25-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-25-3x.png"
+      }
+    ],
+    "last_level": 125,
+    "first_level": 121
+  },
+  {
+    "slice": 26,
+    "versions": [
+      {
+        "tier": 1,
+        "dimensions": "2435x1536",
+        "file": "Slice-26-1x.png"
+      },
+      {
+        "tier": 2,
+        "dimensions": "4871x3072",
+        "file": "Slice-26-2x.png"
+      },
+      {
+        "tier": 3,
+        "dimensions": "7306x4608",
+        "file": "Slice-26-3x.png"
+      }
+    ],
+    "last_level": 130,
+    "first_level": 126
+  }
+]

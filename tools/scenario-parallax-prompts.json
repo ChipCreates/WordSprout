@@ -1,0 +1,159 @@
+{
+  "model_id": "model_openai-gpt-image-2",
+  "scope": {
+    "team_id": "team_mZKTmaiaguhKBdsRM2nADDo1",
+    "project_id": "proj_52kyBikUXcdqmCSrjKG3HHMy"
+  },
+  "jobs": [
+    {
+      "key": "pine_tall",
+      "ref": 12,
+      "parameters": {
+        "prompt": "Use case: stylized-concept. Asset type: standalone high-detail 2D Godot parallax sprite. Reference image is STYLE, PALETTE, LIGHTING and DETAIL reference only; do not reproduce its scene. Subject: One tall slender alpine spruce with irregular layered needle branches, distinct exposed bark and small roots, natural asymmetric silhouette. No rocks or other trees. Match the richly detailed crisp painterly fantasy game background: precise leaf veins, bark and stone texture, clean edges, no soft green blobs. Render only the requested object on REAL transparent RGBA background, no fake checkerboard, no scenery, no floor rectangle, no background gradients, no text or frame. Keep every lateral outline complete and naturally irregular. Grounded objects must have a believable bottom contact silhouette. No water.",
+        "referenceImages": [
+          "asset_GF88yXg3jnXb3CT5bPSRxQTL"
+        ],
+        "width": 1536,
+        "height": 2304,
+        "quality": "high",
+        "background": "transparent",
+        "numOutputs": 1
+      }
+    },
+    {
+      "key": "pine_windswept",
+      "ref": 12,
+      "parameters": {
+        "prompt": "Use case: stylized-concept. Asset type: standalone high-detail 2D Godot parallax sprite. Reference image is STYLE, PALETTE, LIGHTING and DETAIL reference only; do not reproduce its scene. Subject: One short windswept alpine pine with a crooked leaning trunk and broad uneven spreading canopy, exposed textured bark, sparse roots. Clearly different from a straight symmetrical spruce. No rocks or other trees. Match the richly detailed crisp painterly fantasy game background: precise leaf veins, bark and stone texture, clean edges, no soft green blobs. Render only the requested object on REAL transparent RGBA background, no fake checkerboard, no scenery, no floor rectangle, no background gradients, no text or frame. Keep every lateral outline complete and naturally irregular. Grounded objects must have a believable bottom contact silhouette. No water.",
+        "referenceImages": [
+          "asset_GF88yXg3jnXb3CT5bPSRxQTL"
+        ],
+        "width": 2048,
+        "height": 2048,
+        "quality": "high",
+        "background": "transparent",
+        "numOutputs": 1
+      }
+    },
+    {
+      "key": "boulder_round",
+      "ref": 12,
+      "parameters": {
+        "prompt": "Use case: stylized-concept. Asset type: standalone high-detail 2D Godot parallax sprite. Reference image is STYLE, PALETTE, LIGHTING and DETAIL reference only; do not reproduce its scene. Subject: One low rounded weathered gray granite boulder with moss seams, fine grain, a few tiny wildflowers at its grounded base; natural smooth asymmetric outline. No stacked rock tower, no trees. Match the richly detailed crisp painterly fantasy game background: precise leaf veins, bark and stone texture, clean edges, no soft green blobs. Render only the requested object on REAL transparent RGBA background, no fake checkerboard, no scenery, no floor rectangle, no background gradients, no text or frame. Keep every lateral outline complete and naturally irregular. Grounded objects must have a believable bottom contact silhouette. No water.",
+        "referenceImages": [
+          "asset_GF88yXg3jnXb3CT5bPSRxQTL"
+        ],
+        "width": 2048,
+        "height": 1536,
+        "quality": "high",
+        "background": "transparent",
+        "numOutputs": 1
+      }
+    },
+    {
+      "key": "boulder_scree",
+      "ref": 12,
+      "parameters": {
+        "prompt": "Use case: stylized-concept. Asset type: standalone high-detail 2D Godot parallax sprite. Reference image is STYLE, PALETTE, LIGHTING and DETAIL reference only; do not reproduce its scene. Subject: One broad low scree cluster of three irregular angular granite slabs and small stones, broken facets and sparse grass at the grounded base. Wide shallow silhouette, no tall stacked tower, no trees. Match the richly detailed crisp painterly fantasy game background: precise leaf veins, bark and stone texture, clean edges, no soft green blobs. Render only the requested object on REAL transparent RGBA background, no fake checkerboard, no scenery, no floor rectangle, no background gradients, no text or frame. Keep every lateral outline complete and naturally irregular. Grounded objects must have a believable bottom contact silhouette. No water.",
+        "referenceImages": [
+          "asset_GF88yXg3jnXb3CT5bPSRxQTL"
+        ],
+        "width": 2304,
+        "height": 1536,
+        "quality": "high",
+        "background": "transparent",
+        "numOutputs": 1
+      }
+    },
+    {
+      "key": "vines_heart",
+      "ref": 8,
+      "parameters": {
+        "prompt": "Use case: stylized-concept. Asset type: standalone high-detail 2D Godot parallax sprite. Reference image is STYLE, PALETTE, LIGHTING and DETAIL reference only; do not reproduce its scene. Subject: A sparse overhead hanging group of three trailing heart-leaf vines of different lengths, delicate stems and detailed green leaves, curved tendrils. Stems enter only from the TOP edge, lateral edges have generous transparent margins. No trunk, lantern, ground, or horizontal branch. Match the richly detailed crisp painterly fantasy game background: precise leaf veins, bark and stone texture, clean edges, no soft green blobs. Render only the requested object on REAL transparent RGBA background, no fake checkerboard, no scenery, no floor rectangle, no background gradients, no text or frame. Keep every lateral outline complete and naturally irregular. Grounded objects must have a believable bottom contact silhouette. No water.",
+        "referenceImages": [
+          "asset_km5cnFxTaRVrePeAT8kKG3Ti"
+        ],
+        "width": 1536,
+        "height": 2304,
+        "quality": "high",
+        "background": "transparent",
+        "numOutputs": 1
+      }
+    },
+    {
+      "key": "vines_ivy",
+      "ref": 8,
+      "parameters": {
+        "prompt": "Use case: stylized-concept. Asset type: standalone high-detail 2D Godot parallax sprite. Reference image is STYLE, PALETTE, LIGHTING and DETAIL reference only; do not reproduce its scene. Subject: A loose overhead curtain of two twisting ivy tendrils with small pointed three-lobed leaves, unequal lengths, spaces between leaves and clear silhouette. Stems enter only from the TOP edge, lateral edges have generous transparent margins. No trunk, lantern, ground, or horizontal branch. Match the richly detailed crisp painterly fantasy game background: precise leaf veins, bark and stone texture, clean edges, no soft green blobs. Render only the requested object on REAL transparent RGBA background, no fake checkerboard, no scenery, no floor rectangle, no background gradients, no text or frame. Keep every lateral outline complete and naturally irregular. Grounded objects must have a believable bottom contact silhouette. No water.",
+        "referenceImages": [
+          "asset_km5cnFxTaRVrePeAT8kKG3Ti"
+        ],
+        "width": 1536,
+        "height": 2304,
+        "quality": "high",
+        "background": "transparent",
+        "numOutputs": 1
+      }
+    },
+    {
+      "key": "lantern_iron",
+      "ref": 8,
+      "parameters": {
+        "prompt": "Use case: stylized-concept. Asset type: standalone high-detail 2D Godot parallax sprite. Reference image is STYLE, PALETTE, LIGHTING and DETAIL reference only; do not reproduce its scene. Subject: One genuinely suspended warm amber lantern: a small dark wrought-iron hexagonal cage, clear amber glowing glass, metal top loop and short vertical chain. Entire object isolated with padding on all sides. NO post, pole, pedestal, ground base, wooden stand or bracket. It hangs from its chain. Match the richly detailed crisp painterly fantasy game background: precise leaf veins, bark and stone texture, clean edges, no soft green blobs. Render only the requested object on REAL transparent RGBA background, no fake checkerboard, no scenery, no floor rectangle, no background gradients, no text or frame. Keep every lateral outline complete and naturally irregular. Grounded objects must have a believable bottom contact silhouette. No water.",
+        "referenceImages": [
+          "asset_km5cnFxTaRVrePeAT8kKG3Ti"
+        ],
+        "width": 1536,
+        "height": 2048,
+        "quality": "high",
+        "background": "transparent",
+        "numOutputs": 1
+      }
+    },
+    {
+      "key": "lantern_glass",
+      "ref": 8,
+      "parameters": {
+        "prompt": "Use case: stylized-concept. Asset type: standalone high-detail 2D Godot parallax sprite. Reference image is STYLE, PALETTE, LIGHTING and DETAIL reference only; do not reproduce its scene. Subject: One genuinely suspended glowing round turquoise glass lantern held in an antique bronze filigree cradle, metal top loop and a short vertical chain. Different rounded silhouette from a hexagonal iron lantern. Entire object isolated with padding on all sides. NO post, pole, pedestal, ground base, wooden stand or bracket. It hangs from its chain. Match the richly detailed crisp painterly fantasy game background: precise leaf veins, bark and stone texture, clean edges, no soft green blobs. Render only the requested object on REAL transparent RGBA background, no fake checkerboard, no scenery, no floor rectangle, no background gradients, no text or frame. Keep every lateral outline complete and naturally irregular. Grounded objects must have a believable bottom contact silhouette. No water.",
+        "referenceImages": [
+          "asset_km5cnFxTaRVrePeAT8kKG3Ti"
+        ],
+        "width": 1536,
+        "height": 2048,
+        "quality": "high",
+        "background": "transparent",
+        "numOutputs": 1
+      }
+    },
+    {
+      "key": "luminous_caps",
+      "ref": 22,
+      "parameters": {
+        "prompt": "Use case: stylized-concept. Asset type: standalone high-detail 2D Godot parallax sprite. Reference image is STYLE, PALETTE, LIGHTING and DETAIL reference only; do not reproduce its scene. Subject: One low asymmetric group of bioluminescent mushrooms of varied heights, broad translucent blue and violet caps, gills, fine stems, mossy grounded base and a few tiny cyan sprouts. No tall fern clump, no trees. Original fantasy species. Match the richly detailed crisp painterly fantasy game background: precise leaf veins, bark and stone texture, clean edges, no soft green blobs. Render only the requested object on REAL transparent RGBA background, no fake checkerboard, no scenery, no floor rectangle, no background gradients, no text or frame. Keep every lateral outline complete and naturally irregular. Grounded objects must have a believable bottom contact silhouette. No water.",
+        "referenceImages": [
+          "asset_FssQcujGkHjXEaNhj3YpQ3g9"
+        ],
+        "width": 2048,
+        "height": 1536,
+        "quality": "high",
+        "background": "transparent",
+        "numOutputs": 1
+      }
+    },
+    {
+      "key": "luminous_orchids",
+      "ref": 22,
+      "parameters": {
+        "prompt": "Use case: stylized-concept. Asset type: standalone high-detail 2D Godot parallax sprite. Reference image is STYLE, PALETTE, LIGHTING and DETAIL reference only; do not reproduce its scene. Subject: One asymmetric low flowering bioluminescent plant with broad deep teal leaves, distinct veins, small luminous magenta orchid-like blossoms and a grounded root base. No mushrooms, no fern fronds, no trees. Original fantasy species. Match the richly detailed crisp painterly fantasy game background: precise leaf veins, bark and stone texture, clean edges, no soft green blobs. Render only the requested object on REAL transparent RGBA background, no fake checkerboard, no scenery, no floor rectangle, no background gradients, no text or frame. Keep every lateral outline complete and naturally irregular. Grounded objects must have a believable bottom contact silhouette. No water.",
+        "referenceImages": [
+          "asset_FssQcujGkHjXEaNhj3YpQ3g9"
+        ],
+        "width": 2048,
+        "height": 2048,
+        "quality": "high",
+        "background": "transparent",
+        "numOutputs": 1
+      }
+    }
+  ]
+}

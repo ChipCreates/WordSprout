@@ -1,0 +1,325 @@
+[gd_scene load_steps=54 format=3]
+
+[ext_resource type="Script" path="res://scripts/journey_authoring_preview.gd" id="preview"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-01-1x.png" id="art1"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-01.tres" id="curve1"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-02-1x.png" id="art2"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-02.tres" id="curve2"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-03-1x.png" id="art3"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-03.tres" id="curve3"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-04-1x.png" id="art4"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-04.tres" id="curve4"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-05-1x.png" id="art5"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-05.tres" id="curve5"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-06-1x.png" id="art6"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-06.tres" id="curve6"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-07-1x.png" id="art7"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-07.tres" id="curve7"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-08-1x.png" id="art8"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-08.tres" id="curve8"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-09-1x.png" id="art9"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-09.tres" id="curve9"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-10-1x.png" id="art10"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-10.tres" id="curve10"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-11-1x.png" id="art11"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-11.tres" id="curve11"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-12-1x.png" id="art12"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-12.tres" id="curve12"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-13-1x.png" id="art13"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-13.tres" id="curve13"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-14-1x.png" id="art14"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-14.tres" id="curve14"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-15-1x.png" id="art15"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-15.tres" id="curve15"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-16-1x.png" id="art16"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-16.tres" id="curve16"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-17-1x.png" id="art17"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-17.tres" id="curve17"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-18-1x.png" id="art18"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-18.tres" id="curve18"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-19-1x.png" id="art19"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-19.tres" id="curve19"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-20-1x.png" id="art20"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-20.tres" id="curve20"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-21-1x.png" id="art21"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-21.tres" id="curve21"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-22-1x.png" id="art22"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-22.tres" id="curve22"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-23-1x.png" id="art23"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-23.tres" id="curve23"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-24-1x.png" id="art24"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-24.tres" id="curve24"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-25-1x.png" id="art25"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-25.tres" id="curve25"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/levels/panorama/Slice-26-1x.png" id="art26"]
+[ext_resource type="Curve2D" path="res://paths/panorama/slice-26.tres" id="curve26"]
+
+[node name="JourneyPanoramaEditor" type="Node2D"]
+
+[node name="Artwork" type="Node2D" parent="."]
+
+[node name="Slice01" type="Sprite2D" parent="Artwork"]
+position = Vector2(0.000000, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art1")
+
+[node name="Slice02" type="Sprite2D" parent="Artwork"]
+position = Vector2(1217.666667, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art2")
+
+[node name="Slice03" type="Sprite2D" parent="Artwork"]
+position = Vector2(2435.333333, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art3")
+
+[node name="Slice04" type="Sprite2D" parent="Artwork"]
+position = Vector2(3653.000000, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art4")
+
+[node name="Slice05" type="Sprite2D" parent="Artwork"]
+position = Vector2(4870.666667, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art5")
+
+[node name="Slice06" type="Sprite2D" parent="Artwork"]
+position = Vector2(6088.333333, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art6")
+
+[node name="Slice07" type="Sprite2D" parent="Artwork"]
+position = Vector2(7306.000000, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art7")
+
+[node name="Slice08" type="Sprite2D" parent="Artwork"]
+position = Vector2(8523.666667, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art8")
+
+[node name="Slice09" type="Sprite2D" parent="Artwork"]
+position = Vector2(9741.333333, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art9")
+
+[node name="Slice10" type="Sprite2D" parent="Artwork"]
+position = Vector2(10959.000000, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art10")
+
+[node name="Slice11" type="Sprite2D" parent="Artwork"]
+position = Vector2(12176.666667, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art11")
+
+[node name="Slice12" type="Sprite2D" parent="Artwork"]
+position = Vector2(13394.333333, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art12")
+
+[node name="Slice13" type="Sprite2D" parent="Artwork"]
+position = Vector2(14612.000000, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art13")
+
+[node name="Slice14" type="Sprite2D" parent="Artwork"]
+position = Vector2(15829.666667, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art14")
+
+[node name="Slice15" type="Sprite2D" parent="Artwork"]
+position = Vector2(17047.333333, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art15")
+
+[node name="Slice16" type="Sprite2D" parent="Artwork"]
+position = Vector2(18265.000000, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art16")
+
+[node name="Slice17" type="Sprite2D" parent="Artwork"]
+position = Vector2(19482.666667, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art17")
+
+[node name="Slice18" type="Sprite2D" parent="Artwork"]
+position = Vector2(20700.333333, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art18")
+
+[node name="Slice19" type="Sprite2D" parent="Artwork"]
+position = Vector2(21918.000000, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art19")
+
+[node name="Slice20" type="Sprite2D" parent="Artwork"]
+position = Vector2(23135.666667, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art20")
+
+[node name="Slice21" type="Sprite2D" parent="Artwork"]
+position = Vector2(24353.333333, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art21")
+
+[node name="Slice22" type="Sprite2D" parent="Artwork"]
+position = Vector2(25571.000000, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art22")
+
+[node name="Slice23" type="Sprite2D" parent="Artwork"]
+position = Vector2(26788.666667, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art23")
+
+[node name="Slice24" type="Sprite2D" parent="Artwork"]
+position = Vector2(28006.333333, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art24")
+
+[node name="Slice25" type="Sprite2D" parent="Artwork"]
+position = Vector2(29224.000000, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art25")
+
+[node name="Slice26" type="Sprite2D" parent="Artwork"]
+position = Vector2(30441.666667, 0)
+scale = Vector2(0.500068, 0.5)
+centered = false
+texture = ExtResource("art26")
+
+[node name="Paths" type="Node2D" parent="."]
+
+[node name="Slice01" type="Path2D" parent="Paths"]
+position = Vector2(0.000000, 0)
+curve = ExtResource("curve1")
+
+[node name="Slice02" type="Path2D" parent="Paths"]
+position = Vector2(1217.666667, 0)
+curve = ExtResource("curve2")
+
+[node name="Slice03" type="Path2D" parent="Paths"]
+position = Vector2(2435.333333, 0)
+curve = ExtResource("curve3")
+
+[node name="Slice04" type="Path2D" parent="Paths"]
+position = Vector2(3653.000000, 0)
+curve = ExtResource("curve4")
+
+[node name="Slice05" type="Path2D" parent="Paths"]
+position = Vector2(4870.666667, 0)
+curve = ExtResource("curve5")
+
+[node name="Slice06" type="Path2D" parent="Paths"]
+position = Vector2(6088.333333, 0)
+curve = ExtResource("curve6")
+
+[node name="Slice07" type="Path2D" parent="Paths"]
+position = Vector2(7306.000000, 0)
+curve = ExtResource("curve7")
+
+[node name="Slice08" type="Path2D" parent="Paths"]
+position = Vector2(8523.666667, 0)
+curve = ExtResource("curve8")
+
+[node name="Slice09" type="Path2D" parent="Paths"]
+position = Vector2(9741.333333, 0)
+curve = ExtResource("curve9")
+
+[node name="Slice10" type="Path2D" parent="Paths"]
+position = Vector2(10959.000000, 0)
+curve = ExtResource("curve10")
+
+[node name="Slice11" type="Path2D" parent="Paths"]
+position = Vector2(12176.666667, 0)
+curve = ExtResource("curve11")
+
+[node name="Slice12" type="Path2D" parent="Paths"]
+position = Vector2(13394.333333, 0)
+curve = ExtResource("curve12")
+
+[node name="Slice13" type="Path2D" parent="Paths"]
+position = Vector2(14612.000000, 0)
+curve = ExtResource("curve13")
+
+[node name="Slice14" type="Path2D" parent="Paths"]
+position = Vector2(15829.666667, 0)
+curve = ExtResource("curve14")
+
+[node name="Slice15" type="Path2D" parent="Paths"]
+position = Vector2(17047.333333, 0)
+curve = ExtResource("curve15")
+
+[node name="Slice16" type="Path2D" parent="Paths"]
+position = Vector2(18265.000000, 0)
+curve = ExtResource("curve16")
+
+[node name="Slice17" type="Path2D" parent="Paths"]
+position = Vector2(19482.666667, 0)
+curve = ExtResource("curve17")
+
+[node name="Slice18" type="Path2D" parent="Paths"]
+position = Vector2(20700.333333, 0)
+curve = ExtResource("curve18")
+
+[node name="Slice19" type="Path2D" parent="Paths"]
+position = Vector2(21918.000000, 0)
+curve = ExtResource("curve19")
+
+[node name="Slice20" type="Path2D" parent="Paths"]
+position = Vector2(23135.666667, 0)
+curve = ExtResource("curve20")
+
+[node name="Slice21" type="Path2D" parent="Paths"]
+position = Vector2(24353.333333, 0)
+curve = ExtResource("curve21")
+
+[node name="Slice22" type="Path2D" parent="Paths"]
+position = Vector2(25571.000000, 0)
+curve = ExtResource("curve22")
+
+[node name="Slice23" type="Path2D" parent="Paths"]
+position = Vector2(26788.666667, 0)
+curve = ExtResource("curve23")
+
+[node name="Slice24" type="Path2D" parent="Paths"]
+position = Vector2(28006.333333, 0)
+curve = ExtResource("curve24")
+
+[node name="Slice25" type="Path2D" parent="Paths"]
+position = Vector2(29224.000000, 0)
+curve = ExtResource("curve25")
+
+[node name="Slice26" type="Path2D" parent="Paths"]
+position = Vector2(30441.666667, 0)
+curve = ExtResource("curve26")
+
+[node name="Preview" type="Node2D" parent="."]
+script = ExtResource("preview")
+show_route = false

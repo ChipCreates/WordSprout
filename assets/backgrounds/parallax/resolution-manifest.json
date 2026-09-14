@@ -1,0 +1,415 @@
+[
+  {
+    "file": "assets/backgrounds/parallax/botanical/fern-flower-cluster.png",
+    "base_size": [
+      1678,
+      937
+    ],
+    "edge_policy": "rooted-cutout",
+    "tiers": [
+      "assets/backgrounds/parallax/botanical/fern-flower-cluster-1x.png",
+      "assets/backgrounds/parallax/botanical/fern-flower-cluster-2x.png",
+      "assets/backgrounds/parallax/botanical/fern-flower-cluster-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/botanical/opening-lantern-branch.png",
+    "base_size": [
+      1536,
+      1024
+    ],
+    "edge_policy": "authored-viewport-edge",
+    "tiers": [
+      "assets/backgrounds/parallax/botanical/opening-lantern-branch-1x.png",
+      "assets/backgrounds/parallax/botanical/opening-lantern-branch-2x.png",
+      "assets/backgrounds/parallax/botanical/opening-lantern-branch-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/botanical/sapling-firefly-cluster.png",
+    "base_size": [
+      1536,
+      1024
+    ],
+    "edge_policy": "rooted-cutout",
+    "tiers": [
+      "assets/backgrounds/parallax/botanical/sapling-firefly-cluster-1x.png",
+      "assets/backgrounds/parallax/botanical/sapling-firefly-cluster-2x.png",
+      "assets/backgrounds/parallax/botanical/sapling-firefly-cluster-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/crystals/amethyst-cluster-v1.png",
+    "base_size": [
+      1254,
+      1254
+    ],
+    "edge_policy": "rooted-cutout",
+    "tiers": [
+      "assets/backgrounds/parallax/crystals/amethyst-cluster-v1-1x.png",
+      "assets/backgrounds/parallax/crystals/amethyst-cluster-v1-2x.png",
+      "assets/backgrounds/parallax/crystals/amethyst-cluster-v1-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/beyond/autumn-shrub-v1.png",
+    "base_size": [
+      1254,
+      1254
+    ],
+    "edge_policy": "rooted-cutout",
+    "tiers": [
+      "assets/backgrounds/parallax/beyond/autumn-shrub-v1-1x.png",
+      "assets/backgrounds/parallax/beyond/autumn-shrub-v1-2x.png",
+      "assets/backgrounds/parallax/beyond/autumn-shrub-v1-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/hollows/woodland-lantern-v1.png",
+    "base_size": [
+      1254,
+      1254
+    ],
+    "edge_policy": "rooted-cutout",
+    "tiers": [
+      "assets/backgrounds/parallax/hollows/woodland-lantern-v1-1x.png",
+      "assets/backgrounds/parallax/hollows/woodland-lantern-v1-2x.png",
+      "assets/backgrounds/parallax/hollows/woodland-lantern-v1-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/summit/cliff-formation-v1.png",
+    "base_size": [
+      1254,
+      1254
+    ],
+    "edge_policy": "rooted-cutout",
+    "tiers": [
+      "assets/backgrounds/parallax/summit/cliff-formation-v1-1x.png",
+      "assets/backgrounds/parallax/summit/cliff-formation-v1-2x.png",
+      "assets/backgrounds/parallax/summit/cliff-formation-v1-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/panorama/luminous.png",
+    "base_size": [
+      1400,
+      800
+    ],
+    "edge_policy": "rooted-cutout",
+    "tiers": [
+      "assets/backgrounds/parallax/panorama/luminous-1x.png",
+      "assets/backgrounds/parallax/panorama/luminous-2x.png",
+      "assets/backgrounds/parallax/panorama/luminous-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/botanical/daisy-fern-clump-transparent-v2.png",
+    "base_size": [
+      1774,
+      887
+    ],
+    "edge_policy": "rooted-cutout",
+    "tiers": [
+      "assets/backgrounds/parallax/botanical/daisy-fern-clump-transparent-v2-1x.png",
+      "assets/backgrounds/parallax/botanical/daisy-fern-clump-transparent-v2-2x.png",
+      "assets/backgrounds/parallax/botanical/daisy-fern-clump-transparent-v2-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/botanical/small-blue-daisy-clump-v1.png",
+    "base_size": [
+      1774,
+      887
+    ],
+    "edge_policy": "rooted-cutout",
+    "tiers": [
+      "assets/backgrounds/parallax/botanical/small-blue-daisy-clump-v1-1x.png",
+      "assets/backgrounds/parallax/botanical/small-blue-daisy-clump-v1-2x.png",
+      "assets/backgrounds/parallax/botanical/small-blue-daisy-clump-v1-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/botanical/tall-pink-flower-clump-v1.png",
+    "base_size": [
+      1163,
+      1352
+    ],
+    "edge_policy": "rooted-cutout",
+    "tiers": [
+      "assets/backgrounds/parallax/botanical/tall-pink-flower-clump-v1-1x.png",
+      "assets/backgrounds/parallax/botanical/tall-pink-flower-clump-v1-2x.png",
+      "assets/backgrounds/parallax/botanical/tall-pink-flower-clump-v1-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/woodland-atmosphere-v1.png",
+    "base_size": [
+      1536,
+      1024
+    ],
+    "edge_policy": "soft-overlay",
+    "tiers": [
+      "assets/backgrounds/parallax/woodland-atmosphere-v1-1x.png",
+      "assets/backgrounds/parallax/woodland-atmosphere-v1-2x.png",
+      "assets/backgrounds/parallax/woodland-atmosphere-v1-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/panorama/wisteria.png",
+    "base_size": [
+      1400,
+      900
+    ],
+    "edge_policy": "authored-viewport-edge",
+    "tiers": [
+      "assets/backgrounds/parallax/panorama/wisteria-1x.png",
+      "assets/backgrounds/parallax/panorama/wisteria-2x.png",
+      "assets/backgrounds/parallax/panorama/wisteria-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/botanical/daisy-fern-clump-v1.png",
+    "base_size": [
+      1774,
+      887
+    ],
+    "edge_policy": "rooted-cutout",
+    "tiers": [
+      "assets/backgrounds/parallax/botanical/daisy-fern-clump-v1-1x.png",
+      "assets/backgrounds/parallax/botanical/daisy-fern-clump-v1-2x.png",
+      "assets/backgrounds/parallax/botanical/daisy-fern-clump-v1-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/botanical/pink-lavender.png",
+    "base_size": [
+      1163,
+      1352
+    ],
+    "edge_policy": "rooted-cutout",
+    "tiers": [
+      "assets/backgrounds/parallax/botanical/pink-lavender-1x.png",
+      "assets/backgrounds/parallax/botanical/pink-lavender-2x.png",
+      "assets/backgrounds/parallax/botanical/pink-lavender-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/glowing-grove-foreground-v1.png",
+    "base_size": [
+      1536,
+      1024
+    ],
+    "edge_policy": "screen-frame",
+    "tiers": [
+      "assets/backgrounds/parallax/glowing-grove-foreground-v1-1x.png",
+      "assets/backgrounds/parallax/glowing-grove-foreground-v1-2x.png",
+      "assets/backgrounds/parallax/glowing-grove-foreground-v1-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/panorama/cloud-ribbon.png",
+    "base_size": [
+      1400,
+      600
+    ],
+    "edge_policy": "soft-overlay",
+    "tiers": [
+      "assets/backgrounds/parallax/panorama/cloud-ribbon-1x.png",
+      "assets/backgrounds/parallax/panorama/cloud-ribbon-2x.png",
+      "assets/backgrounds/parallax/panorama/cloud-ribbon-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/panorama/maple-canopy.png",
+    "base_size": [
+      1200,
+      800
+    ],
+    "edge_policy": "authored-viewport-edge",
+    "tiers": [
+      "assets/backgrounds/parallax/panorama/maple-canopy-1x.png",
+      "assets/backgrounds/parallax/panorama/maple-canopy-2x.png",
+      "assets/backgrounds/parallax/panorama/maple-canopy-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/summit/rock-wide.png",
+    "base_size": [
+      1000,
+      722
+    ],
+    "edge_policy": "rooted-cutout",
+    "tiers": [
+      "assets/backgrounds/parallax/summit/rock-wide-1x.png",
+      "assets/backgrounds/parallax/summit/rock-wide-2x.png",
+      "assets/backgrounds/parallax/summit/rock-wide-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/summit/rock-spire.png",
+    "base_size": [
+      867,
+      1000
+    ],
+    "edge_policy": "rooted-cutout",
+    "tiers": [
+      "assets/backgrounds/parallax/summit/rock-spire-1x.png",
+      "assets/backgrounds/parallax/summit/rock-spire-2x.png",
+      "assets/backgrounds/parallax/summit/rock-spire-3x.png"
+    ]
+  },
+  {
+    "file": "assets/backgrounds/parallax/botanical/hanging-leaf-lantern.png",
+    "base_size": [
+      240,
+      370
+    ],
+    "tiers": [
+      "assets/backgrounds/parallax/botanical/hanging-leaf-lantern-1x.png",
+      "assets/backgrounds/parallax/botanical/hanging-leaf-lantern-2x.png",
+      "assets/backgrounds/parallax/botanical/hanging-leaf-lantern-3x.png"
+    ],
+    "edge_policy": "suspended-complete-cutout"
+  },
+  {
+    "file": "assets/backgrounds/parallax/scenario/pine-tall.png",
+    "base_size": [
+      512,
+      768
+    ],
+    "tiers": [
+      "assets/backgrounds/parallax/scenario/pine-tall-1x.png",
+      "assets/backgrounds/parallax/scenario/pine-tall-2x.png",
+      "assets/backgrounds/parallax/scenario/pine-tall-3x.png"
+    ],
+    "asset_id": "asset_GDevKZcoAsG1K6rQCKuxvbKS",
+    "edge_policy": "rooted-cutout"
+  },
+  {
+    "file": "assets/backgrounds/parallax/scenario/pine-windswept.png",
+    "base_size": [
+      683,
+      683
+    ],
+    "tiers": [
+      "assets/backgrounds/parallax/scenario/pine-windswept-1x.png",
+      "assets/backgrounds/parallax/scenario/pine-windswept-2x.png",
+      "assets/backgrounds/parallax/scenario/pine-windswept-3x.png"
+    ],
+    "asset_id": "asset_1Pz8MwMctgz6twACggm2LvgZ",
+    "edge_policy": "rooted-cutout"
+  },
+  {
+    "file": "assets/backgrounds/parallax/scenario/boulder-round.png",
+    "base_size": [
+      683,
+      512
+    ],
+    "tiers": [
+      "assets/backgrounds/parallax/scenario/boulder-round-1x.png",
+      "assets/backgrounds/parallax/scenario/boulder-round-2x.png",
+      "assets/backgrounds/parallax/scenario/boulder-round-3x.png"
+    ],
+    "asset_id": "asset_mBnBiUJdpBzv1Rc1K7yGFzpy",
+    "edge_policy": "rooted-cutout"
+  },
+  {
+    "file": "assets/backgrounds/parallax/scenario/boulder-scree.png",
+    "base_size": [
+      768,
+      512
+    ],
+    "tiers": [
+      "assets/backgrounds/parallax/scenario/boulder-scree-1x.png",
+      "assets/backgrounds/parallax/scenario/boulder-scree-2x.png",
+      "assets/backgrounds/parallax/scenario/boulder-scree-3x.png"
+    ],
+    "asset_id": "asset_7SkE93X1qJpo8Ky43dgpALtX",
+    "edge_policy": "rooted-cutout"
+  },
+  {
+    "file": "assets/backgrounds/parallax/scenario/vines-heart.png",
+    "base_size": [
+      512,
+      768
+    ],
+    "tiers": [
+      "assets/backgrounds/parallax/scenario/vines-heart-1x.png",
+      "assets/backgrounds/parallax/scenario/vines-heart-2x.png",
+      "assets/backgrounds/parallax/scenario/vines-heart-3x.png"
+    ],
+    "asset_id": "asset_i1csZLJeAhSXxkYWSkso9ccM",
+    "edge_policy": "top-attached-authored"
+  },
+  {
+    "file": "assets/backgrounds/parallax/scenario/vines-ivy.png",
+    "base_size": [
+      512,
+      768
+    ],
+    "tiers": [
+      "assets/backgrounds/parallax/scenario/vines-ivy-1x.png",
+      "assets/backgrounds/parallax/scenario/vines-ivy-2x.png",
+      "assets/backgrounds/parallax/scenario/vines-ivy-3x.png"
+    ],
+    "asset_id": "asset_Vg346TNDHoTRcy2QhAYxRfYf",
+    "edge_policy": "top-attached-authored"
+  },
+  {
+    "file": "assets/backgrounds/parallax/scenario/lantern-iron.png",
+    "base_size": [
+      512,
+      683
+    ],
+    "tiers": [
+      "assets/backgrounds/parallax/scenario/lantern-iron-1x.png",
+      "assets/backgrounds/parallax/scenario/lantern-iron-2x.png",
+      "assets/backgrounds/parallax/scenario/lantern-iron-3x.png"
+    ],
+    "asset_id": "asset_kKfbwzUddjTSAgtTCnV2XfjE",
+    "edge_policy": "suspended-complete-cutout"
+  },
+  {
+    "file": "assets/backgrounds/parallax/scenario/lantern-glass.png",
+    "base_size": [
+      512,
+      683
+    ],
+    "tiers": [
+      "assets/backgrounds/parallax/scenario/lantern-glass-1x.png",
+      "assets/backgrounds/parallax/scenario/lantern-glass-2x.png",
+      "assets/backgrounds/parallax/scenario/lantern-glass-3x.png"
+    ],
+    "asset_id": "asset_hcUDBuWyau3BPTSwNPYyCJDB",
+    "edge_policy": "suspended-complete-cutout"
+  },
+  {
+    "file": "assets/backgrounds/parallax/scenario/luminous-caps.png",
+    "base_size": [
+      683,
+      512
+    ],
+    "tiers": [
+      "assets/backgrounds/parallax/scenario/luminous-caps-1x.png",
+      "assets/backgrounds/parallax/scenario/luminous-caps-2x.png",
+      "assets/backgrounds/parallax/scenario/luminous-caps-3x.png"
+    ],
+    "asset_id": "asset_F83SsoZQWnfG9xsExM6hAPZd",
+    "edge_policy": "rooted-cutout"
+  },
+  {
+    "file": "assets/backgrounds/parallax/scenario/luminous-orchids.png",
+    "base_size": [
+      683,
+      683
+    ],
+    "tiers": [
+      "assets/backgrounds/parallax/scenario/luminous-orchids-1x.png",
+      "assets/backgrounds/parallax/scenario/luminous-orchids-2x.png",
+      "assets/backgrounds/parallax/scenario/luminous-orchids-3x.png"
+    ],
+    "asset_id": "asset_bVZBc54EGVaJHRr68dLPGbLR",
+    "edge_policy": "rooted-cutout"
+  }
+]

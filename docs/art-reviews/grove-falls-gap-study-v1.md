@@ -1,0 +1,11 @@
+# Grove/Falls gap study
+
+Input: `C:/Users/chips/Projects/background.png` (9353 × 2304).
+Output: `grove-falls-gap-study-v1.png` (2172 × 724, letterboxed).
+Mode: built-in image-generation edit.
+
+The central trail now rises on a supported flower-covered stone terrace between the two landscapes. However the tool resampled/redrew surrounding pixels and added black letterboxing. This is an art-direction study, not a pixel-preserving 3x production patch. It is not wired into the game. Keep the original high-resolution side panels in Krita; use this only to guide/derive the central connector and visually register it before replacing anything. No claim of exact boundary preservation or native 3x fidelity.
+
+## Final prompt
+
+Use case: compositing. Edit target: supplied background.png panorama of two WordSprout landscapes separated by a white vertical gap. FILL ONLY THE WHITE GAP with a seamless painted landscape connection. Preserve both existing left and right paintings, their positions, framing and canvas aspect ratio. No redesign, no cropping, no new scene. White gap occupies approximately x45% through55% across entire height. Continue exact adjoining contours across it: at TOP continue leafy canopy and pale blue sunlit forest/mountain sky, middle continue the existing lush evergreen forest and gray waterfall ledges, at y64% on LEFT the golden garden trail enters gap then gently rises to meet RIGHT golden garden trail at y47%, supported by coherent mossy stone garden terrace. The connection must physically bridge the elevation difference through gentle broad stone steps following one continuous gold stone trail, not a second wooden bridge or arbitrary cliff. Below trail continue fern/daisy/pink-flower vegetation, gray rock faces and turquoise stream/pool with consistent water levels; roots rest on terrain. Match brush texture, scale, warm sunlight, saturated greens and cyan water EXACTLY on both gap boundaries. No discontinuity, no hard vertical edge, no fog veil, no transparency, no gray transition, no extra architecture, trees, animals or lanterns. Return full edited panoramic image, preserving original 9353:2304 composition ratio. Best possible fidelity and practical output resolution; do not reshape panorama into ordinary16:9.

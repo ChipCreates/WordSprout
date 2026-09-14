@@ -1,0 +1,18 @@
+# Mountains–terraces retry
+
+Mode: built-in image generation, edit followed by targeted path correction.
+Output: mountains-terraces-gap-slice-v2.png (1328 × 921).
+Crop: x180, width1328, full921 height from final1707 × 921 generation.
+Reference: mountains-terraces-tight-reference-v2.png,1100 × 592; original missing strip approximately856 × 592. Fit to actual gap width and full panorama height, not output aspect alone.
+QA: final path is one unbranched continuous corridor. Entry around42–46% height and exit around46–52%, much closer to reference than v1. Painted edge texture and exact margins may still need small manual blending. Original panorama not modified.
+
+## Initial retry prompt
+
+Use case: compositing. Image 1 is an EDIT TARGET with a central black missing area. Fill ONLY black area x=116 through x=971 of the 1100 by 592 reference. Preserve both narrow painted edge strips exactly, with no reframing, no cropping, no aspect-ratio change. Output same 1100:592 aspect, all full-height artwork.
+The critical correction is GEOMETRY, not decorative scenery. There must be exactly ONE traversable golden stone path connecting the painted path at left seam to the painted path at right seam. NO forks, NO branching, NO paths to nowhere, NO extra paths on distant hills. The left path enters the black area at y=241 to 276 (about 41% to 47% height); right path leaves black area at y=260 to 300 (44% to 51% height). Join those exact upper and lower margins. Centerline shallow almost-horizontal descent across middle, not a dramatic dip. Trail width around 40 pixels in reference scale, maintaining perspective. Left stone steps merge directly into it; right side meets existing flat gold terrace path. Continuous supported mossy rocky land beneath every step, no missing section, no floating path over waterfall. Keep ground and foreground at same scale as edge strips.
+Top left joins blue sky/clouds/pine; top right joins existing gray pale cliff and pines. One coherent alpine hillside with blue sky and distant snowy peaks above, grounded gray mossy rock, ferns, small blue flowers and daisies below. Right edge daisies and cliff remain unchanged. Same painterly fantasy illustration and daylight palette as reference. Do not add ruins, houses, castles, bridges or any prominent landmark. Do not add ANY additional trail or staircase except the one continuous main trail. No black gaps, no borders, no text. Matching path entry and exit locations takes precedence over composition.
+
+## Final correction prompt
+
+Precise-object-edit. Edit this image's path geometry ONLY. The golden path in the middle currently descends to the lower-right daisies, while a separate golden terrace segment exists at the upper-right. THIS IS WRONG. Connect the central trail directly to that existing upper-right golden terrace segment as ONE path, not two paths.
+Keep entire 1708:921 framing, sky, mountains, edge strips, cliffs and plants unchanged except the necessary trail corridor. Main trail must start at x180,y400 and end at x1509,y435, continuing into the existing right edge terrace golden path at y420 to 490. From left to right the centerline should pass around (180,400), (500,420), (850,430), (1200,435), (1509,435). Width 55 to 65 pixels. Almost level, very shallow descent, NOT y550. Remove the previous low path at y520 to590 in the right half and replace with grounded mossy rock and foliage. No fork, no dead-end path, no trail hidden behind a cliff or bush. The right seam must have a visible unbroken golden trail touching and merging with the upper-right terrace path. No disconnected upper-right patch. Correct terrain supporting the new corridor naturally. Do not redesign any other artwork.
