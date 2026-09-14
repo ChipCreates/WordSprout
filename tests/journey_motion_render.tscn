@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/journey_motion_render.gd" id="render"]
+
+[node name="JourneyMotionRender" type="Node"]
+script = ExtResource("render")

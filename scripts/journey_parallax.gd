@@ -3,6 +3,7 @@ extends Node2D
 
 const ROOT := "res://assets/backgrounds/parallax/"
 const ART := {
+	"alpine_bank": "patches/alpine-bank-v2-1x.png",
 	"fern": "botanical/fern-flower-cluster-1x.png",
 	"sapling": "botanical/sapling-firefly-cluster-1x.png",
 	"daisy": "botanical/daisy-fern-clump-transparent-v2-1x.png",
@@ -61,8 +62,11 @@ var _star: Line2D
 var _star_origin := Vector2.ZERO
 var _painted_bottoms: Dictionary = {}
 
-func build(panel_count: int) -> void:
+func build(panel_count: int, use_authored := true) -> void:
 	_painted_bottoms = JSON.parse_string(FileAccess.get_file_as_string(ROOT + "placement-bounds.json"))
+	if use_authored and ResourceLoader.exists("res://scenes/journey_motion/parallax_art.tscn"):
+		_build_authored(panel_count)
+		return
 	for depth in range(SPEEDS.size()):
 		var plane := Parallax2D.new()
 		plane.name = ["FarHaze", "ValleyClouds", "MiddleVegetation", "NearVegetation", "ForegroundCanopy"][depth]
@@ -84,9 +88,18 @@ func build(panel_count: int) -> void:
 		var local := panel % JourneyPanorama.PANEL_COUNT
 		var region: int = JourneyPanorama.REGION_INDEX[local]
 		var luminous := local in [20, 21, 22, 23]
-		var dawn := local in [24, 25]
-		var night := region in [2, 3] or luminous
 		var palette: Array = PALETTES[local]
+		# Scene 13 uses one connected meadow bank instead of oversized props.
+		if local == 12:
+			_add(panel, 0, "haze", 0.5, 575, Vector2(1550, 430), 0.12, false, "mist")
+			_add(panel, 1, "cloud", 0.52, 390, Vector2(1250, 290), 0.32, false, "mist")
+			_add(panel, 2, "pine_windswept", 0.07, 774, Vector2(240, 310), 1.0, true, "foliage")
+			sprites[-1].set_meta("scene_tint", Color(0.84, 0.88, 0.91))
+			_add(panel, 3, "rock", 0.92, 780, Vector2(290, 170), 1.0, true, "static")
+			_add(panel, 4, "alpine_bank", 0.5, 793, Vector2(1380, 460), 1.0, true, "static")
+			sprites[-1].flip_h = false
+			sprites[-1].set_meta("target", Vector2(1380, 460))
+			continue
 		var middle: String = palette[0]
 		var lower: String = palette[1]
 		_add(panel, 0, "haze", 0.5, 575, Vector2(1550, 430), 0.07 if luminous else 0.12, false, "mist")
@@ -138,7 +151,10 @@ func _add(panel: int, depth: int, key: String, fraction: float, y: float, target
 	if rooted:
 		target *= [0.78, 1.12, 0.92, 1.22, 0.85, 1.04, 0.98][variant]
 		y += [-18.0, 22.0, 8.0, 34.0, -10.0, 15.0, 0.0][variant]
-	var sprite := Sprite2D.new()
+	var sprite := JourneyParallaxSprite.new()
+	sprite.source_art = ROOT + ART[key]
+	sprite.display_size = target
+	sprite.base_opacity = opacity
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.name = "%s_%02d_%d" % [key, panel + 1, depth]
 	sprite.light_mask = 2
@@ -161,14 +177,31 @@ func _add(panel: int, depth: int, key: String, fraction: float, y: float, target
 	}.get(effect, "res://shaders/lantern_glass.gdshader") as String
 	if not _shader_cache.has(shader_path):
 		_shader_cache[shader_path] = load(shader_path)
-	var material := ShaderMaterial.new()
-	material.shader = _shader_cache[shader_path]
-	material.set_shader_parameter("phase", fmod(panel * 0.31 + depth * 0.13, 1.0))
-	material.set_shader_parameter("anchor_y", 0.0 if overhead else 1.0)
-	material.set_shader_parameter("motion_strength", 0.0)
-	sprite.material = material
+	var effect_material := ShaderMaterial.new()
+	effect_material.resource_local_to_scene = true
+	effect_material.shader = _shader_cache[shader_path]
+	effect_material.set_shader_parameter("animation_phase", 0.0)
+	effect_material.set_shader_parameter("sway_uv", 0.006)
+	effect_material.set_shader_parameter("drift_uv", 0.025)
+	effect_material.set_shader_parameter("phase", fmod(panel * 0.31 + depth * 0.13, 1.0))
+	effect_material.set_shader_parameter("anchor_y", 0.0 if overhead else 1.0)
+	effect_material.set_shader_parameter("motion_strength", 0.0)
+	sprite.material = effect_material
 	planes[depth].add_child(sprite)
 	sprites.append(sprite)
+	var rig_kind := ""
+	if key in ["hanging_lantern", "lantern_iron", "lantern_glass"]:
+		rig_kind = "lantern"
+	elif key in ["vines_heart", "vines_ivy", "wisteria"]:
+		rig_kind = "vine"
+	elif effect == "mist":
+		rig_kind = "cloud"
+	elif effect in ["foliage", "glow", "crystal"]:
+		rig_kind = "foliage" if effect == "foliage" else effect
+	if not rig_kind.is_empty():
+		var rig := (load("res://scenes/journey_motion/" + rig_kind + "_motion.tscn") as PackedScene).instantiate()
+		sprite.add_child(rig)
+		(rig.get_node("AnimationPlayer") as AnimationPlayer).speed_scale = 0.9 + fmod(panel * 0.17 + depth * 0.11, 0.25)
 
 func _add_lantern(panel: int, luminous: bool) -> void:
 	if not luminous:
@@ -197,6 +230,57 @@ func _add_lantern(panel: int, luminous: bool) -> void:
 	planes[3].add_child(light)
 	lights.append(light)
 
+func _build_authored(panel_count: int) -> void:
+	var scene := load("res://scenes/journey_motion/parallax_art.tscn") as PackedScene
+	for loop in range(int(ceil(float(panel_count) / 26.0))):
+		var authored := scene.instantiate()
+		_clear_runtime_owners(authored)
+		var depth := 0
+		for child in authored.get_children():
+			if child is Parallax2D:
+				var authored_plane := child as Parallax2D
+				if loop == 0:
+					authored.remove_child(authored_plane)
+					add_child(authored_plane)
+					planes.append(authored_plane)
+				var contents := authored_plane.get_children()
+				for item in contents:
+					var panel: int = item.get_meta("panel", 0) + loop * 26
+					if panel >= panel_count:
+						item.queue_free()
+						continue
+					item.set_meta("panel", panel)
+					if loop > 0:
+						authored_plane.remove_child(item)
+						item.name = str(item.name) + "_Loop%02d" % (loop + 1)
+						item.position.x += loop * 26 * JourneyPanorama.SIZE.x * SPEEDS[depth]
+						planes[depth].add_child(item)
+					if item is JourneyParallaxSprite:
+						item.set_meta("art", item.source_art)
+						item.set_meta("target", item.display_size)
+						item.set_meta("opacity", item.base_opacity)
+						sprites.append(item as Sprite2D)
+					elif item is PointLight2D:
+						lights.append(item as PointLight2D)
+				depth += 1
+			elif child is Line2D and loop == 0:
+				authored.remove_child(child)
+				add_child(child)
+				_star = child as Line2D
+		# Resolve saved relative lantern links after all siblings are attached.
+		for light in lights:
+			if light.has_meta("lantern_path") and not light.has_meta("lantern_sprite"):
+				var lantern_name: String = light.get_meta("lantern_path")
+				if loop > 0 and light.get_meta("panel") >= loop * 26:
+					lantern_name += "_Loop%02d" % (loop + 1)
+				light.set_meta("lantern_sprite", light.get_parent().get_node(lantern_name))
+		authored.free()
+
+func _clear_runtime_owners(node: Node) -> void:
+	for child in node.get_children():
+		child.owner = null
+		_clear_runtime_owners(child)
+
 func update_view(center: Vector2, extent: Vector2, pixel_scale: float, reduced: bool, effects: bool, delta: float) -> void:
 	if not reduced:
 		_time += delta
@@ -208,6 +292,9 @@ func update_view(center: Vector2, extent: Vector2, pixel_scale: float, reduced: 
 		var panel: int = sprite.get_meta("panel")
 		var effect: String = sprite.get_meta("effect")
 		sprite.visible = panel >= first and panel <= last and (effects or effect != "mist")
+		var rig := sprite.get_node_or_null("MotionControls") as JourneySpriteMotion
+		if rig:
+			rig.set_running(sprite.visible and not reduced and effects)
 		if not sprite.visible:
 			sprite.texture = null
 			continue
@@ -225,10 +312,13 @@ func update_view(center: Vector2, extent: Vector2, pixel_scale: float, reduced: 
 		if panel % 26 in [7, 8, 9, 20, 21, 22, 23] and effect != "glow":
 			shade *= 0.86
 		sprite.modulate = Color(shade, shade, shade, opacity)
-		if effect in ["foliage", "static"]:
+		if sprite.has_meta("scene_tint"):
+			sprite.modulate *= sprite.get_meta("scene_tint") as Color
+		if effect != "mist":
 			var width := maxf(1.0, sprite.texture.get_width() * sprite.scale.x)
 			var height := maxf(1.0, sprite.texture.get_height() * sprite.scale.y)
-			(sprite.material as ShaderMaterial).set_shader_parameter("defocus_uv", Vector2(0.8 / width, 0.8 / height) if depth == 4 else Vector2.ZERO)
+			# A small silhouette blur at every depth, consistent across art tiers.
+			(sprite.material as ShaderMaterial).set_shader_parameter("edge_softness_uv", Vector2(1.4 / width, 1.4 / height))
 		var anchor: float = sprite.get_meta("anchor_y")
 		if sprite.get_meta("rooted"):
 			# Anchor actual painted feet, not the padded PNG canvas. Keep all
@@ -242,7 +332,6 @@ func update_view(center: Vector2, extent: Vector2, pixel_scale: float, reduced: 
 			# Swing around the suspension point, rather than the lantern body.
 			sprite.position.y = center.y - extent.y * 0.5 + anchor
 			sprite.offset.y = sprite.texture.get_height() * 0.5
-			sprite.rotation = 0.0 if reduced or not effects else sin(_time * 0.85 + panel * 1.7) * 0.045
 			var cord := sprite.get_node("SuspensionCord") as Line2D
 			var height := float(sprite.texture.get_height())
 			cord.points = PackedVector2Array([Vector2.ZERO, Vector2(0, -height * 2.5)])
@@ -261,6 +350,8 @@ func update_view(center: Vector2, extent: Vector2, pixel_scale: float, reduced: 
 			var proximity := absf(center.x - panel_center) / JourneyPanorama.SIZE.x
 			sprite.modulate.a *= 1.0 - smoothstep(0.35, 0.85, proximity)
 		(sprite.material as ShaderMaterial).set_shader_parameter("motion_strength", 0.0 if reduced or not effects else 1.0)
+		if rig:
+			rig._apply_phase()
 	for light in lights:
 		var panel: int = light.get_meta("panel")
 		var speed := 1.0 if reduced else SPEEDS[3]

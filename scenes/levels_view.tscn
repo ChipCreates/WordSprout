@@ -32,6 +32,7 @@ color = Color(1, 1, 1, 1)
 scroll_scale = Vector2(0.9, 0.96)
 
 [node name="Regions" type="Node2D" parent="WorldFrame/WorldViewport/World"]
+editor_description = "Runtime instances JourneyBackgroundAnimations and JourneyDepthLayers from scenes/journey_motion/background_animations.tscn and parallax_art.tscn. Open scenes/journey_animation_editor.tscn for the full motion composition."
 
 [node name="Transitions" type="Node2D" parent="WorldFrame/WorldViewport/World"]
 

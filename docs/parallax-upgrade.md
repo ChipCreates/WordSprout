@@ -1,5 +1,27 @@
 # Panorama parallax and atmosphere
 
+## Connected foreground pilot (scene 13)
+
+Scene 13 now uses a connected alpine meadow bank of embedded granite, moss,
+grass and small flowers in place of the oversized blue flower clump. A smaller
+windswept pine uses a cooler scene tint; the original rock silhouette remains as
+a small near-plane accent. The bank retains the reference's sunlight orientation
+and hides its base below the viewport. Other scenes retain their existing layouts.
+
+The built-in image generator supplied the new bank, using Slice-13 as its visual
+reference. Both generation attempts returned painted checkerboards. The existing
+alpha-cleanup routine removed border-connected matte, with interior neutral areas
+preserved and edge cleanup limited to one pixel. The lateral 12% of the bank fades
+to transparency to blend into adjacent scenery. Assets are installed under
+`assets/backgrounds/parallax/patches/alpine-bank-v2*`, with 1x/2x/3x RGBA tiers,
+mipmaps and the shared silhouette-softening shader. Larger tiers are
+resampled from the generated source, rather than separately generated detail.
+The final prompt and processing notes are in `tools/connected-bank-generation.json`.
+
+Run `tests/parallax_render.tscn -- --alpine-only` to capture scene 13 and its camera
+motion sequence. Its preview is `Scene-13.png`; motion frames are
+`Working/Motion-13-XX.png` in the preview directory below.
+
 The replacement panorama now has five independent depth planes: far haze (0.72 camera speed), valley cloud ribbons (0.86), middle vegetation (0.95), nearby plants (1.09), and foreground plants/canopies (1.23). The painted terrain, paths and water remain fixed. Lantern vegetation lights, crystal glints, leaf sway, localized rain, fog, autumn wind and luminous motes are connected to the scene again. Plants have been raised and enlarged so the middle and near layers remain visible above the bottom of the viewport.
 
 ## Artwork
@@ -22,7 +44,17 @@ Ground-contact placement now uses alpha-derived painted bounds (`placement-bound
 
 All26 scenes now have individually authored three-column palettes for middle planting, nearby plants and foreground accents. Flowers, daisies, saplings, alpine trees, ferns, shrubs, boulders, crystals, mushrooms and luminous foliage are used in different combinations instead of assigning the same three sprites throughout an entire region. Canopy widths also vary at their authored entrances. The Scenario batch supplies new silhouettes in addition to variations of the earlier library.
 
-The nearest ordinary foliage/rock plane has a subtle0.8-world-pixel five-tap optical defocus and a6% darker grade, with an additional gentle night grade. The blur operates on premultiplied samples then restores straight alpha, avoiding dark fringes around transparent leaves. Blur radius is computed from displayed size so it remains consistent across resolution tiers. Crystal and luminous shaders retain their crisp glints/emission. Sparse foreground motes draw at z6, between the foreground cutouts (z5) and level stones (z8), while other particles remain behind the cutouts. Pendulum rotation animates suspended lanterns; rooted foliage uses stronger anchored wind deformation.
+All solid parallax graphics now use a subtle 1.4-world-pixel silhouette blur,
+including foliage, rocks, canopies, vines, lanterns, crystals and luminous plants.
+The shared nine-tap weighted filter blends only where neighboring alpha values
+differ, preserving opaque interior detail. Samples are premultiplied before
+filtering and restored to straight alpha to avoid dark fringes. Radius is computed
+from displayed sprite dimensions so it stays consistent across resolution tiers.
+Mist retains its existing soft shader. The foreground keeps its 6% darker grade
+and gentle night grade; crystal glints and luminous emission remain active.
+Sparse foreground motes draw at z6, between the foreground graphics (z5) and level
+stones (z8), while other particles remain behind the graphics. Pendulum rotation
+animates suspended lanterns; rooted foliage uses anchored wind deformation.
 
 No guessed normal maps were installed. Reliable surface normals require authored geometry/height information; converting the painted lighting directly would encode shadows and highlights as false geometry. Existing local lights remain masked to vegetation.
 

@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/journey_motion_editor.gd" id="preview"]
+[ext_resource type="PackedScene" path="res://scenes/journey_panorama_editor.tscn" id="panorama"]
+[ext_resource type="PackedScene" path="res://scenes/journey_motion/background_animations.tscn" id="background_motion"]
+[ext_resource type="PackedScene" path="res://scenes/journey_motion/parallax_art.tscn" id="parallax"]
+
+[node name="JourneyAnimationEditor" type="Node2D"]
+script = ExtResource("preview")
+editor_description = "Run this scene to preview all scenery animations. In the editor, open BackgroundAnimations or ParallaxGraphics as their original scenes to edit the runtime sources. Disable live_preview before scrubbing an AnimationPlayer."
+
+[node name="Panorama" parent="." instance=ExtResource("panorama")]
+
+[node name="BackgroundAnimations" parent="." instance=ExtResource("background_motion")]
+live_preview = false
+
+[node name="ParallaxGraphics" parent="." instance=ExtResource("parallax")]
+live_preview = false
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(608.833333, 384)
+
+[editable path="BackgroundAnimations"]
+[editable path="ParallaxGraphics"]

@@ -1,0 +1,13 @@
+{
+  "mode": "built-in image_gen",
+  "scene": 13,
+  "reference": "assets/backgrounds/levels/panorama/Slice-13-1x.png",
+  "prompt": "Use case: stylized-concept. Asset type: connected alpine foreground bank for a 2D Godot panorama parallax layer. Input image: STYLE, SCALE, PALETTE and LIGHTING reference, especially the bottom foreground rocks and meadow in this exact scene. Create a single wide low organic patch of connected gray granite stones embedded in olive-green meadow grass, moss and tiny white daisies, tiny blue flowers and sparse yellow wildflowers. Plants must be meadow scale, no giant broad leaves, no bouquet, no isolated hero object. Match the reference's painterly brushwork, subdued forest-green shadows, gray stone facets and sunlight from upper left. The patch should read as a fragment of the reference landscape: irregular low ridgeline, overlapping rocks and vegetation, darker grass underneath, stones partially hidden by moss. Wide landscape canvas 3:1; art occupies lower two-thirds, top third empty transparent. Highest rocks at right, very low at center-left. Complete tapering lateral silhouettes, base can extend to bottom edge and will be hidden below screen. REAL transparent RGBA background surrounding bank and between fine grass stems. No sky, mountains, trees, path, UI, text, border, checkerboard or flat colored backdrop. Avoid shiny leaves, black outline, sharp sticker rim, photographic material, exaggerated bloom. Keep flowers small and incidental.",
+  "asset": "assets/backgrounds/parallax/patches/alpine-bank-v2.png",
+  "alpha_cleanup": "Generator returned opaque checkerboard twice. Used existing build_parallax_assets.cjs clean routine with only border-connected neutral components removed and edge decontamination restricted to one pixel. Interior neutral components preserved.",
+  "base_size": [
+    1448,
+    484
+  ],
+  "lateral_alpha_fade": "12% each side, linear coverage taper before tier resampling"
+}

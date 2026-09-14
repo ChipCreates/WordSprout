@@ -106,10 +106,10 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag and selecting and _pointer_id == event.index:
 		_update_pointer(event.position)
 
-func _begin_pointer(pointer_id: int, position: Vector2) -> void:
+func _begin_pointer(pointer_id: int, pointer_position: Vector2) -> void:
 	if selecting:
 		return
-	var cell := _cell_at(position)
+	var cell := _cell_at(pointer_position)
 	if not _in_bounds(cell):
 		return
 	selecting = true
@@ -118,10 +118,10 @@ func _begin_pointer(pointer_id: int, position: Vector2) -> void:
 	current_path = [cell]
 	_update_tile_selection()
 
-func _update_pointer(position: Vector2) -> void:
+func _update_pointer(pointer_position: Vector2) -> void:
 	if not selecting:
 		return
-	var cell := _cell_at(position)
+	var cell := _cell_at(pointer_position)
 	if _in_bounds(cell):
 		current_path = _line_path(start_cell, cell)
 		_update_tile_selection()

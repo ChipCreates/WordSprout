@@ -41,12 +41,12 @@ const PANEL_ART := [
 ]
 const PANEL_REGION_INDEX := JourneyPanorama.REGION_INDEX
 const SCENERY_CHAPTERS := {
-    20: ["The Luminous Beyond", "Follow the glow into a world of living light."],
-    21: ["The Luminous Beyond", "Follow the glow into a world of living light."],
-    22: ["The Luminous Beyond", "Follow the glow into a world of living light."],
-    23: ["The Luminous Beyond", "Follow the glow into a world of living light."],
-    24: ["The Returning Dawn", "Every ending holds a new beginning."],
-    25: ["The Returning Dawn", "Every ending holds a new beginning."],
+	20: ["The Luminous Beyond", "Follow the glow into a world of living light."],
+	21: ["The Luminous Beyond", "Follow the glow into a world of living light."],
+	22: ["The Luminous Beyond", "Follow the glow into a world of living light."],
+	23: ["The Luminous Beyond", "Follow the glow into a world of living light."],
+	24: ["The Returning Dawn", "Every ending holds a new beginning."],
+	25: ["The Returning Dawn", "Every ending holds a new beginning."],
 }
 
 const REGION_TINTS := [
@@ -98,6 +98,7 @@ var _current_panel_index := -1
 var _last_level := 130
 var _panel_count := 26
 var _depth_layers: JourneyParallax
+var _background_motion: JourneyBackgroundMotion
 
 func _ready() -> void:
 	clip_contents = true
@@ -149,9 +150,9 @@ func _build_weather() -> void:
 	for shader_path in ["res://shaders/journey_fog.gdshader", "res://shaders/journey_rain.gdshader"]:
 		var overlay := Sprite2D.new()
 		overlay.texture = white
-		var material := ShaderMaterial.new()
-		material.shader = load(shader_path) as Shader
-		overlay.material = material
+		var effect_material := ShaderMaterial.new()
+		effect_material.shader = load(shader_path) as Shader
+		overlay.material = effect_material
 		atmosphere_layer.add_child(overlay)
 		if shader_path.contains("fog"):
 			_fog = overlay
@@ -173,15 +174,15 @@ func _build_autumn_leaves() -> void:
 		var body := Polygon2D.new()
 		body.polygon = silhouettes[index % 3]
 		body.color = [Color("#f5a439"), Color("#dd6f22"), Color("#ca4829")][index % 3]
-		var material := ShaderMaterial.new()
-		material.shader = load("res://shaders/lantern_glass.gdshader") as Shader
-		body.material = material
+		var effect_material := ShaderMaterial.new()
+		effect_material.shader = load("res://shaders/lantern_glass.gdshader") as Shader
+		body.material = effect_material
 		leaf.add_child(body)
 		var vein := Line2D.new()
 		vein.points = PackedVector2Array([Vector2(0,-0.65), Vector2(0,0.9)])
 		vein.width = 0.09
 		vein.default_color = Color("#8d471d")
-		vein.material = material
+		vein.material = effect_material
 		leaf.add_child(vein)
 		atmosphere_layer.add_child(leaf)
 		_autumn_leaves.append(leaf)
@@ -199,6 +200,8 @@ func _process(delta: float) -> void:
 		if child is GPUParticles2D:
 			child.emitting = effects and not reduced and absf(child.position.x - camera.position.x) < 2000.0
 	_refresh_backgrounds()
+	if _background_motion != null:
+		_background_motion.update_view(_region_backgrounds, reduced, effects)
 	var center := camera.get_screen_center_position()
 	var extent := Vector2(world_viewport.size) / camera.zoom
 	if _depth_layers != null:
@@ -231,9 +234,9 @@ func _process(delta: float) -> void:
 	for overlay in [_fog, _rain]:
 		overlay.position = center
 		overlay.scale = extent / 2.0
-		var material := overlay.material as ShaderMaterial
-		material.set_shader_parameter("world_origin", center - extent * 0.5)
-		material.set_shader_parameter("world_extent", extent)
+		var effect_material := overlay.material as ShaderMaterial
+		effect_material.set_shader_parameter("world_origin", center - extent * 0.5)
+		effect_material.set_shader_parameter("world_extent", extent)
 	var fog_material := _fog.material as ShaderMaterial
 	fog_material.set_shader_parameter("fog_tint", Color("#cbb6ef") if region_index == 2 else Color("#aacbc0"))
 	fog_material.set_shader_parameter("density", 0.18 if region_index == 2 or region_index == 3 else 0.12)
@@ -256,8 +259,12 @@ func _build_regions() -> void:
 		var background := Sprite2D.new()
 		background.centered = false
 		background.position = Vector2(index * PANEL_STEP, 0)
+		background.name = "PanoramaSlice%02d" % (index + 1)
 		region_layer.add_child(background)
 		_region_backgrounds.append(background)
+	_background_motion = (load("res://scenes/journey_motion/background_animations.tscn") as PackedScene).instantiate() as JourneyBackgroundMotion
+	_background_motion.append_loops(int(ceil(float(_panel_count) / 26.0)))
+	region_layer.add_child(_background_motion)
 	_depth_layers = JourneyParallax.new()
 	_depth_layers.name = "JourneyDepthLayers"
 	region_layer.add_child(_depth_layers)
@@ -302,8 +309,8 @@ func _build_chapter_foregrounds() -> void:
 	var rock_texture := load("res://assets/backgrounds/parallax/summit/cliff-formation-v1.png") as Texture2D
 	var static_shader := load("res://shaders/lantern_glass.gdshader") as Shader
 	for index in range(2):
-		var position := Vector2(10120 + index * 560 + 10450 * (near_vegetation_layer.scroll_scale.x - 1.0), 735 + index * 20)
-		_add_botanical_sprite(near_vegetation_layer, rock_texture, position, 0.22 + index * 0.03, index == 1, static_shader, 0, 1, 1)
+		var placement_position := Vector2(10120 + index * 560 + 10450 * (near_vegetation_layer.scroll_scale.x - 1.0), 735 + index * 20)
+		_add_botanical_sprite(near_vegetation_layer, rock_texture, placement_position, 0.22 + index * 0.03, index == 1, static_shader, 0, 1, 1)
 		near_vegetation_layer.get_child(near_vegetation_layer.get_child_count() - 1).name = "TerraceRock_%d" % index
 	# Reuse the independent light/vegetation rigs, not a baked illuminated frame.
 	for index in range(2):
@@ -321,9 +328,9 @@ func _build_beyond_foliage() -> void:
 	var positions := [Vector2(13340, 720), Vector2(14120, 740), Vector2(15700, 730)]
 	for index in range(positions.size()):
 		var layer := foreground_layer if index == 1 else near_vegetation_layer
-		var position: Vector2 = positions[index]
-		position.x += 14500.0 * (layer.scroll_scale.x - 1.0)
-		_add_botanical_sprite(layer, texture, position, 0.42 if index == 1 else 0.34, index % 2 == 1, shader, 0.4 + index * 0.8, 1.0, 1.0)
+		var placement_position: Vector2 = positions[index]
+		placement_position.x += 14500.0 * (layer.scroll_scale.x - 1.0)
+		_add_botanical_sprite(layer, texture, placement_position, 0.42 if index == 1 else 0.34, index % 2 == 1, shader, 0.4 + index * 0.8, 1.0, 1.0)
 		var shrub := layer.get_child(layer.get_child_count() - 1) as Sprite2D
 		shrub.name = "BeyondAutumnShrub_%d" % index
 		shrub.set_meta("root_depth", 65.0 + index * 8.0)
@@ -372,9 +379,9 @@ func _build_hollows_lanterns() -> void:
 		lantern.texture = lantern_texture
 		lantern.position = Vector2(-35, -65)
 		lantern.scale = Vector2.ONE * (0.24 if index % 2 == 0 else 0.29)
-		var material := ShaderMaterial.new()
-		material.shader = load("res://shaders/lantern_glass.gdshader") as Shader
-		lantern.material = material
+		var effect_material := ShaderMaterial.new()
+		effect_material.shader = load("res://shaders/lantern_glass.gdshader") as Shader
+		lantern.material = effect_material
 		anchor.add_child(lantern)
 		var light := PointLight2D.new()
 		light.name = "WarmVegetationLight"
@@ -405,9 +412,9 @@ func _build_crystal_layers() -> void:
 			# Two randomly chosen removals, fixed so composition stays stable.
 			if (depth == 0 and index == 0) or (depth == 2 and index == 0):
 				continue
-			var position: Vector2 = placements[depth][index]
-			position.x += zone_center * (layer.scroll_scale.x - 1.0)
-			_add_botanical_sprite(layer, texture, position, [0.16, 0.25, 0.38][depth] + index * 0.012, index % 2 == 1, shader, float(depth * 3 + index), 1.0, [0.6, 0.88, 1.0][depth])
+			var placement_position: Vector2 = placements[depth][index]
+			placement_position.x += zone_center * (layer.scroll_scale.x - 1.0)
+			_add_botanical_sprite(layer, texture, placement_position, [0.16, 0.25, 0.38][depth] + index * 0.012, index % 2 == 1, shader, float(depth * 3 + index), 1.0, [0.6, 0.88, 1.0][depth])
 			var sprite := layer.get_child(layer.get_child_count() - 1) as Sprite2D
 			sprite.name = "ConservatoryCrystal_%d_%d" % [depth, index]
 
@@ -418,12 +425,12 @@ func _add_botanical_sprite(layer: Node2D, texture: Texture2D, world_position: Ve
 	sprite.position = world_position
 	sprite.scale = Vector2(-art_scale if flip_across_y_axis else art_scale, art_scale)
 	sprite.modulate = Color(1, 1, 1, opacity)
-	var material := ShaderMaterial.new()
-	material.shader = shader
-	material.set_shader_parameter("phase", phase)
-	material.set_shader_parameter("anchor_y", anchor_y)
-	material.set_shader_parameter("motion_strength", 0.0 if bool(GameState.data.get("reduced_motion", false)) else 1.0)
-	sprite.material = material
+	var effect_material := ShaderMaterial.new()
+	effect_material.shader = shader
+	effect_material.set_shader_parameter("phase", phase)
+	effect_material.set_shader_parameter("anchor_y", anchor_y)
+	effect_material.set_shader_parameter("motion_strength", 0.0 if bool(GameState.data.get("reduced_motion", false)) else 1.0)
+	sprite.material = effect_material
 	layer.add_child(sprite)
 	if layer is Parallax2D and anchor_y == 1.0:
 		# Ground the painted silhouette, not the transparent canvas boundary.

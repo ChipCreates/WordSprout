@@ -9,9 +9,10 @@ func _ready() -> void:
 	for tween in get_tree().get_processed_tweens():
 		tween.kill()
 	var overhead_only := OS.get_cmdline_user_args().has("--overhead-only")
-	for panel in ([7, 23] if overhead_only else range(26)):
+	var alpine_only := OS.get_cmdline_user_args().has("--alpine-only")
+	for panel in ([12] if alpine_only else ([7, 23] if overhead_only else range(26))):
 		await _capture(levels, (panel + 0.5) * JourneyPanorama.SIZE.x, "Scene-%02d.png" % (panel + 1))
-	for panel in ([7] if overhead_only else [4, 7, 11, 21]):
+	for panel in ([12] if alpine_only else ([7] if overhead_only else [4, 7, 11, 21])):
 		for frame in range(28):
 			var x: float = (panel + 0.5) * JourneyPanorama.SIZE.x + (float(frame) / 27.0 - 0.5) * 500.0
 			await _capture(levels, x, "Working/Motion-%02d-%02d.png" % [panel + 1, frame])

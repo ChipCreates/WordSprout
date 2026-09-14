@@ -92,6 +92,16 @@ func _test_journey_scenery_contract() -> void:
 			_check(not sprite.get_meta("art").contains("woodland-lantern"), "suspended lanterns must never use standing post artwork")
 	_check(rock_art.size() == 5, "Cloudreach should use five distinct rock silhouettes")
 	_check(hanging_count >= 5, "wooded scenes need suspended overhead lanterns")
+	depth.update_view(Vector2(JourneyPanorama.SIZE.x * 12.5, 384), Vector2(1200, 768), 1.0, false, true, 0.1)
+	var bank_count := 0
+	for sprite in depth.sprites:
+		if sprite.get_meta("panel") == 12 and sprite.get_meta("art").contains("alpine-bank-v2"):
+			bank_count += 1
+			_check(sprite.texture != null and not sprite.flip_h, "alpine bank must load with its authored lighting orientation")
+			_check(sprite.texture.get_image().get_pixel(0, 0).a < 0.1, "alpine bank must have a transparent upper backdrop")
+			var foot: float = sprite.position.y + sprite.texture.get_height() * sprite.scale.y * 0.5
+			_check(foot >= 795.9, "connected meadow bank base must stay below the viewport")
+	_check(bank_count == 1, "scene13 should use one connected foreground bank")
 	depth._star_clock = 0.0
 	depth.update_view(Vector2(JourneyPanorama.SIZE.x * 8.5, 384), Vector2(1200, 768), 1.0, false, true, 0.3)
 	_check(depth._star.visible, "starry scenes should occasionally show a shooting star")

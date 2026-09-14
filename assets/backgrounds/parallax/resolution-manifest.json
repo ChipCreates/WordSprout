@@ -411,5 +411,19 @@
     ],
     "asset_id": "asset_bVZBc54EGVaJHRr68dLPGbLR",
     "edge_policy": "rooted-cutout"
+  },
+  {
+    "file": "assets/backgrounds/parallax/patches/alpine-bank-v2.png",
+    "base_size": [
+      1448,
+      484
+    ],
+    "tiers": [
+      "assets/backgrounds/parallax/patches/alpine-bank-v2-1x.png",
+      "assets/backgrounds/parallax/patches/alpine-bank-v2-2x.png",
+      "assets/backgrounds/parallax/patches/alpine-bank-v2-3x.png"
+    ],
+    "edge_policy": "connected-bank-base-occluded",
+    "source_scene": 13
   }
 ]
