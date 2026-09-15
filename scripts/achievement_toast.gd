@@ -12,7 +12,7 @@ signal finished
 
 var _finished := false
 
-func present(event: Dictionary, duration: float = 6.0) -> void:
+func present(event: Dictionary, duration: float = 6.0, _presentation: Dictionary = {}) -> void:
 	_finished = false
 	if bool(GameState.data.get("no_timers", false)):
 		duration = 0.0

@@ -1,13 +1,25 @@
 class_name BoardTile
 extends Control
 
-@onready var background: Panel = $Background
-@onready var border: ColorRect = $Border
-@onready var glyph: Label = $Glyph
-@onready var overlay: ColorRect = $Overlay
-@onready var found_mark: Label = $FoundMark
-@onready var particles: GPUParticles2D = $FXAnchor/FoundParticles
+@onready var visual_root: Control = $VisualRoot
+@onready var background: Panel = $VisualRoot/Background
+@onready var border: ColorRect = $VisualRoot/Border
+@onready var glyph: Label = $VisualRoot/Glyph
+@onready var overlay: ColorRect = $VisualRoot/Overlay
+@onready var found_glow: Panel = $VisualRoot/FoundGlow
+@onready var found_mark: Label = $VisualRoot/FoundMark
+@onready var particles: GPUParticles2D = $VisualRoot/FXAnchor/FoundParticles
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
+
+const FOUND_PRIORITY := {"": 0, "bonus": 1, "target": 2}
+const FOUND_BOARD_COLOR := Color("67ec7c")
+
+@export_range(0.25, 4.0, 0.05) var physics_mass := 1.0
+@export_range(0.0, 2400.0, 10.0) var gravity := 520.0
+@export_range(10.0, 500.0, 5.0) var spring_strength := 165.0
+@export_range(1.0, 50.0, 0.5) var linear_damping := 18.0
+@export_range(1.0, 100.0, 1.0) var angular_spring := 34.0
+@export_range(1.0, 30.0, 0.5) var angular_damping := 10.0
 
 var cell := Vector2i.ZERO
 var visual_set: TileVisualSet
@@ -16,6 +28,15 @@ var _base_scale := Vector2.ONE
 var artwork: TextureRect
 var _found_tint := Color.TRANSPARENT
 var _powerup_tint := Color.TRANSPARENT
+var _found_kind := ""
+var _selected := false
+var _hovered := false
+var _physics_offset := Vector2.ZERO
+var _linear_velocity := Vector2.ZERO
+var _angular_velocity := 0.0
+var _physics_active := false
+var _scale_tween: Tween
+var _artwork_pixel_scale := 1.0
 
 ## Matches GameCanvas.tsx's letterScaleForGrid -- sparser boards get larger
 ## glyphs relative to their cell than dense ones.
@@ -31,6 +52,8 @@ static func _letter_scale_for_grid(grid_size: int) -> float:
 func resize_cell(cell_size: float, pixel_scale: float = 1.0, grid_size: int = 0) -> void:
 	custom_minimum_size = Vector2.ONE * cell_size
 	pivot_offset = custom_minimum_size * 0.5
+	visual_root.pivot_offset = custom_minimum_size * 0.5
+	_artwork_pixel_scale = cell_size / 96.0 * pixel_scale
 	if grid_size > 0:
 		grid_size_hint = grid_size
 	var letter_scale := _letter_scale_for_grid(grid_size_hint) if grid_size_hint > 0 else 0.6
@@ -43,26 +66,43 @@ func resize_cell(cell_size: float, pixel_scale: float = 1.0, grid_size: int = 0)
 		artwork.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		artwork.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		artwork.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		add_child(artwork)
-		move_child(artwork, 1)
+		visual_root.add_child(artwork)
+		# FoundGlow is the first sibling, so the atlas draws over its expanded
+		# plate while transient interaction feedback remains above the artwork.
+		visual_root.move_child(artwork, 3)
 		artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	artwork.texture = visual_set.letter_texture(glyph.text, cell_size / 96.0 * pixel_scale)
+	_refresh_artwork_texture()
+
+func _refresh_artwork_texture() -> void:
+	if artwork == null or visual_set == null:
+		return
+	var tile_state := _found_kind if _found_kind in ["target", "bonus"] else "normal"
+	artwork.material = null
+	artwork.texture = visual_set.letter_texture(glyph.text, _artwork_pixel_scale, tile_state)
 	artwork.visible = artwork.texture != null and not bool(GameState.data.get("high_contrast", false))
 	background.visible = not artwork.visible
 	glyph.visible = not artwork.visible
 
 func _ready() -> void:
 	found_mark.visible = false
+	found_glow.visible = false
 	particles.emitting = false
+	set_process(false)
 
 func configure(letter: String, cell_position: Vector2i, next_visual_set: TileVisualSet, grid_size: int = 0) -> void:
 	cell = cell_position
 	visual_set = next_visual_set
 	grid_size_hint = grid_size
 	glyph.text = letter
+	physics_mass = 0.85 + float((cell_position.x * 7 + cell_position.y * 11 + letter.unicode_at(0)) % 7) * 0.045
 	tooltip_text = "Letter %s. Not found." % letter
 	_apply_visuals()
 	_install_feedback_animations()
+	if not bool(GameState.data.get("reduced_motion", false)):
+		_physics_offset = Vector2(0.0, -18.0 - float((cell_position.x + cell_position.y) % 4) * 3.0)
+		_linear_velocity = Vector2(0.0, 8.0)
+		_physics_active = true
+		set_process(true)
 
 func set_visual_variant(next_visual_set: TileVisualSet) -> void:
 	visual_set = next_visual_set
@@ -72,18 +112,65 @@ func set_visual_variant(next_visual_set: TileVisualSet) -> void:
 func set_selected(selected: bool) -> void:
 	if visual_set == null:
 		return
+	if _selected == selected:
+		return
+	_selected = selected
 	var high_contrast := bool(GameState.data.get("high_contrast", false))
-	overlay.color = (Color(1, 1, 1, 0.42) if high_contrast else visual_set.selected_color) if selected else (_found_tint if _found_tint.a > 0.0 else _powerup_tint)
+	overlay.color = (Color(1, 1, 1, 0.58) if high_contrast else Color(visual_set.selected_color, maxf(visual_set.selected_color.a, 0.48))) if selected else (_found_tint if _found_tint.a > 0.0 else _powerup_tint)
 	if selected:
+		border.color = Color.WHITE if high_contrast else Color(visual_set.found_color.lightened(0.32), 0.95)
 		play_pressed()
+		apply_physics_impulse(Vector2(0.0, 95.0), randf_range(-1.2, 1.2))
+	elif _hovered:
+		border.color = Color(visual_set.border_color.lightened(0.35), 0.78)
+		_tween_visual_scale(Vector2.ONE * visual_set.hover_scale)
+	else:
+		border.color = Color(1, 1, 1, 0)
+		_tween_visual_scale(Vector2.ONE)
 
-func set_found(color: Color, word: String = "") -> void:
+func set_hovered(hovered: bool) -> void:
+	if _hovered == hovered or visual_set == null:
+		return
+	_hovered = hovered
+	if _selected:
+		return
+	border.color = Color(visual_set.border_color.lightened(0.35), 0.78) if hovered else Color(1, 1, 1, 0)
+	if bool(GameState.data.get("reduced_motion", false)):
+		return
+	_tween_visual_scale(Vector2.ONE * visual_set.hover_scale if hovered else Vector2.ONE)
+	if hovered:
+		apply_physics_impulse(Vector2(0.0, -22.0), randf_range(-0.18, 0.18))
+
+func set_found(color: Color, word: String = "", found_kind: String = "target") -> void:
+	if int(FOUND_PRIORITY.get(found_kind, 0)) < int(FOUND_PRIORITY.get(_found_kind, 0)):
+		# A bonus word may cross an already-found target. Keep the higher-value
+		# green face, but still let the discovery animation play on the tile.
+		if found_kind == "bonus":
+			play_found()
+		return
+	_found_kind = found_kind
 	_powerup_tint = Color.TRANSPARENT
-	_found_tint = Color(1, 1, 1, 0.16) if bool(GameState.data.get("high_contrast", false)) else Color(color, 0.12)
-	overlay.color = _found_tint
+	# Every found word uses one board color. Target/bonus distinctions live in
+	# the word lists, not in competing tile glows.
+	_found_tint = Color.TRANSPARENT
+	overlay.color = Color.TRANSPARENT
+	glyph.add_theme_color_override("font_color", FOUND_BOARD_COLOR)
+	_refresh_artwork_texture()
+	var glow_color := FOUND_BOARD_COLOR
+	var glow_style := StyleBoxFlat.new()
+	# The opaque plate is hidden by the tile center, leaving a crisp perimeter
+	# in the four-pixel expansion plus a softer bloom outside it.
+	glow_style.bg_color = Color(glow_color.darkened(0.12), 0.98)
+	glow_style.border_color = glow_color.lightened(0.16)
+	glow_style.set_border_width_all(2)
+	glow_style.set_corner_radius_all(9)
+	glow_style.shadow_color = Color(glow_color, 0.88)
+	glow_style.shadow_size = 10
+	found_glow.add_theme_stylebox_override("panel", glow_style)
+	found_glow.visible = true
 	found_mark.visible = bool(GameState.data.get("color_blind_safe", false)) or bool(GameState.data.get("high_contrast", false))
 	found_mark.text = "◆" if bool(GameState.data.get("color_blind_safe", false)) else "✓"
-	found_mark.modulate = Color.WHITE if bool(GameState.data.get("high_contrast", false)) else color.lightened(0.28)
+	found_mark.modulate = FOUND_BOARD_COLOR.lightened(0.28)
 	tooltip_text = "Found word tile%s." % ((" for %s" % word) if not word.is_empty() else "")
 	play_found()
 
@@ -101,6 +188,7 @@ func play_found() -> void:
 	if visual_set == null or GameState.data.get("reduced_motion", false):
 		return
 	animation_player.play("word_found")
+	apply_physics_impulse(Vector2(randf_range(-16.0, 16.0), -175.0), randf_range(-1.4, 1.4))
 	if bool(GameState.data.get("particles_enabled", true)):
 		particles.restart()
 
@@ -108,6 +196,50 @@ func play_found_final() -> void:
 	if visual_set == null or GameState.data.get("reduced_motion", false):
 		return
 	animation_player.play("word_found_final")
+	apply_physics_impulse(Vector2(0.0, -235.0), randf_range(-2.0, 2.0))
+
+func play_invalid(direction: float = 1.0) -> void:
+	apply_physics_impulse(Vector2(72.0 * direction, -38.0), 2.8 * direction)
+
+func play_duplicate() -> void:
+	apply_physics_impulse(Vector2(0.0, 80.0), randf_range(-0.65, 0.65))
+
+func apply_physics_impulse(impulse: Vector2, torque_impulse: float = 0.0) -> void:
+	if bool(GameState.data.get("reduced_motion", false)):
+		return
+	_linear_velocity += impulse / physics_mass
+	_angular_velocity += torque_impulse / physics_mass
+	_physics_active = true
+	set_process(true)
+
+func _process(delta: float) -> void:
+	if not _physics_active:
+		return
+	var safe_delta := minf(delta, 1.0 / 30.0)
+	var rest_offset := Vector2(0.0, gravity / spring_strength)
+	var acceleration := -(_physics_offset - rest_offset) * spring_strength
+	acceleration /= physics_mass
+	acceleration -= _linear_velocity * linear_damping
+	_linear_velocity += acceleration * safe_delta
+	_physics_offset += _linear_velocity * safe_delta
+	var angular_acceleration := (-visual_root.rotation * angular_spring / physics_mass) - _angular_velocity * angular_damping
+	_angular_velocity += angular_acceleration * safe_delta
+	visual_root.rotation += _angular_velocity * safe_delta
+	visual_root.position = _physics_offset
+	if (_physics_offset - rest_offset).length_squared() < 0.02 and _linear_velocity.length_squared() < 0.1 and absf(visual_root.rotation) < 0.002 and absf(_angular_velocity) < 0.01:
+		_physics_offset = rest_offset
+		_linear_velocity = Vector2.ZERO
+		_angular_velocity = 0.0
+		visual_root.position = rest_offset
+		visual_root.rotation = 0.0
+		_physics_active = false
+		set_process(false)
+
+func _tween_visual_scale(target: Vector2) -> void:
+	if _scale_tween and _scale_tween.is_valid():
+		_scale_tween.kill()
+	_scale_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_scale_tween.tween_property(visual_root, "scale", target, 0.12)
 
 func _install_feedback_animations() -> void:
 	var library := AnimationLibrary.new()
@@ -142,7 +274,7 @@ func _make_scale_animation(duration: float, keys: Array) -> Animation:
 	var animation := Animation.new()
 	animation.length = duration
 	var track := animation.add_track(Animation.TYPE_VALUE)
-	animation.track_set_path(track, NodePath(".:scale"))
+	animation.track_set_path(track, NodePath("VisualRoot:scale"))
 	for key in keys:
 		animation.track_insert_key(track, float(key[0]), key[1])
 	return animation
@@ -162,7 +294,7 @@ func play_hint() -> void:
 	animation_player.play("hint")
 
 func show_powerup(color: Color, animation: String = "hint") -> void:
-	_powerup_tint = Color(color, 0.42)
+	_powerup_tint = Color(color, 0.62)
 	overlay.color = _powerup_tint if _found_tint.a <= 0.0 else _found_tint
 	if not bool(GameState.data.get("reduced_motion", false)) and animation_player.has_animation(animation):
 		animation_player.play(animation)
@@ -170,6 +302,9 @@ func show_powerup(color: Color, animation: String = "hint") -> void:
 func clear_powerup() -> void:
 	_powerup_tint = Color.TRANSPARENT
 	overlay.color = _found_tint
+	if animation_player.current_animation == "hint":
+		animation_player.stop()
+		modulate = Color.WHITE
 
 func play_locked() -> void:
 	if bool(GameState.data.get("reduced_motion", false)):
@@ -202,3 +337,5 @@ func _apply_visuals() -> void:
 	overlay.color = _found_tint
 	modulate = Color.WHITE
 	resize_cell(maxf(custom_minimum_size.x, 48.0))
+	if not _found_kind.is_empty():
+		glyph.add_theme_color_override("font_color", FOUND_BOARD_COLOR)

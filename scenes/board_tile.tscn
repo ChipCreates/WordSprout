@@ -19,7 +19,26 @@ custom_minimum_size = Vector2(48, 48)
 mouse_filter = 2
 script = ExtResource("1_tile")
 
-[node name="Background" type="Panel" parent="."]
+[node name="VisualRoot" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="FoundGlow" type="Panel" parent="VisualRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = 4.0
+mouse_filter = 2
+visible = false
+
+[node name="Background" type="Panel" parent="VisualRoot"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -30,7 +49,7 @@ offset_right = -2.0
 offset_bottom = -2.0
 mouse_filter = 2
 
-[node name="Border" type="ColorRect" parent="."]
+[node name="Border" type="ColorRect" parent="VisualRoot"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -38,7 +57,19 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.3, 0.42, 0.32, 1)
 
-[node name="Glyph" type="Label" parent="."]
+[node name="Overlay" type="ColorRect" parent="VisualRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = -5.0
+offset_bottom = -5.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0)
+
+[node name="Glyph" type="Label" parent="VisualRoot"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -49,15 +80,7 @@ text = "A"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Overlay" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(1, 1, 1, 0)
-
-[node name="FoundMark" type="Label" parent="."]
+[node name="FoundMark" type="Label" parent="VisualRoot"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -68,9 +91,9 @@ mouse_filter = 2
 theme_override_font_sizes/font_size = 16
 text = "✓"
 
-[node name="FXAnchor" type="Node2D" parent="."]
+[node name="FXAnchor" type="Node2D" parent="VisualRoot"]
 
-[node name="FoundParticles" type="GPUParticles2D" parent="FXAnchor"]
+[node name="FoundParticles" type="GPUParticles2D" parent="VisualRoot/FXAnchor"]
 amount = 12
 lifetime = 0.45
 one_shot = true

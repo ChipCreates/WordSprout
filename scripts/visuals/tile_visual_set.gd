@@ -15,9 +15,41 @@ extends Resource
 @export var artwork_key := ""
 var _artwork_cache: Dictionary = {}
 
-func letter_texture(letter: String, pixel_scale: float = 1.0) -> Texture2D:
+const ALT_BASE_ATLAS_SIZE := Vector2(2103.0, 596.0)
+const ALT_BASE_CELL_SIZE := Vector2(111.0, 116.0)
+const ALT_BASE_STATE_ORIGINS := {
+	"normal": Vector2(8.0, 6.0),
+	"target": Vector2(719.0, 6.0),
+	"bonus": Vector2(1428.0, 6.0),
+}
+
+func letter_texture(letter: String, pixel_scale: float = 1.0, state: String = "normal") -> Texture2D:
 	if artwork_key.is_empty():
 		return null
+	var normalized_state := state if ALT_BASE_STATE_ORIGINS.has(state) else "normal"
+	var alternate_tier := clampi(int(ceil(pixel_scale)), 1, 3)
+	var alternate_path := "res://assets/tiles/%s/letters-alt-%dx.png" % [artwork_key, alternate_tier]
+	if ResourceLoader.exists(alternate_path):
+		var alternate_cache_key := "alt:%d:%s:%s" % [alternate_tier, normalized_state, letter]
+		if _artwork_cache.has(alternate_cache_key):
+			return _artwork_cache[alternate_cache_key]
+		var alternate_atlas := load(alternate_path) as Texture2D
+		var alternate_index := "ABCDEFGHIJKLMNOPQRSTUVWXYZ".find(letter.to_upper())
+		if alternate_index < 0:
+			alternate_index = 26
+		var alternate_texture := AtlasTexture.new()
+		alternate_texture.atlas = alternate_atlas
+		alternate_texture.filter_clip = true
+		var alternate_scale := Vector2(alternate_atlas.get_size()) / ALT_BASE_ATLAS_SIZE
+		var alternate_cell_size := ALT_BASE_CELL_SIZE * alternate_scale
+		var alternate_row := floori(float(alternate_index) / 6.0)
+		var alternate_origin: Vector2 = ALT_BASE_STATE_ORIGINS[normalized_state] * alternate_scale
+		alternate_texture.region = Rect2(
+			alternate_origin + Vector2(alternate_index % 6, alternate_row) * alternate_cell_size,
+			alternate_cell_size
+		)
+		_artwork_cache[alternate_cache_key] = alternate_texture
+		return alternate_texture
 	var tier := clampi(int(ceil(pixel_scale)), 1, 3)
 	var cache_key := "%d:%s" % [tier, letter]
 	if _artwork_cache.has(cache_key):

@@ -38,6 +38,7 @@ const TAB_LABELS := {
 }
 const SIDEBAR_MIN_WIDTH := 1000.0
 const HEADER_REFRESH_INTERVAL := 0.3
+const GLASS_BLUR := preload("res://scripts/glass_blur.gd")
 
 @onready var sidebar = $Shell/Sidebar
 @onready var content_container: Control = $Shell/VBox/Content
@@ -114,6 +115,10 @@ func _ready() -> void:
 	_select_tab("play")
 	_refresh_header()
 	_build_desktop_header()
+	GLASS_BLUR.apply(header)
+	GLASS_BLUR.apply(sidebar)
+	GLASS_BLUR.apply(nav_surface)
+	GLASS_BLUR.apply(seed_pill, 0.8)
 	get_viewport().size_changed.connect(_resize_shell_for_viewport)
 	_resize_shell_for_viewport()
 
@@ -185,8 +190,8 @@ func _build_desktop_header() -> void:
 	header_row.add_child(desktop_nav)
 	header_row.move_child(desktop_nav, 2)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.102, 0.141, 0.129, 0.76)
-	style.border_color = Color("3d554b")
+	style.bg_color = GLASS_BLUR.PANEL_COLOR
+	style.border_color = GLASS_BLUR.BORDER_COLOR
 	style.border_width_bottom = 1
 	style.content_margin_left = 14
 	style.content_margin_right = 14
@@ -194,7 +199,8 @@ func _build_desktop_header() -> void:
 	style.content_margin_bottom = 6
 	header.add_theme_stylebox_override("panel", style)
 	var side_style := style.duplicate()
-	side_style.bg_color = Color(0.102, 0.141, 0.129, 0.76)
+	side_style.bg_color = GLASS_BLUR.PANEL_COLOR
+	side_style.border_color = GLASS_BLUR.BORDER_COLOR
 	side_style.border_width_right = 1
 	sidebar.add_theme_stylebox_override("panel", side_style)
 	var help_button := Button.new()

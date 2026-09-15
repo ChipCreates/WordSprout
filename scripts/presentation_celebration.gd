@@ -51,18 +51,18 @@ func _apply_presentation(presentation: Dictionary, kind: String) -> void:
 	_particles.lifetime = 0.7
 	_particles.one_shot = true
 	_particles.explosiveness = 0.9
-	var material := ParticleProcessMaterial.new()
-	material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	material.emission_sphere_radius = 8.0
-	material.direction = Vector3(0, -1, 0)
-	material.spread = 180.0
-	material.initial_velocity_min = 18.0
-	material.initial_velocity_max = 42.0
-	material.gravity = Vector3(0, 36, 0)
-	material.scale_min = 0.45
-	material.scale_max = 1.0
-	material.color = _accent_for_kind(kind)
-	_particles.process_material = material
+	var particle_material := ParticleProcessMaterial.new()
+	particle_material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	particle_material.emission_sphere_radius = 8.0
+	particle_material.direction = Vector3(0, -1, 0)
+	particle_material.spread = 180.0
+	particle_material.initial_velocity_min = 18.0
+	particle_material.initial_velocity_max = 42.0
+	particle_material.gravity = Vector3(0, 36, 0)
+	particle_material.scale_min = 0.45
+	particle_material.scale_max = 1.0
+	particle_material.color = _accent_for_kind(kind)
+	_particles.process_material = particle_material
 	add_child(_particles)
 	_particles.restart()
 

@@ -299,6 +299,36 @@ func _test_accessibility_contract() -> void:
 	for preference in ["reduced_motion", "particles_enabled", "high_contrast", "color_blind_safe", "reading_friendly_text", "large_text", "no_timers"]:
 		_check(defaults.has(preference), "accessibility preference should be persisted: %s" % preference)
 	_check(PuzzleBoardView.CELL_SIZE >= 44.0, "board tiles should meet minimum touch target size")
+	var tile_scene := load("res://scenes/board_tile.tscn") as PackedScene
+	var tile: BoardTile = tile_scene.instantiate()
+	add_child(tile)
+	var authored_tile_visuals := VisualThemeManager.DEFAULT_THEME.tiles.duplicate(true) as TileVisualSet
+	authored_tile_visuals.artwork_key = "glowing-grove"
+	tile.configure("A", Vector2i.ZERO, authored_tile_visuals, 5)
+	_check(tile.visual_root != null and tile.physics_mass > 0.0, "tile artwork should use an independent spring-physics body")
+	tile.apply_physics_impulse(Vector2(12.0, -20.0), 0.5)
+	_check(tile._physics_active, "tile impulses should activate acceleration and rotation simulation")
+	var normal_texture := tile.artwork.texture as AtlasTexture
+	var alternate_scale := Vector2(normal_texture.atlas.get_size()) / TileVisualSet.ALT_BASE_ATLAS_SIZE
+	_check(normal_texture != null and normal_texture.region.position.is_equal_approx(TileVisualSet.ALT_BASE_STATE_ORIGINS["normal"] * alternate_scale), "Glowing Grove normal tiles must use the first authored alternate set")
+	tile.set_found(Color("d99222"), "BONUS", "bonus")
+	var bonus_glow_style := tile.found_glow.get_theme_stylebox("panel") as StyleBoxFlat
+	var bonus_glow_color := bonus_glow_style.border_color
+	var bonus_texture := tile.artwork.texture as AtlasTexture
+	_check(bonus_texture != null and bonus_texture.region.position.is_equal_approx(TileVisualSet.ALT_BASE_STATE_ORIGINS["bonus"] * alternate_scale), "bonus tiles must use the third authored alternate set")
+	tile.set_found(Color("39a85a"), "TARGET", "target")
+	var target_glow_style := tile.found_glow.get_theme_stylebox("panel") as StyleBoxFlat
+	var target_texture := tile.artwork.texture as AtlasTexture
+	tile.set_found(Color("d99222"), "BONUS-OVERLAP", "bonus")
+	_check(tile._found_kind == "target" and tile.found_glow.visible, "target underlay should take priority over a crossing bonus underlay")
+	_check(tile.found_glow.z_index == 0 and tile.found_glow.get_index() < tile.background.get_index(), "found underlay must draw above the board surface but beneath the tile")
+	_check(bonus_glow_color.is_equal_approx(target_glow_style.border_color), "target and bonus tiles must use the same found underglow color")
+	_check(target_texture != null and target_texture.region.position.is_equal_approx(TileVisualSet.ALT_BASE_STATE_ORIGINS["target"] * alternate_scale), "target tiles must use the second authored alternate set")
+	_check(tile.artwork.material == null, "authored alternate tile states must not use a shader")
+	for tier in range(1, 4):
+		var sharp_texture := authored_tile_visuals.letter_texture("A", float(tier), "target") as AtlasTexture
+		_check(sharp_texture.atlas.resource_path.ends_with("letters-alt-%dx.png" % tier), "alternate tile state must select its %dx density sheet" % tier)
+	tile.queue_free()
 
 func _test_progression_schema_contract() -> void:
 	# Additive fields laid down ahead of the XP/Rank/Mastery redesign --
@@ -423,10 +453,40 @@ func _test_puzzle_refresh() -> void:
 	var previous: Array = view.puzzle["target_words"].duplicate()
 	var path: Array = view._path_for_word(previous[0])
 	var board: PuzzleBoardView = view.board_view
+	var board_surface := view.board_frame.get_theme_stylebox("panel") as StyleBoxFlat
+	var word_sidebar := view.get_node("Margin/Scroll/VBox/HBox/SidebarCard") as PanelContainer
+	var word_sidebar_surface := word_sidebar.get_theme_stylebox("panel") as StyleBoxFlat
+	_check(board_surface.bg_color.is_equal_approx(GlassBlur.PANEL_COLOR) and word_sidebar_surface.bg_color.is_equal_approx(GlassBlur.PANEL_COLOR), "game board and word-list panel must share the glass background color")
+	_check(board_surface.border_color.is_equal_approx(GlassBlur.BORDER_COLOR) and word_sidebar_surface.border_color.is_equal_approx(GlassBlur.BORDER_COLOR), "game board and word-list panel must share the glass border color")
+	_check(view.board_frame.material is ShaderMaterial and view.summary_card.material is ShaderMaterial and word_sidebar.material is ShaderMaterial, "transparent puzzle panels must use the subtle background-blur material")
+	var bonus_leaf_card := Label.new()
+	bonus_leaf_card.text = "✦ BONUS"
+	view._style_word_card(bonus_leaf_card, true)
+	view._add_word_card_leaf(bonus_leaf_card, true)
+	view._add_word_card_strike(bonus_leaf_card, true)
+	var bonus_leaf_atlas := bonus_leaf_card.get_node("FoundLeaf").texture as AtlasTexture
+	_check(bonus_leaf_atlas != null and bonus_leaf_atlas.region == view.BONUS_SINGLE_LEAF_REGION, "bonus discovery cards must use the aligned single yellow leaf crop")
+	_check(bonus_leaf_card.get_node_or_null("FoundStrike") != null and bonus_leaf_card.get_node("FoundStrike").size.x > 0.0, "found word-list cards must draw a visible strikethrough")
+	bonus_leaf_card.free()
+	var target_leaf_card := Label.new()
+	view._add_word_card_leaf(target_leaf_card, false)
+	var target_leaf_atlas := target_leaf_card.get_node("FoundLeaf").texture as AtlasTexture
+	_check(target_leaf_atlas != null and target_leaf_atlas.region == view.TARGET_SINGLE_LEAF_REGION, "target cards must use the aligned single green leaf crop")
+	target_leaf_card.free()
+	var first_cell: Vector2i = board._tiles.keys()[0]
+	board.selecting = true
+	board.current_path = [first_cell]
+	board._update_selection_feedback()
+	_check(board.selection_readout.visible and not board.path_overlay.get("preview_cells").is_empty(), "dragging should show a live word readout and high-contrast path")
+	board.selecting = false
+	board.current_path.clear()
+	board._update_selection_feedback()
+	board.show_hint([first_cell])
+	_check(board.path_overlay.get("hint_cells") == [first_cell] and board._tiles[first_cell]._powerup_tint.a >= 0.6, "hints should show a bright route and strong tile tint")
 	board.add_found_path(previous[0], path, Color.GREEN)
 	await get_tree().create_timer(0.5).timeout
 	board._update_tile_selection()
-	_check(board._tiles[path.front()].overlay.color.a > 0.0, "released selection must retain found-tile feedback")
+	_check(board._tiles[path.front()].found_glow.visible and board._tiles[path.front()].overlay.color.a == 0.0, "released selection must retain a found underglow without a foreground overlay")
 	_check(board.path_overlay.get("paths").size() == 1, "found-word pill must survive selection release")
 	board.resize_board(450.0)
 	_check(board.path_overlay.get("paths").size() == 1 and board.path_overlay.get("cell_size") == board.cell_size, "persistent pills must rescale with the board")

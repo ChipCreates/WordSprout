@@ -31,13 +31,18 @@ extends Control
 
 const MODE := "standard"
 const VIEWPORT_SCROLLBAR := preload("res://scripts/viewport_scrollbar.gd")
+const GLASS_BLUR := preload("res://scripts/glass_blur.gd")
 
 # From the original WordSprout's src/constants.ts (HIGHLIGHT_COLORS).
 const TARGET_COLORS := [
 	"#74c365", "#a4f792", "#4a9b3e", "#89da79",
 	"#9b5de5", "#c49dff", "#dab9ff", "#b185e0",
 ]
-const BONUS_COLOR := "#f4c95d"
+const BONUS_COLOR := "#d99222"
+const TARGET_FOUND_COLORS := ["#39a85a", "#56c96d", "#2f8f4b"]
+const LEAF_SPRITE_SHEET := preload("res://assets/ui/leaf-sprintes.png")
+const TARGET_SINGLE_LEAF_REGION := Rect2(74.0, 8.0, 210.0, 248.0)
+const BONUS_SINGLE_LEAF_REGION := Rect2(74.0, 440.0, 210.0, 248.0)
 const COLOR_BLIND_SAFE_TARGET_COLORS := [
 	"#0072b2", "#e69f00", "#009e73", "#d55e00",
 	"#cc79a7", "#56b4e9", "#f0e442", "#882255",
@@ -86,8 +91,8 @@ func _build_summary_card() -> void:
 	summary_card = PanelContainer.new()
 	summary_card.name = "SummaryCard"
 	var summary_style := StyleBoxFlat.new()
-	summary_style.bg_color = Color(0.102, 0.141, 0.129, 0.76)
-	summary_style.border_color = Color(0.208, 0.310, 0.322, 0.55)
+	summary_style.bg_color = GLASS_BLUR.PANEL_COLOR
+	summary_style.border_color = GLASS_BLUR.BORDER_COLOR
 	summary_style.set_border_width_all(1)
 	summary_style.set_corner_radius_all(UiTokens.CARD_RADIUS)
 	summary_style.content_margin_top = 22
@@ -98,6 +103,7 @@ func _build_summary_card() -> void:
 	summary_style.shadow_size = 20
 	summary_style.shadow_offset = Vector2(0, 6)
 	summary_card.add_theme_stylebox_override("panel", summary_style)
+	GLASS_BLUR.apply(summary_card)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", UiTokens.SPACE["md"])
 	summary_card.add_child(column)
@@ -131,6 +137,7 @@ func _build_summary_card() -> void:
 	column.add_child(goal_progress)
 	var bonus_panel := PanelContainer.new()
 	bonus_panel.add_theme_stylebox_override("panel", _summary_style(Color(0.45, 0.43, 0.23, 0.24), Color("8b8455"), UiTokens.RADIUS["lg"], UiTokens.SPACE["sm"] + 4))
+	GLASS_BLUR.apply(bonus_panel, 0.9)
 	column.add_child(bonus_panel)
 	bonus_goal_label = Label.new()
 	bonus_goal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -180,10 +187,10 @@ func _word_card_style(fill: Color, outline: Color) -> StyleBoxFlat:
 	return style
 
 func _style_word_card(label: Label, bonus: bool = false) -> void:
-	var style := _word_card_style(Color(0.21, 0.27, 0.25, 0.8) if bonus else Color(0.19, 0.28, 0.27, 0.8), Color("827e51") if bonus else Color("527c70"))
+	var style := _word_card_style(Color("3a2d16") if bonus else Color("172b25"), Color("a87924") if bonus else Color("4b7868"))
 	label.add_theme_stylebox_override("normal", style)
 	label.add_theme_font_override("font", AppFonts.headline(700))
-	label.add_theme_color_override("font_color", Color("f2d789") if bonus else Color("d9e3d5"))
+	label.add_theme_color_override("font_color", Color("ffd77a") if bonus else Color("e5f4e2"))
 	label.custom_minimum_size.y = 54
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -193,12 +200,103 @@ func _style_word_card(label: Label, bonus: bool = false) -> void:
 ## Restyles a word card once its word is found -- approximates the original's
 ## `.ws-found-word-card--found` gradient + glow (a flat tint here, since
 ## StyleBoxFlat has no linear-gradient background).
-func _style_word_card_found(label: Label, color: Color) -> void:
-	var style := _word_card_style(Color(color, 0.2), color)
+func _style_word_card_found(label: Label, color: Color, bonus: bool = false) -> void:
+	var fill := Color("75470f") if bonus else Color("1f673a")
+	var outline := Color("ffc34d") if bonus else Color("7ee58f")
+	var style := _word_card_style(fill, outline)
 	style.border_width_left = 4
-	style.shadow_color = Color(color, 0.35)
-	style.shadow_size = 10
+	style.shadow_color = Color(outline, 0.48)
+	style.shadow_size = 12
+	style.content_margin_right = 58
 	label.add_theme_stylebox_override("normal", style)
+	label.add_theme_color_override("font_color", Color("fff5d6") if bonus else Color("f2fff0"))
+	_add_word_card_leaf(label, bonus)
+	_add_word_card_strike(label, bonus)
+	_animate_word_card_found(label)
+
+func _add_word_card_leaf(label: Label, bonus: bool) -> void:
+	for child in label.get_children():
+		if child.name == "FoundLeaf":
+			label.remove_child(child)
+			child.queue_free()
+	var leaf := TextureRect.new()
+	leaf.name = "FoundLeaf"
+	leaf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	leaf.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	leaf.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	leaf.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	# Preserve the authored green/yellow pixels instead of recoloring one crop.
+	leaf.modulate = Color.WHITE
+	leaf.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	leaf.position = Vector2(-48.0, -21.0)
+	leaf.size = Vector2(42.0, 42.0)
+	var atlas := AtlasTexture.new()
+	atlas.atlas = LEAF_SPRITE_SHEET
+	# These authored rows are vertically offset, so use measured bounds around
+	# the matching first-column single leaves instead of a shared grid cell.
+	atlas.region = BONUS_SINGLE_LEAF_REGION if bonus else TARGET_SINGLE_LEAF_REGION
+	leaf.texture = atlas
+	label.add_child(leaf)
+
+func _add_word_card_strike(label: Label, bonus: bool) -> void:
+	for child in label.get_children():
+		if child.name == "FoundStrike":
+			label.remove_child(child)
+			child.queue_free()
+	var strike := ColorRect.new()
+	strike.name = "FoundStrike"
+	strike.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strike.color = Color("ffe18a") if bonus else Color("baffbe")
+	strike.anchor_top = 0.5
+	strike.anchor_bottom = 0.5
+	var font := label.get_theme_font("font")
+	var font_size := label.get_theme_font_size("font_size")
+	var text_width := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+	strike.offset_left = 18.0
+	strike.offset_right = 18.0 + text_width
+	strike.offset_top = -1.5
+	strike.offset_bottom = 1.5
+	label.add_child(strike)
+
+func _wire_word_card_interaction(label: Label, word: String, bonus: bool) -> void:
+	label.mouse_filter = Control.MOUSE_FILTER_STOP
+	label.focus_mode = Control.FOCUS_ALL
+	label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	label.modulate.a = 0.92
+	label.mouse_entered.connect(_animate_word_card_hover.bind(label, true))
+	label.mouse_exited.connect(_animate_word_card_hover.bind(label, false))
+	label.focus_entered.connect(_animate_word_card_hover.bind(label, true))
+	label.focus_exited.connect(_animate_word_card_hover.bind(label, false))
+	label.gui_input.connect(_on_word_card_input.bind(label, word, bonus))
+
+func _animate_word_card_hover(label: Label, hovered: bool) -> void:
+	if not is_instance_valid(label):
+		return
+	label.pivot_offset = label.size * 0.5
+	if bool(GameState.data.get("reduced_motion", false)):
+		label.modulate.a = 1.0 if hovered else 0.92
+		return
+	var tween := label.create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "scale", Vector2(1.025, 1.025) if hovered else Vector2.ONE, 0.12)
+	tween.tween_property(label, "modulate:a", 1.0 if hovered else 0.92, 0.12)
+
+func _animate_word_card_found(label: Label) -> void:
+	if bool(GameState.data.get("reduced_motion", false)):
+		return
+	label.pivot_offset = label.size * 0.5
+	label.scale = Vector2(0.92, 0.92)
+	var tween := label.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "scale", Vector2(1.06, 1.06), 0.16)
+	tween.tween_property(label, "scale", Vector2.ONE, 0.12)
+
+func _on_word_card_input(event: InputEvent, label: Label, word: String, bonus: bool) -> void:
+	var activated: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
+	activated = activated or (event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER, KEY_SPACE])
+	if not activated:
+		return
+	label.accept_event()
+	_animate_word_card_found(label)
+	_update_status("%s · %d letters%s" % [word, word.length(), " · bonus discovery" if bonus else " · target word"])
 
 func _completion_mark() -> String:
 	return "◆" if bool(GameState.data.get("color_blind_safe", false)) else "✓"
@@ -314,6 +412,7 @@ func _rebuild_board() -> void:
 	board_frame = PanelContainer.new()
 	board_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	board_frame.add_theme_stylebox_override("panel", visual_theme.panel_style())
+	GLASS_BLUR.apply(board_frame)
 	board_frame.add_to_group("onboarding_anchor_play_basics")
 	board_container.add_child(board_frame)
 	board_container.move_child(board_frame, 0)
@@ -329,9 +428,11 @@ func _rebuild_board() -> void:
 ## hue and corner shape, since region theming stays per-level.
 func _board_panel_style(mobile: bool) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(visual_theme.surface_color, 0.85)
+	# Keep the play surface visually calm: backdrop foliage belongs around the
+	# board, while completion leaves are reserved for the word-list cards.
+	style.bg_color = GLASS_BLUR.PANEL_COLOR
 	style.set_border_width_all(1)
-	style.border_color = Color(visual_theme.accent_color, 0.5)
+	style.border_color = GLASS_BLUR.BORDER_COLOR
 	style.set_corner_radius_all(visual_theme.corner_radius)
 	style.shadow_color = Color(0, 0, 0, 0.2)
 	style.shadow_size = 14
@@ -420,7 +521,8 @@ func _apply_region_surfaces() -> void:
 	var sidebar := $Margin/Scroll/VBox/HBox/SidebarCard
 	sidebar.custom_minimum_size.x = 280
 	sidebar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sidebar.add_theme_stylebox_override("panel", _summary_style(Color(0.102, 0.141, 0.129, 0.76), Color("405747"), UiTokens.RADIUS["xl"], 0))
+	sidebar.add_theme_stylebox_override("panel", _summary_style(GLASS_BLUR.PANEL_COLOR, GLASS_BLUR.BORDER_COLOR, UiTokens.RADIUS["xl"], 0))
+	GLASS_BLUR.apply(sidebar)
 	word_list.add_theme_constant_override("v_separation", UiTokens.SPACE["sm"])
 	bonus_word_list.add_theme_constant_override("v_separation", UiTokens.SPACE["sm"])
 	word_list.get_parent().get_node("WordsHeader").text = "Found Words"
@@ -449,6 +551,7 @@ func _rebuild_word_list() -> void:
 			label.add_theme_font_size_override("font_size", 22)
 		_apply_reading_style(label, 22)
 		_style_word_card(label)
+		_wire_word_card_interaction(label, word, false)
 		word_list.add_child(label)
 		word_labels[word] = label
 
@@ -465,6 +568,7 @@ func _rebuild_word_list() -> void:
 			label.add_theme_font_size_override("font_size", 22)
 		_apply_reading_style(label, 22)
 		_style_word_card(label, true)
+		_wire_word_card_interaction(label, word, true)
 		bonus_word_list.add_child(label)
 		bonus_word_labels[word] = label
 
@@ -491,6 +595,9 @@ func _on_word_selected(word: String, path: Array) -> void:
 	var found_word: String = result["word"]
 	if kind != "target-found" and kind != "bonus-found":
 		AudioManager.play_event("duplicate" if kind == "already-found" else "invalid")
+		board_view.reject_path(path, kind == "already-found")
+		if word.length() > 1:
+			_update_status("Already found: %s" % found_word if kind == "already-found" else "%s is not hidden here · try another line" % word)
 		return
 
 	# Judged on the raw drag itself, exactly like the original: a diagonal
@@ -508,9 +615,9 @@ func _on_word_selected(word: String, path: Array) -> void:
 		AudioManager.play_event("target-found")
 		Haptics.pulse("word_found")
 		found_words[found_word] = found_word
-		var palette: Array = COLOR_BLIND_SAFE_TARGET_COLORS if bool(GameState.data.get("color_blind_safe", false)) else [visual_theme.tiles.found_color, visual_theme.tiles.found_color.lightened(0.16), visual_theme.accent_color]
+		var palette: Array = COLOR_BLIND_SAFE_TARGET_COLORS if bool(GameState.data.get("color_blind_safe", false)) else TARGET_FOUND_COLORS
 		var color := Color(palette[found_words.size() % palette.size()])
-		board_view.add_found_path(found_word, path, color)
+		board_view.add_found_path(found_word, path, color, "target")
 		PresentationBus.emit_event("word_found", {
 			"word": found_word,
 			"kind": "target",
@@ -523,7 +630,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 			word_labels[found_word].add_theme_color_override("font_color", color)
 			word_labels[found_word].text = "%s %s" % [_completion_mark(), found_word]
 			word_labels[found_word].tooltip_text = "Target word found: %s." % found_word
-			_style_word_card_found(word_labels[found_word], color)
+			_style_word_card_found(word_labels[found_word], color, false)
 		_check_achievements()
 		if target_words.all(func(target): return found_words.has(target)):
 			_complete_level()
@@ -532,7 +639,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 		AudioManager.play_event("bonus-found")
 		Haptics.pulse("bonus_word")
 		found_words[found_word] = found_word
-		board_view.add_found_path(found_word, path, Color(BONUS_COLOR))
+		board_view.add_found_path(found_word, path, Color(BONUS_COLOR), "bonus")
 		PresentationBus.emit_event("word_found", {
 			"word": found_word,
 			"kind": "bonus",
@@ -545,13 +652,14 @@ func _on_word_selected(word: String, path: Array) -> void:
 			var label := Label.new()
 			_apply_reading_style(label, 22)
 			_style_word_card(label, true)
+			_wire_word_card_interaction(label, found_word, true)
 			bonus_word_list.add_child(label)
 			bonus_word_labels[found_word] = label
 		if bonus_word_labels.has(found_word):
 			bonus_word_labels[found_word].modulate = Color.WHITE
-			bonus_word_labels[found_word].text = "%s %s" % [_completion_mark(), found_word]
+			bonus_word_labels[found_word].text = "✦ %s" % found_word
 			bonus_word_labels[found_word].tooltip_text = "Bonus word found: %s." % found_word
-			_style_word_card_found(bonus_word_labels[found_word], Color(BONUS_COLOR))
+			_style_word_card_found(bonus_word_labels[found_word], Color(BONUS_COLOR), true)
 
 		bonus_words_this_level += 1
 		_refresh_goal_summary()
@@ -876,3 +984,10 @@ func _update_status(message: String) -> void:
 	status_label.tooltip_text = "Game status: %s" % message
 	seeds_label.text = "🌰 %d Seeds   🌿 %d Remedy" % [int(GameState.data.get("seeds", 0)), int(GameState.data.get("remedy_charges", 0))]
 	seeds_label.tooltip_text = "Inventory: %d seeds and %d garden remedies." % [int(GameState.data.get("seeds", 0)), int(GameState.data.get("remedy_charges", 0))]
+	if not bool(GameState.data.get("reduced_motion", false)):
+		status_label.pivot_offset = status_label.size * 0.5
+		status_label.modulate.a = 0.45
+		status_label.scale = Vector2(0.985, 0.985)
+		var tween := status_label.create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(status_label, "modulate:a", 1.0, 0.18)
+		tween.tween_property(status_label, "scale", Vector2.ONE, 0.18)

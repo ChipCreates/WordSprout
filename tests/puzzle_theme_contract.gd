@@ -45,8 +45,26 @@ func _ready() -> void:
 			for tier in range(1, 4):
 				var texture: AtlasTexture = screen.visual_theme.tiles.letter_texture(letter, float(tier))
 				assert(texture != null)
-				assert(texture.region.size == Vector2.ONE * 96 * tier)
-		assert(screen.board_frame.get_theme_stylebox("panel").bg_color == screen.visual_theme.surface_color)
+				if region.id == "glowing-grove":
+					assert(texture.atlas.resource_path.ends_with("letters-alt-%dx.png" % tier))
+					var alternate_scale := Vector2(texture.atlas.get_size()) / TileVisualSet.ALT_BASE_ATLAS_SIZE
+					assert(texture.region.size.is_equal_approx(TileVisualSet.ALT_BASE_CELL_SIZE * alternate_scale))
+				else:
+					assert(texture.region.size == Vector2.ONE * 96 * tier)
+		var board_surface := screen.board_frame.get_theme_stylebox("panel") as StyleBoxFlat
+		var word_list_surface := screen.get_node("Margin/Scroll/VBox/HBox/SidebarCard").get_theme_stylebox("panel") as StyleBoxFlat
+		assert(board_surface.bg_color.is_equal_approx(GlassBlur.PANEL_COLOR))
+		assert(board_surface.border_color.is_equal_approx(GlassBlur.BORDER_COLOR))
+		assert(word_list_surface.bg_color.is_equal_approx(GlassBlur.PANEL_COLOR))
+		assert(word_list_surface.border_color.is_equal_approx(GlassBlur.BORDER_COLOR))
+		assert(screen.board_frame.material is ShaderMaterial)
+		if shell != null:
+			var header_surface := shell.header.get_theme_stylebox("panel") as StyleBoxFlat
+			var sidebar_surface := shell.sidebar.get_theme_stylebox("panel") as StyleBoxFlat
+			assert(header_surface.bg_color.is_equal_approx(GlassBlur.PANEL_COLOR))
+			assert(sidebar_surface.bg_color.is_equal_approx(GlassBlur.PANEL_COLOR))
+			assert(header_surface.border_color.is_equal_approx(GlassBlur.BORDER_COLOR))
+			assert(sidebar_surface.border_color.is_equal_approx(GlassBlur.BORDER_COLOR))
 		for orientation in [Vector2(1280, 720), Vector2(720, 1280)]:
 			for tier in range(1, 4):
 				var path := PuzzleRegionTheme.background_path(screen.visual_theme, orientation, float(tier))
