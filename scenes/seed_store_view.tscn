@@ -1,6 +1,49 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/seed_store_view.gd" id="1_store"]
+
+[sub_resource type="StyleBoxFlat" id="StyleScroll"]
+bg_color = Color(0.02, 0.11, 0.08, 0.72)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleGrabber"]
+bg_color = Color(0.58, 0.68, 0.32, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.96, 0.78, 0.28, 0.9)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleGrabberHighlight"]
+bg_color = Color(0.72, 0.82, 0.4, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.9, 0.48, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleGrabberPressed"]
+bg_color = Color(0.84, 0.88, 0.5, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.94, 0.62, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [node name="SeedStoreView" type="Control"]
 layout_mode = 3
@@ -65,6 +108,12 @@ theme_override_colors/font_color = Color(0.96, 0.82, 0.42, 1)
 [node name="Scroll" type="ScrollContainer" parent="Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/scrollbar_v_separation = 12
+theme_override_constants/scrollbar_margin_right = -28
+theme_override_styles/scroll = SubResource("StyleScroll")
+theme_override_styles/grabber = SubResource("StyleGrabber")
+theme_override_styles/grabber_highlight = SubResource("StyleGrabberHighlight")
+theme_override_styles/grabber_pressed = SubResource("StyleGrabberPressed")
 
 [node name="Catalog" type="VBoxContainer" parent="Margin/VBox/Scroll"]
 size_flags_horizontal = 3
