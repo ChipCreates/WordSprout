@@ -5728,7 +5728,7 @@ editor_description = "Downstream water flow: edit Surface polygon, exported cont
 [node name="Surface" type="Polygon2D" parent="Slice04/Waterfall01"]
 texture_filter = 2
 material = SubResource("Material_29")
-polygon = PackedVector2Array(455.102917, 357.386139, 549.472083, 357.386139, 549.472083, 526.194059, 455.102917, 526.194059)
+polygon = PackedVector2Array(442.5, 172.5, 515, 172.5, 527.5, 215, 532.5, 260, 522.5, 295, 490, 305, 450, 302.5, 427.5, 285, 425, 245, 430, 205)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Slice04/Waterfall01"]
 libraries = {&"": SubResource("Library_29")}
@@ -5744,7 +5744,7 @@ editor_description = "Downstream water flow: edit Surface polygon, exported cont
 [node name="Surface" type="Polygon2D" parent="Slice04/Waterfall02"]
 texture_filter = 2
 material = SubResource("Material_30")
-polygon = PackedVector2Array(732.122083, 436.467327, 823.447083, 436.467327, 823.447083, 582.463366, 732.122083, 582.463366)
+polygon = PackedVector2Array(930, 265, 1025, 265, 1035, 300, 1030, 340, 1015, 375, 980, 380, 940, 375, 925, 340, 920, 300)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Slice04/Waterfall02"]
 libraries = {&"": SubResource("Library_30")}

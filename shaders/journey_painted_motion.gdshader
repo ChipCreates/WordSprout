@@ -74,11 +74,20 @@ void fragment() {
 		float swing = sin(phase * 6.283185 + flex * 0.65) * flex * flex;
 		moving = texture(TEXTURE, UV - sway_world * swing / world_size);
 	} else {
+		// Per-instance seed so neighboring sky-cloud regions never billow
+		// identically, plus a gentle UV warp so clouds roll rather than
+		// sliding as one rigid, unchanging shape.
+		float seed = fract(sin(dot(shape_bounds.xy, vec2(12.9898, 78.233))) * 43758.5453);
+		vec2 billow = vec2(
+			sin(UV.y * 5.2 + phase * 6.283185 + seed * 6.283185) * 0.012,
+			sin(UV.x * 4.1 - phase * 4.398 + seed * 4.0) * 0.006
+		);
+		vec2 warped_uv = UV + billow;
 		// Two overlapping drift passes conceal the wrap without reversing wind.
 		float second_phase = fract(phase + 0.5);
 		float first_weight = 1.0 - abs(phase * 2.0 - 1.0);
-		vec4 first = texture(TEXTURE, UV - drift_world * phase / world_size);
-		vec4 second = texture(TEXTURE, UV - drift_world * second_phase / world_size);
+		vec4 first = texture(TEXTURE, warped_uv - drift_world * phase / world_size);
+		vec4 second = texture(TEXTURE, warped_uv - drift_world * second_phase / world_size);
 		float sky = max(smoothstep(0.0, 0.08, base.b - base.g), smoothstep(0.55, 0.75, min(base.r, base.g)));
 		moving = mix(base, mix(second, first, first_weight), sky);
 	}
