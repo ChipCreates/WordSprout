@@ -4,7 +4,7 @@
 
 > Current rollout (September 14): all levels now require multiple games. The minimum is 3 for levels 1–5, 5 for 6–10, 10 for 11–20, 20 for 21–30, then 10 additional games per ten-level band. Authored stages meet the same minimum. Content unlocks require every required game; XP rank is independent. The puzzle header counts remaining games and loading resumes saved progress. Generated per-game difficulty and XP modifiers are capped so larger game counts do not inflate them without bound. Historical one-puzzle descriptions below describe the pre-redesign baseline.
 
-> Status: **approved**, with three decisions locked in (see the callouts marked "Decided" below). WP1–7 of the implementation sequence in §8 are done — see `PROGRESSION_REDESIGN_HANDOFF.md` in this same directory for exactly what's been built, verified, and what's next.
+> Status: **approved**, with three decisions locked in (see the callouts marked "Decided" below). WP1–10 of the implementation sequence in §8 are done — see `PROGRESSION_REDESIGN_HANDOFF.md` in this same directory for exactly what's been built, verified, and what's next.
 
 This is a research-and-design deliverable, not a build plan on its own — it answers the original "First Task" research questions in order, grounded in the actual Godot codebase.
 
@@ -177,7 +177,7 @@ Every new field above is a **top-level addition** to `GameState.data` (`xp`, `xp
 - Wiring XP-award calls into live event sites (WP6/WP7 — done).
 - The actual multi-game-per-stage flow in `puzzle_view.gd` (WP8 — done).
 - Retiring `BotanistRanks` (WP9 — done; runtime tuning remains).
-- New UI surfacing (WP10 — not started).
+- New UI surfacing (WP10 — done; runtime visual validation remains).
 - Authoring real `data/stages.json` content (WP11 — not started).
 - Grid-mechanic/"modifier" engineering — its own follow-up proposal once concrete modifiers are designed; nothing to build against yet.
 
@@ -194,7 +194,7 @@ Every new field above is a **top-level addition** to `GameState.data` (`xp`, `xp
 | WP7 | New presentation `kind`s + `presentation_celebration.gd` cases + `gameplay_contract.gd` update | **Done** | Yes — small | WP3/WP5 |
 | WP8 | Multi-game-per-stage flow in `puzzle_view.gd` + `LevelFlow` frontier-advance guard + `StageProgress` wiring | **Done** | Yes — sequencing, persistence, and frontier gating | WP4 |
 | WP9 | Retire `BotanistRanks`: migrate live consumers to `PlayerProgression`, then delete the legacy module | **Done** | Yes — rank display and promotion events | WP6 |
-| WP10 | UI surfacing (XP/rank display, per-stage mastery panel) | Not started | Yes — visual, follow the storybook language already established | WP6–WP9 |
+| WP10 | UI surfacing (XP/rank display, per-stage mastery panel) | **Done** | Yes — persistent sidebar and Play-tab progression surfaces | WP6–WP9 |
 | WP11 | Author `data/stages.json` for a first pilot batch (e.g. one milestone level per region) | Not started | Content only, never mandatory for the other ~124 levels | WP8 |
 
-See `PROGRESSION_REDESIGN_HANDOFF.md` for exactly what WP1–9 built, how it was verified, and what remains for content and release work.
+See `PROGRESSION_REDESIGN_HANDOFF.md` for exactly what WP1–10 built, how it was verified, and what remains for content and release work.

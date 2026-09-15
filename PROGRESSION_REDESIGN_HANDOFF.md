@@ -1,4 +1,4 @@
-# Progression redesign — handoff (WP1–9 complete)
+# Progression redesign — handoff (WP1–10 complete)
 
 Read `PROGRESSION_REDESIGN_PLAN.md` first for the full rationale. This doc is the practical "what's actually in the tree and how to keep going" companion — written for whoever (human or agent) picks this up next with no memory of the sessions that built it.
 
@@ -28,11 +28,12 @@ Read `PROGRESSION_REDESIGN_PLAN.md` first for the full rationale. This doc is th
 - **`BotanistRanks` has been retired.** The sidebar reads `PlayerProgression.get_rank()` and `get_rank_progress()`, while `LevelFlow.queue_xp_promotion()` owns rank-promotion events after XP is awarded. The old level-driven rank ceremony is no longer a competing live path.
 - **XP triggers rank-up celebrations.** `puzzle_view.gd` queues the promotion after applying the current game's XP award, before building the presentation sequence.
 - **`Stages`/`Mastery` are active in the puzzle flow.** The active game drives tuning and XP, `StageProgress` resumes the next required game, and `LevelFlow` gates frontier advancement until required games are complete.
-- **No UI shows XP, rank, or mastery anywhere** except the transient `"xp-award"` celebration toast. That's WP10.
+- **XP/rank UI is live in the persistent sidebar.** `context_sidebar.gd` reads `PlayerProgression` and displays the current rank, XP total, and rank progress; `main_shell.gd` refreshes it through the existing header refresh timer.
+- **Stage progress and mastery UI are live on the Play tab.** `puzzle_view.gd` displays required-game position, weighted mastery stars, and the claim-once mastery reward for authored multi-game stages.
 
 ## How to verify the current state
 
-1. Run the contract-test scene: `mcp__godot-mcp-toolkit__game_start` with `scene_path: "res://tests/gameplay_contract.tscn"`, then check the log (`debugger_get_log`) for `gameplay-contract: passed`. This is the fast, no-UI way to confirm nothing regressed.
+1. Run the contract-test scene: `mcp__godot-mcp-toolkit__game_start` with `scene_path: "res://tests/gameplay_contract.tscn"`, then check the log (`debugger_get_log`) for `gameplay-contract: passed`. This is the fast way to confirm progression and UI state contracts.
 2. Whole-project compile check: `mcp__godot-mcp-toolkit__lsp_project_diagnostics` — should report all scripts clean (74 at the time of writing; will grow as WP8+ adds files).
 3. Live playtest sanity check (what was actually done to confirm WP6/7 end-to-end): start `res://scenes/main_shell.tscn`, then from `execute_code` (runtime channel) call `get_node('/root/MainShell/Shell/VBox/Content/PuzzleView').call('_complete_level')` to force a completion without playing it out, and screenshot — you should see a distinct blue-accented "+N XP / N XP total" celebration card in the sequence, with the number matching `100 (base) + 8×bonus_words + 25 (if no hint) + 5×remedy_earned`, scaled by the level's region multiplier.
 
@@ -40,9 +41,9 @@ Read `PROGRESSION_REDESIGN_PLAN.md` first for the full rationale. This doc is th
 
 The Godot editor process hung completely (every single MCP toolkit call timed out, including a plain `editor_screenshot`) **twice** across the sessions that built this. Both times, the fix was: find the two `Godot_v4.7.2*` PIDs via `tasklist`, `taskkill //F` both, then `mcp__godot__launch_editor` fresh and wait ~10–15s before the next toolkit call. No work was ever lost — the project files on disk are unaffected by an editor hang. If a `script_check`/`game_start`/etc. call times out and a retry after a few seconds also times out, don't keep retrying — go straight to the kill-and-relaunch cycle.
 
-## Picking up after WP9
+## Picking up after WP10
 
-The multi-game flow and rank migration are now landed. Remaining work is content expansion, runtime XP pacing validation, save hardening, and release preparation.
+The multi-game flow, rank migration, and progression UI are now landed. Remaining work is content expansion, runtime XP pacing validation, save hardening, and release preparation.
 
 Completed in WP8/WP9:
 
@@ -51,7 +52,8 @@ Completed in WP8/WP9:
 - `LevelFlow` gates frontier advancement and stage rewards on required-game completion.
 - The Play tab displays stage progress and game position without changing the level-map navigation model.
 - Level 23 provides the authored multi-game pilot used by the contract tests.
+- The sidebar and Play tab surface the live XP/rank and stage/mastery state without changing level-map navigation.
 
-## Open design question after WP9
+## Open design question after WP10
 
 `PlayerProgression.RANKS` currently has 7 provisional ranks with placeholder XP thresholds (0/500/1500/3500/7000/13000/22000). Runtime playtesting is still required before release to validate pacing against actual XP-earning rates; no threshold changes should be made from static inspection alone.
