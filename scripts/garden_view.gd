@@ -261,9 +261,9 @@ func _build_plant_card(plant: Dictionary, growth: float, affliction: Variant, no
 		water_button.text = "Fully Bloomed ✨"
 		water_button.disabled = true
 	elif on_cooldown:
-		var hours := remaining_ms / 3600000
-		var minutes := (remaining_ms % 3600000) / 60000
-		var seconds := (remaining_ms % 60000) / 1000
+		var hours: int = int(remaining_ms / 3600000.0)
+		var minutes: int = int((remaining_ms % 3600000) / 60000.0)
+		var seconds: int = int((remaining_ms % 60000) / 1000.0)
 		water_button.text = "Water in %dh %dm %ds" % [hours, minutes, seconds]
 		water_button.disabled = true
 	else:

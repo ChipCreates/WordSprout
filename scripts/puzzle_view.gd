@@ -385,12 +385,9 @@ func _resize_board_for_viewport() -> void:
 func _apply_background_for_viewport() -> void:
 	if visual_theme != null:
 		var viewport_size := get_viewport_rect().size
-		var physical_size := Vector2(DisplayServer.window_get_size())
-		var pixel_scale := maxf(physical_size.x / maxf(viewport_size.x, 1.0), physical_size.y / maxf(viewport_size.y, 1.0))
 		var path := "res://assets/backgrounds/playing-portrait.webp" if viewport_size.x < viewport_size.y else "res://assets/backgrounds/playing-landscape.webp"
 		if background.texture == null or background.texture.resource_path != path:
 			background.texture = load(path) as Texture2D
-		var dark_mode := ThemeTokens.resolve_theme_name(str(GameState.data.get("theme_mode", "system"))) == "midnight"
 		background.modulate = Color(0.8, 0.8, 0.8, 1)
 
 func _apply_region_surfaces() -> void:
@@ -408,7 +405,6 @@ func _apply_region_surfaces() -> void:
 		region_theme.set_color("font_%s_color" % state, "Button", ink)
 	region_theme.set_color("font_color", "Button", ink)
 	theme = region_theme
-	var dark_mode := ThemeTokens.resolve_theme_name(str(GameState.data.get("theme_mode", "system"))) == "midnight"
 	for label in [category_label, seeds_label, status_label, stage_progress_label]:
 		label.modulate = Color.WHITE
 		label.add_theme_color_override("font_color", Color.WHITE if bool(GameState.data.get("high_contrast", false)) else Color("b8cfb3"))

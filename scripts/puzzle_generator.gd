@@ -133,15 +133,15 @@ static func _place_word(grid: Array, word: String, rng: RandomNumberGenerator, d
 	var candidates := []
 	var size: int = grid.size()
 	for configured_direction in difficulty.get("allowed_directions", DIRECTIONS):
-		var direction: Vector2i = configured_direction if configured_direction is Vector2i else Vector2i(int(configured_direction[0]), int(configured_direction[1]))
-		if not DIRECTIONS.has(direction):
+		var candidate_direction: Vector2i = configured_direction if configured_direction is Vector2i else Vector2i(int(configured_direction[0]), int(configured_direction[1]))
+		if not DIRECTIONS.has(candidate_direction):
 			continue
 		for row in range(size):
 			for col in range(size):
-				if _can_place(grid, word, row, col, direction, str(difficulty.get("board_shape", "rectangle"))):
+				if _can_place(grid, word, row, col, candidate_direction, str(difficulty.get("board_shape", "rectangle"))):
 					candidates.append({
-						"row": row, "col": col, "direction": direction,
-						"score": _overlap_score(grid, word, row, col, direction),
+						"row": row, "col": col, "direction": candidate_direction,
+						"score": _overlap_score(grid, word, row, col, candidate_direction),
 					})
 	if candidates.is_empty():
 		return null
@@ -152,10 +152,10 @@ static func _place_word(grid: Array, word: String, rng: RandomNumberGenerator, d
 	var top_score: float = candidates[0]["preference_score"]
 	var preferred: Array = candidates.filter(func(c): return c["preference_score"] >= top_score - 0.75)
 	var selected: Dictionary = preferred[rng.randi_range(0, preferred.size() - 1)]
-	var direction: Vector2i = selected["direction"]
+	var selected_direction: Vector2i = selected["direction"]
 	for i in range(word.length()):
-		grid[selected["row"] + i * direction.y][selected["col"] + i * direction.x] = word[i]
-	return { "row": selected["row"], "col": selected["col"], "dc": direction.x, "dr": direction.y }
+		grid[selected["row"] + i * selected_direction.y][selected["col"] + i * selected_direction.x] = word[i]
+	return { "row": selected["row"], "col": selected["col"], "dc": selected_direction.x, "dr": selected_direction.y }
 
 static func _fill_grid(grid: Array, words: Array, rng: RandomNumberGenerator, shape: String = "rectangle") -> void:
 	var size: int = grid.size()
