@@ -1,5 +1,7 @@
 extends Control
 
+signal store_requested
+
 ## Godot equivalent of the original WordSprout's src/components/GardenView.tsx:
 ## a gold-bordered "storybook" summary panel (seed/remedy counts, a bloom
 ## progress meter, a conservatory shelf of owned-plant tokens, and My Flora/
@@ -67,7 +69,7 @@ func _set_filter(filter: String) -> void:
 	_rebuild_plant_grid()
 
 func _on_store_pressed() -> void:
-	_update_header("🛒 Seed Store isn't built yet.")
+	store_requested.emit()
 
 func _rebuild() -> void:
 	_update_header("")

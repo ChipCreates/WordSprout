@@ -1,4 +1,4 @@
-# Progression redesign — handoff (WP1–11 complete)
+# Progression redesign — handoff (WP1–12 complete)
 
 Read `PROGRESSION_REDESIGN_PLAN.md` first for the full rationale. This doc is the practical "what's actually in the tree and how to keep going" companion — written for whoever (human or agent) picks this up next with no memory of the sessions that built it.
 
@@ -10,6 +10,7 @@ Read `PROGRESSION_REDESIGN_PLAN.md` first for the full rationale. This doc is th
 - `scripts/mastery.gd` — `Mastery`: weighted 0–5 star scoring and claim-once rewards, wired into the puzzle screen.
 - `data/stages.json` — sparse authored content with a level-23 two-game pilot; missing levels receive synthesized progression-band games.
 - `data/stages.json` — sparse authored content with one two-game pilot in each campaign region plus the level-23 integration pilot; missing levels receive synthesized progression-band games.
+- `scenes/seed_store_view.tscn` / `scripts/seed_store_view.gd` — live Seed Store utility opened from the header seed balance and Garden action; purchases plant seeds, power-up charges, themes, and the Golden Crest through `GameState`.
 
 **Edited files:**
 - `autoload/game_state.gd` — added `_notification()` handling `NOTIFICATION_WM_CLOSE_REQUEST`/`NOTIFICATION_APPLICATION_PAUSED` to call `save_data()` (previously **never called during gameplay at all** — this was a pre-existing bug, not something the redesign introduced). Added three new `default_data()` fields: `xp` (int, 0), `xp_granted_discovery_ids` (Array, empty), `stage_progress` (Dictionary, empty).
@@ -44,9 +45,9 @@ The Godot editor process hung completely (every single MCP toolkit call timed ou
 
 ## Picking up after WP11
 
-The multi-game flow, rank migration, progression UI, first content pilot, and progression save hardening are now landed. Remaining work is optional content expansion, runtime XP pacing validation, and release preparation.
+The multi-game flow, rank migration, progression UI, first content pilot, progression save hardening, and Seed Store are now landed. Remaining work is optional content expansion, runtime XP pacing validation, and release preparation.
 
-Completed in WP8–WP11:
+Completed in WP8–WP12:
 
 - Active stage games are loaded and apply word-source, difficulty, modifier, theme, XP, and mastery metadata.
 - `GameState` persists completed game indices and resumes the next required game.
@@ -56,6 +57,7 @@ Completed in WP8–WP11:
 - Levels 10, 25, 35, 45, 60, and 80 provide one authored two-game pilot per campaign region; synthesized games still fill each region’s required-game floor.
 - The sidebar and Play tab surface the live XP/rank and stage/mastery state without changing level-map navigation.
 - Progression save fields are type-normalized on load and before writes; write failures are surfaced instead of being silently ignored.
+- The Seed Store smoke test opened the live utility view with the current seed balance and catalog; its runtime log contained no errors.
 
 ## Open design question after WP11
 

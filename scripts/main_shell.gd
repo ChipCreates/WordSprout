@@ -59,6 +59,7 @@ var nav_buttons: Dictionary = {}
 var active_tab: String = "play"
 var settings_view: Control
 var help_view: Control
+var store_view: SeedStoreView
 
 func _ready() -> void:
 	seed_pill.add_to_group("onboarding_anchor_seeds")
@@ -87,6 +88,14 @@ func _ready() -> void:
 	settings_view.visible = false
 	content_container.add_child(settings_view)
 	header_settings_button.pressed.connect(_select_settings)
+
+	store_view = load("res://scenes/seed_store_view.tscn").instantiate()
+	store_view.visible = false
+	content_container.add_child(store_view)
+	store_view.back_requested.connect(_select_tab.bind("play"))
+	seed_pill.gui_input.connect(_on_seed_pill_input)
+	if tab_instances["garden"].has_signal("store_requested"):
+		tab_instances["garden"].store_requested.connect(_select_store)
 
 	help_view = load("res://scenes/help_view.tscn").instantiate()
 	help_view.visible = false
@@ -251,6 +260,23 @@ func _select_settings() -> void:
 	lock_status_label.hide()
 	sidebar.set_active_tab("")
 	AudioManager.play_event("navigation")
+
+func _select_store() -> void:
+	for id in TAB_ORDER:
+		tab_instances[id].visible = false
+		nav_buttons[id].button_pressed = false
+	settings_view.visible = false
+	help_view.visible = false
+	store_view.visible = true
+	lock_status_label.text = ""
+	lock_status_label.hide()
+	sidebar.set_active_tab("")
+	store_view._rebuild()
+	AudioManager.play_event("navigation")
+
+func _on_seed_pill_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_select_store()
 
 func _select_help() -> void:
 	for id in TAB_ORDER:
