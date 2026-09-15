@@ -19,6 +19,7 @@ func _run() -> void:
 	_test_progression_modules_contract()
 	_test_garden_discovery_xp_contract()
 	_test_powerups_contract()
+	_test_reward_intensity_contract()
 	await _test_puzzle_refresh()
 	_test_journey_scenery_contract()
 	_test_journey_resolution_contract()
@@ -49,6 +50,19 @@ func _test_powerups_contract() -> void:
 	_check(not rejected["purchased"] and rejected["seeds"] == 99, "powerup purchase should reject insufficient seeds")
 	var invalid := Powerups.purchase_charge(1000, empty, "unknown")
 	_check(not invalid["purchased"], "unknown powerup ids should be rejected")
+
+func _test_reward_intensity_contract() -> void:
+	var achievement_ids: Array = []
+	for achievement in Achievements.get_achievements():
+		var intensity := RewardIntensity.get_achievement_intensity(achievement)
+		_check(RewardIntensity.LEVELS.has(intensity), "every achievement must resolve to a reward intensity")
+		achievement_ids.append(achievement["id"])
+	_check(achievement_ids.size() == 28, "achievement intensity coverage should include the complete catalog")
+	var xp_presentation := RewardIntensity.get_event_presentation({"kind": "xp-award"})
+	_check(xp_presentation["intensity"] == "routine" and xp_presentation["particle_amount"] == 0, "XP awards should remain lightweight")
+	var milestone_presentation := RewardIntensity.get_event_presentation({"kind": "milestone", "level": 100})
+	_check(milestone_presentation["intensity"] == "major" and milestone_presentation["particle_amount"] > 0, "milestones should use a substantial celebration")
+	_check(RewardIntensity.duration_seconds({"kind": "reward-summary"}) > 0.0, "every presentation event should have a duration")
 
 func _test_unlisted_bonus_words() -> void:
 	GameState.data = GameState.default_data()

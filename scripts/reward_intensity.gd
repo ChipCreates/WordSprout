@@ -51,6 +51,24 @@ const TIER_TO_INTENSITY := {
 	"bronze": "small", "silver": "medium", "gold": "major", "exceptional": "exceptional",
 }
 
+const EVENT_INTENSITY := {
+	"level-complete": "medium",
+	"rank-promotion": "major",
+	"milestone": "major",
+	"region-transition": "major",
+	"rare-word": "small",
+	"xp-award": "routine",
+	"reward-summary": "small",
+}
+
+const PARTICLE_AMOUNTS := {
+	"none": 0,
+	"subtle": 8,
+	"moderate": 16,
+	"full": 28,
+	"maximal": 40,
+}
+
 ## Every achievement that predates the family/tier system, classified
 ## individually since they have no shared tier to fall back on.
 const LEGACY_ACHIEVEMENT_INTENSITY := {
@@ -80,3 +98,24 @@ static func get_achievement_intensity(achievement: Dictionary) -> String:
 		return LEGACY_ACHIEVEMENT_INTENSITY[achievement_id]
 	assert(false, "get_achievement_intensity: \"%s\" has no tier and no legacy mapping -- add it to LEGACY_ACHIEVEMENT_INTENSITY." % achievement_id)
 	return "routine"
+
+static func get_event_intensity(event: Dictionary) -> String:
+	var kind := str(event.get("kind", ""))
+	if kind == "achievement":
+		return get_achievement_intensity(event.get("achievement", {}))
+	return str(EVENT_INTENSITY.get(kind, "routine"))
+
+static func get_presentation(intensity: String) -> Dictionary:
+	var resolved := intensity if REWARD_PRESENTATION.has(intensity) else "routine"
+	var presentation: Dictionary = REWARD_PRESENTATION[resolved].duplicate(true)
+	presentation["intensity"] = resolved
+	presentation["particle_amount"] = int(PARTICLE_AMOUNTS.get(presentation["particle_intensity"], 0))
+	return presentation
+
+static func get_event_presentation(event: Dictionary) -> Dictionary:
+	return get_presentation(get_event_intensity(event))
+
+static func duration_seconds(event: Dictionary) -> float:
+	var presentation := get_event_presentation(event)
+	var duration_ms_key := "mobile_duration_ms" if OS.has_feature("mobile") else "desktop_duration_ms"
+	return float(presentation[duration_ms_key]) / 1000.0

@@ -12,9 +12,18 @@ const ACHIEVEMENT_TOAST_SCENE := preload("res://scenes/presentation/achievement_
 var _pending_achievements: Array = []
 var _pending_rare_words: Array = []
 var _sequence_active := false
+var _scrim: ColorRect
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scrim = ColorRect.new()
+	_scrim.name = "RewardScrim"
+	_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scrim.color = Color(0.02, 0.04, 0.03, 0.42)
+	_scrim.visible = false
+	_scrim.z_index = -1
+	add_child(_scrim)
 	PresentationBus.event_emitted.connect(_on_presentation_event)
 
 func _on_presentation_event(event_name: String, payload: Dictionary) -> void:
@@ -54,40 +63,48 @@ func _run_sequence(events: Array) -> void:
 
 func _present_event(event: Dictionary) -> void:
 	var kind := str(event.get("kind", ""))
+	var presentation := RewardIntensity.get_event_presentation(event)
 	var card: Control = _scene_for_event(kind).instantiate()
 	if kind == "achievement":
 		$CornerAnchor.add_child(card)
 	else:
 		$Center.add_child(card)
+	var audio_enabled: bool = str(presentation.get("audio_cue", "none")) != "none"
 	match kind:
 		"level-complete":
-			AudioManager.play_event("level-complete")
-			AudioManager.play_signature("level-complete")
+			if audio_enabled:
+				AudioManager.play_event("level-complete")
+				AudioManager.play_signature("level-complete")
 		"rank-promotion":
-			AudioManager.play_event("rank-up")
+			if audio_enabled:
+				AudioManager.play_event("rank-up")
 			Haptics.pulse("promotion")
 		"region-transition":
 			if str(event.get("transition", "")) == "completion":
-				AudioManager.play_event("region-complete")
-				AudioManager.play_signature("region-complete")
+				if audio_enabled:
+					AudioManager.play_event("region-complete")
+					AudioManager.play_signature("region-complete")
 				Haptics.pulse("region_transition")
 		"achievement":
-			AudioManager.play_event("achievement-unlocked")
+			if audio_enabled:
+				AudioManager.play_event("achievement-unlocked")
 			Haptics.pulse("achievement")
 		"rare-word":
-			AudioManager.play_event("bonus-found")
-		"reward-summary":
-			if int(event.get("bonus_words", 0)) > 0:
+			if audio_enabled:
 				AudioManager.play_event("bonus-found")
-	var duration := 2.4
-	if kind == "level-complete":
-		duration = 2.8
-	elif kind == "achievement":
-		duration = 6.0
-	card.present(event, duration)
+		"reward-summary":
+			if audio_enabled and int(event.get("bonus_words", 0)) > 0:
+				AudioManager.play_event("bonus-found")
+	_set_scrim(bool(presentation["scrim"].get("mobile" if OS.has_feature("mobile") else "desktop", false)))
+	card.present(event, RewardIntensity.duration_seconds(event), presentation)
 	await card.finished
+	_set_scrim(false)
 	LevelFlow.dismiss_presentation_event(event)
 	card.queue_free()
+
+func _set_scrim(visible_state: bool) -> void:
+	if _scrim != null:
+		_scrim.visible = visible_state and not bool(GameState.data.get("reduced_motion", false))
 
 func _scene_for_event(kind: String) -> PackedScene:
 	match kind:
@@ -101,6 +118,8 @@ func _scene_for_event(kind: String) -> PackedScene:
 			return ACHIEVEMENT_TOAST_SCENE
 		"rare-word":
 			return RARE_WORD_SCENE
+		"xp-award":
+			return REWARD_SUMMARY_SCENE
 		"reward-summary":
 			return REWARD_SUMMARY_SCENE
 	return LEVEL_COMPLETE_SCENE

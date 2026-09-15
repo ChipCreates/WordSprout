@@ -10,8 +10,9 @@ signal finished
 @onready var accent: ColorRect = $CardBody/Accent
 
 var _finished := false
+var _particles: GPUParticles2D
 
-func present(event: Dictionary, duration: float = 2.4) -> void:
+func present(event: Dictionary, duration: float = 2.4, presentation: Dictionary = {}) -> void:
 	_finished = false
 	if bool(GameState.data.get("no_timers", false)):
 		duration = 0.0
@@ -20,6 +21,7 @@ func present(event: Dictionary, duration: float = 2.4) -> void:
 	detail_label.text = copy["detail"]
 	badge_label.text = _badge_for_kind(str(event.get("kind", "")))
 	accent.color = _accent_for_kind(str(event.get("kind", "")))
+	_apply_presentation(presentation, str(event.get("kind", "")))
 	title_label.add_theme_font_size_override("font_size", 32 if bool(GameState.data.get("large_text", false)) else 26)
 	detail_label.add_theme_font_size_override("font_size", 22 if bool(GameState.data.get("large_text", false)) else 16)
 	if bool(GameState.data.get("reading_friendly_text", false)):
@@ -34,6 +36,35 @@ func present(event: Dictionary, duration: float = 2.4) -> void:
 	tween.tween_interval(duration)
 	tween.tween_property(self, "modulate", Color(1, 1, 1, 0), 0.22)
 	tween.tween_callback(_finish)
+
+func _apply_presentation(presentation: Dictionary, kind: String) -> void:
+	if _particles != null:
+		_particles.queue_free()
+		_particles = null
+	var particle_amount := int(presentation.get("particle_amount", 0))
+	if particle_amount <= 0 or not bool(GameState.data.get("particles_enabled", true)):
+		return
+	_particles = GPUParticles2D.new()
+	_particles.name = "RewardParticles"
+	_particles.position = size * 0.5
+	_particles.amount = particle_amount
+	_particles.lifetime = 0.7
+	_particles.one_shot = true
+	_particles.explosiveness = 0.9
+	var material := ParticleProcessMaterial.new()
+	material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	material.emission_sphere_radius = 8.0
+	material.direction = Vector3(0, -1, 0)
+	material.spread = 180.0
+	material.initial_velocity_min = 18.0
+	material.initial_velocity_max = 42.0
+	material.gravity = Vector3(0, 36, 0)
+	material.scale_min = 0.45
+	material.scale_max = 1.0
+	material.color = _accent_for_kind(kind)
+	_particles.process_material = material
+	add_child(_particles)
+	_particles.restart()
 
 func _badge_for_kind(kind: String) -> String:
 	match kind:
