@@ -18,6 +18,7 @@ func _run() -> void:
 	_test_progression_schema_contract()
 	_test_progression_modules_contract()
 	_test_garden_discovery_xp_contract()
+	_test_powerups_contract()
 	await _test_puzzle_refresh()
 	_test_journey_scenery_contract()
 	_test_journey_resolution_contract()
@@ -36,6 +37,18 @@ func _run() -> void:
 func _check(condition: bool, message: String) -> void:
 	if not condition:
 		_failures.append(message)
+
+func _test_powerups_contract() -> void:
+	var empty := Powerups.default_inventory()
+	_check(empty.size() == 6 and empty["lumina-cyclone"] == 0, "powerup inventory should include all six tools")
+	var purchased := Powerups.purchase_charge(100, empty, "lumina-cyclone")
+	_check(purchased["purchased"] and purchased["seeds"] == 0 and purchased["inventory"]["lumina-cyclone"] == 1, "powerup purchase should spend seeds and add one charge")
+	var consumed := Powerups.consume_charge(purchased["inventory"], "lumina-cyclone")
+	_check(consumed["consumed"] and consumed["inventory"]["lumina-cyclone"] == 0, "powerup consumption should remove one charge")
+	var rejected := Powerups.purchase_charge(99, empty, "lumina-cyclone")
+	_check(not rejected["purchased"] and rejected["seeds"] == 99, "powerup purchase should reject insufficient seeds")
+	var invalid := Powerups.purchase_charge(1000, empty, "unknown")
+	_check(not invalid["purchased"], "unknown powerup ids should be rejected")
 
 func _test_unlisted_bonus_words() -> void:
 	GameState.data = GameState.default_data()

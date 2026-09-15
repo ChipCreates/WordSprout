@@ -15,6 +15,7 @@ var grid_size_hint := 0
 var _base_scale := Vector2.ONE
 var artwork: TextureRect
 var _found_tint := Color.TRANSPARENT
+var _powerup_tint := Color.TRANSPARENT
 
 ## Matches GameCanvas.tsx's letterScaleForGrid -- sparser boards get larger
 ## glyphs relative to their cell than dense ones.
@@ -72,11 +73,12 @@ func set_selected(selected: bool) -> void:
 	if visual_set == null:
 		return
 	var high_contrast := bool(GameState.data.get("high_contrast", false))
-	overlay.color = (Color(1, 1, 1, 0.42) if high_contrast else visual_set.selected_color) if selected else _found_tint
+	overlay.color = (Color(1, 1, 1, 0.42) if high_contrast else visual_set.selected_color) if selected else (_found_tint if _found_tint.a > 0.0 else _powerup_tint)
 	if selected:
 		play_pressed()
 
 func set_found(color: Color, word: String = "") -> void:
+	_powerup_tint = Color.TRANSPARENT
 	_found_tint = Color(1, 1, 1, 0.16) if bool(GameState.data.get("high_contrast", false)) else Color(color, 0.12)
 	overlay.color = _found_tint
 	found_mark.visible = bool(GameState.data.get("color_blind_safe", false)) or bool(GameState.data.get("high_contrast", false))
@@ -158,6 +160,16 @@ func play_hint() -> void:
 	if visual_set == null or GameState.data.get("reduced_motion", false):
 		return
 	animation_player.play("hint")
+
+func show_powerup(color: Color, animation: String = "hint") -> void:
+	_powerup_tint = Color(color, 0.42)
+	overlay.color = _powerup_tint if _found_tint.a <= 0.0 else _found_tint
+	if not bool(GameState.data.get("reduced_motion", false)) and animation_player.has_animation(animation):
+		animation_player.play(animation)
+
+func clear_powerup() -> void:
+	_powerup_tint = Color.TRANSPARENT
+	overlay.color = _found_tint
 
 func play_locked() -> void:
 	if bool(GameState.data.get("reduced_motion", false)):

@@ -17,6 +17,9 @@ func pulse(style: String) -> void:
 		"bonus_word":
 			duration_ms = 28
 			amplitude = 0.5
+		"powerup_used":
+			duration_ms = 32
+			amplitude = 0.45
 		"level_complete":
 			duration_ms = 52
 			amplitude = 0.7

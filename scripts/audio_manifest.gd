@@ -11,7 +11,7 @@ const MANIFEST := {
 	"purchase": "interaction_purchase", "invalid": "interaction_invalid",
 	"selection-start": "puzzle_selection-start", "target-found": "puzzle_target-found",
 	"bonus-found": "puzzle_bonus-found", "duplicate": "puzzle_duplicate",
-	"hint-used": "puzzle_hint-used", "shuffle": "puzzle_shuffle",
+	"hint-used": "puzzle_hint-used", "powerup-used": "puzzle_hint-used", "shuffle": "puzzle_shuffle",
 	"level-complete": "progress_level-complete", "achievement-unlocked": "progress_achievement-unlocked",
 	"rank-up": "progress_rank-up", "region-complete": "progress_region-complete",
 	"watering": "garden_watering", "fertilizing": "garden_fertilizing",

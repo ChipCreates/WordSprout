@@ -3,9 +3,7 @@ extends RefCounted
 
 ## Ported from the original WordSprout's src/powerups.ts. 6 purchasable
 ## tactical powerups, their costs/descriptions, and charge-count inventory
-## helpers. Acquisition is purchase-only via Seeds -- activation logic
-## itself belongs to the puzzle screen (Phase 5), this module is
-## definitions + inventory bookkeeping only.
+## helpers. Charges are purchased with Seeds and consumed by the puzzle screen.
 
 const POWERUP_IDS: Array[String] = [
 	"single-letter-sprout", "lumina-cyclone", "super-root",
@@ -62,11 +60,15 @@ static func normalize_inventory(value: Variant) -> Dictionary:
 
 static func add_charge(inventory: Dictionary, powerup_id: String) -> Dictionary:
 	var next: Dictionary = inventory.duplicate()
+	if not POWERUP_DEFINITIONS.has(powerup_id):
+		return next
 	next[powerup_id] = int(inventory.get(powerup_id, 0)) + 1
 	return next
 
 ## Returns {"inventory": Dictionary, "consumed": bool}.
 static func consume_charge(inventory: Dictionary, powerup_id: String) -> Dictionary:
+	if not POWERUP_DEFINITIONS.has(powerup_id):
+		return { "inventory": inventory, "consumed": false }
 	if int(inventory.get(powerup_id, 0)) <= 0:
 		return { "inventory": inventory, "consumed": false }
 	var next: Dictionary = inventory.duplicate()
@@ -75,6 +77,8 @@ static func consume_charge(inventory: Dictionary, powerup_id: String) -> Diction
 
 ## Returns {"seeds": int, "inventory": Dictionary, "purchased": bool}.
 static func purchase_charge(seeds: int, inventory: Dictionary, powerup_id: String) -> Dictionary:
+	if not POWERUP_DEFINITIONS.has(powerup_id):
+		return { "seeds": seeds, "inventory": inventory, "purchased": false }
 	var cost: int = POWERUP_DEFINITIONS[powerup_id]["cost"]
 	if seeds < cost:
 		return { "seeds": seeds, "inventory": inventory, "purchased": false }

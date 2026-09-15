@@ -34,10 +34,8 @@ func _ready() -> void:
 		var button := _build_toolkit_button(definition)
 		toolkit_grid.add_child(button)
 		_toolkit_buttons[powerup_id] = button
+		button.pressed.connect(_on_toolkit_pressed.bind(powerup_id))
 	_hint_button = _toolkit_buttons["single-letter-sprout"]
-	_hint_button.pressed.connect(func():
-		if _play_instance:
-			_play_instance.activate_hint())
 	refresh_profile()
 	refresh_toolkit()
 	refresh_field_notes()
@@ -80,12 +78,29 @@ func refresh_toolkit() -> void:
 		var button: Button = _toolkit_buttons[powerup_id]
 		var count: int = int(inventory.get(powerup_id, 0))
 		var definition: Dictionary = Powerups.POWERUP_DEFINITIONS[powerup_id]
-		button.get_node("ArtColumn/Caption").text = "%s\n%s" % [definition["short_label"], "Free" if powerup_id == "single-letter-sprout" else "×%d" % count]
-	# Only the free first-letter hint is wired to real gameplay for now.
-	_hint_button.disabled = false
-	for powerup_id in _toolkit_buttons:
-		if powerup_id != "single-letter-sprout":
-			_toolkit_buttons[powerup_id].disabled = true
+		var is_hint := powerup_id == "single-letter-sprout"
+		var action_copy := "Free" if is_hint else ("Use ×%d" % count if count > 0 else "Buy %d" % int(definition["cost"]))
+		button.get_node("ArtColumn/Caption").text = "%s\n%s" % [definition["short_label"], action_copy]
+		button.tooltip_text = "%s. Click to %s." % [definition["description"], "use the free hint" if is_hint else ("activate a charge" if count > 0 else "purchase and activate one charge")]
+		button.disabled = false if is_hint else (count <= 0 and int(GameState.data.get("seeds", 0)) < int(definition["cost"]))
+
+func _on_toolkit_pressed(powerup_id: String) -> void:
+	if _play_instance == null:
+		return
+	if powerup_id == "single-letter-sprout":
+		_play_instance.activate_hint()
+		refresh_toolkit()
+		return
+	var inventory := Powerups.normalize_inventory(GameState.data.get("powerup_inventory"))
+	if int(inventory.get(powerup_id, 0)) <= 0:
+		var purchase := Powerups.purchase_charge(int(GameState.data.get("seeds", 0)), inventory, powerup_id)
+		if not bool(purchase["purchased"]):
+			return
+		GameState.data["seeds"] = purchase["seeds"]
+		GameState.data["powerup_inventory"] = purchase["inventory"]
+		GameState.save_data()
+	_play_instance.activate_powerup(powerup_id)
+	refresh_toolkit()
 
 func refresh_field_notes() -> void:
 	var state: Dictionary = GameState.data["field_notes_state"]

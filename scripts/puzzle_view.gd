@@ -12,9 +12,8 @@ extends Control
 ## CategoryLoader.validate_word) and isn't a target counts as a bonus find
 ## too -- not just the pre-placed candidates.
 ##
-## NOT YET WIRED: the remaining tactical powerup activation UI. The basic
-## target-path hint is available directly on this screen. Completion celebrations
-## are emitted as domain events and sequenced by PresentationLayer.
+## The tactical toolkit is wired through activate_powerup() below. The basic
+## target-path hint remains free; all other tools consume charges.
 
 @onready var background: TextureRect = $Background
 @onready var board_container: BoxContainer = $Margin/Scroll/VBox/HBox
@@ -53,6 +52,9 @@ var playing_game_index: int = 0
 var bonus_words_this_level: int = 0
 var remedy_earned_this_level: int = 0
 var hint_used_this_level: bool = false
+var reward_multiplier: int = 1
+var active_powerup_id := ""
+var active_powerup_cells: Array = []
 var level_complete: bool = false
 var visual_theme: VisualTheme
 var board_frame: PanelContainer
@@ -227,6 +229,9 @@ func _generate() -> void:
 	bonus_words_this_level = 0
 	remedy_earned_this_level = 0
 	hint_used_this_level = false
+	reward_multiplier = 1
+	active_powerup_id = ""
+	active_powerup_cells.clear()
 	level_complete = false
 	next_level_button.visible = false
 	hint_button.disabled = false
@@ -571,12 +576,10 @@ func _complete_level() -> void:
 	Haptics.pulse("level_complete")
 	AudioManager.play_event("level-complete")
 	AudioManager.play_signature("level-complete")
-	var result := LevelFlow.complete_level(playing_level, puzzle["category"], hint_used_this_level, bonus_words_this_level, 1, null, playing_game_index)
+	var result := LevelFlow.complete_level(playing_level, puzzle["category"], hint_used_this_level, bonus_words_this_level, reward_multiplier, null, playing_game_index)
 
 	# Progression redesign (player-XP layer): the challenge modifier comes
-	# from the level's Stage definition -- 1.0 for every level today, since
-	# no data/stages.json content has been authored yet, so this is a
-	# no-op until multi-game stages exist. Rank promotion is detected from the
+	# from the active Stage game definition. Rank promotion is detected from the
 	# XP delta here, after the award is applied, so the old level-driven
 	# BotanistRanks ceremony cannot compete with it.
 	var region_id := RegionTuning.region_id_for_level(playing_level)
@@ -663,7 +666,7 @@ func _on_next_level_pressed() -> void:
 	_generate()
 
 func _on_hint_pressed() -> void:
-	if board_view == null or level_complete:
+	if board_view == null or level_complete or hint_used_this_level:
 		return
 	for target in puzzle.get("target_words", []):
 		var word := str(target)
@@ -748,6 +751,111 @@ func load_level(level: int) -> void:
 ## Public entry points for the shell's ContextSidebar toolkit.
 func activate_hint() -> void:
 	_on_hint_pressed()
+
+func activate_powerup(powerup_id: String) -> bool:
+	if powerup_id == "single-letter-sprout":
+		_on_hint_pressed()
+		return true
+	if level_complete or board_view == null or not Powerups.POWERUP_DEFINITIONS.has(powerup_id):
+		return false
+	if powerup_id in ["super-root", "bioluminescent-compass"] and _first_unfound_target_path().is_empty():
+		_update_status("No unfound target is available for this tool.")
+		return false
+	if powerup_id == "flora-spectrometer" and _unfound_target_starts().is_empty():
+		_update_status("No unfound target starts are available for this tool.")
+		return false
+	if active_powerup_id == powerup_id:
+		_update_status("%s is already active." % Powerups.POWERUP_DEFINITIONS[powerup_id]["title"])
+		return false
+	var inventory := Powerups.normalize_inventory(GameState.data.get("powerup_inventory"))
+	var consumed := Powerups.consume_charge(inventory, powerup_id)
+	if not bool(consumed["consumed"]):
+		_update_status("No %s charges available." % Powerups.POWERUP_DEFINITIONS[powerup_id]["title"])
+		return false
+	GameState.data["powerup_inventory"] = consumed["inventory"]
+	GameState.data["powerups_used"] = int(GameState.data.get("powerups_used", 0)) + 1
+	GameState.record_field_note_event({ "kind": "powerup_used" })
+	active_powerup_id = powerup_id
+	match powerup_id:
+		"lumina-cyclone":
+			for word in puzzle.get("placements", {}):
+				var placement: Dictionary = puzzle["placements"][word]
+				placement["col"] = board_view.grid_size - 1 - int(placement.get("col", 0))
+				placement["row"] = board_view.grid_size - 1 - int(placement.get("row", 0))
+				placement["dc"] = -int(placement.get("dc", 0))
+				placement["dr"] = -int(placement.get("dr", 0))
+				puzzle["placements"][word] = placement
+			var rotated := board_view.rotate_board()
+			puzzle["grid"] = rotated["grid"]
+			for entry in rotated["found_paths"]:
+				found_words[str(entry["word"])] = str(entry["word"])
+			_update_status("Lumina Cyclone: the board has been reoriented.")
+			_clear_powerup_state()
+		"super-root":
+			var target_path := _first_unfound_target_path()
+			if target_path.is_empty():
+				_clear_powerup_state()
+				return false
+			_on_word_selected(_word_for_path(target_path), target_path)
+			_clear_powerup_state()
+		"bioluminescent-compass":
+			var compass_path := _first_unfound_target_path()
+			if compass_path.is_empty():
+				_clear_powerup_state()
+				return false
+			active_powerup_cells = compass_path.duplicate()
+			board_view.show_powerup_cells(active_powerup_cells, Color("7ee7ff"), "hint")
+			_update_status("Bioluminescent Compass: follow the cyan trail.")
+			_clear_powerup_later(4.0)
+		"flora-spectrometer":
+			active_powerup_cells = _unfound_target_starts()
+			board_view.show_powerup_cells(active_powerup_cells, Color("dca7ff"), "hint")
+			_update_status("Flora Spectrometer: starting cells are highlighted.")
+			_clear_powerup_later(4.0)
+		"nitrogen-booster":
+			reward_multiplier = 2
+			_update_status("Nitrogen Booster active: double Seeds on completion.")
+		"_":
+			_clear_powerup_state()
+			return false
+	AudioManager.play_event("powerup-used")
+	Haptics.pulse("powerup_used")
+	GameState.save_data()
+	return true
+
+func _first_unfound_target_path() -> Array:
+	for target in puzzle.get("target_words", []):
+		var word := str(target)
+		if not found_words.has(word):
+			var path := _path_for_word(word)
+			if not path.is_empty():
+				return path
+	return []
+
+func _unfound_target_starts() -> Array:
+	var starts: Array = []
+	for target in puzzle.get("target_words", []):
+		var word := str(target)
+		if not found_words.has(word):
+			var path := _path_for_word(word)
+			if not path.is_empty():
+				starts.append(path.front())
+	return starts
+
+func _word_for_path(path: Array) -> String:
+	var word := ""
+	for cell in path:
+		word += str(puzzle["grid"][cell.y][cell.x])
+	return word
+
+func _clear_powerup_later(seconds: float) -> void:
+	get_tree().create_timer(seconds).timeout.connect(_clear_powerup_state, CONNECT_ONE_SHOT)
+
+func _clear_powerup_state() -> void:
+	if board_view != null and not active_powerup_cells.is_empty():
+		board_view.clear_powerup_cells(active_powerup_cells)
+	active_powerup_cells.clear()
+	active_powerup_id = ""
 
 func restart() -> void:
 	_generate()

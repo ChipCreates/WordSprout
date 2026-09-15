@@ -92,6 +92,41 @@ func show_hint(path: Array) -> void:
 		if tile != null:
 			tile.play_hint()
 
+func show_powerup_cells(cells: Array, color: Color, animation: String = "hint") -> void:
+	for cell in cells:
+		var tile: BoardTile = _tiles.get(cell)
+		if tile != null:
+			tile.show_powerup(color, animation)
+
+func clear_powerup_cells(cells: Array) -> void:
+	for cell in cells:
+		var tile: BoardTile = _tiles.get(cell)
+		if tile != null:
+			tile.clear_powerup()
+
+## Rotates the board 180 degrees. Every placed word remains valid, while the
+## player receives a genuine board reorientation and found paths are retained.
+## Returns transformed found paths for PuzzleView state synchronization.
+func rotate_board() -> Dictionary:
+	var old_grid := grid.duplicate(true)
+	var old_found := found_paths.duplicate(true)
+	var next_grid: Array = []
+	for row in range(grid_size):
+		var next_row: Array = []
+		for col in range(grid_size):
+			next_row.append(old_grid[grid_size - 1 - row][grid_size - 1 - col])
+		next_grid.append(next_row)
+	var transformed_found: Array = []
+	for entry in old_found:
+		var path: Array = []
+		for cell in entry["cells"]:
+			path.append(Vector2i(grid_size - 1 - cell.x, grid_size - 1 - cell.y))
+		transformed_found.append({"word": entry["word"], "cells": path, "color": entry["color"]})
+	setup(next_grid, _visual_set)
+	for entry in transformed_found:
+		add_found_path(entry["word"], entry["cells"], entry["color"])
+	return {"grid": next_grid, "found_paths": transformed_found}
+
 func _cell_at(local_pos: Vector2) -> Vector2i:
 	return Vector2i(int(floor(local_pos.x / cell_size)), int(floor(local_pos.y / cell_size)))
 
