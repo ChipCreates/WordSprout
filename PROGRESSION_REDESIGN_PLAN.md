@@ -178,7 +178,7 @@ Every new field above is a **top-level addition** to `GameState.data` (`xp`, `xp
 - The actual multi-game-per-stage flow in `puzzle_view.gd` (WP8 — done).
 - Retiring `BotanistRanks` (WP9 — done; runtime tuning remains).
 - New UI surfacing (WP10 — done; runtime visual validation remains).
-- Authoring real `data/stages.json` content (WP11 — not started).
+- Authoring real `data/stages.json` content (WP11 — done for the six-region pilot batch; further content remains optional).
 - Grid-mechanic/"modifier" engineering — its own follow-up proposal once concrete modifiers are designed; nothing to build against yet.
 
 ## 8. Implementation sequence (small, reviewable work packages)
@@ -195,6 +195,6 @@ Every new field above is a **top-level addition** to `GameState.data` (`xp`, `xp
 | WP8 | Multi-game-per-stage flow in `puzzle_view.gd` + `LevelFlow` frontier-advance guard + `StageProgress` wiring | **Done** | Yes — sequencing, persistence, and frontier gating | WP4 |
 | WP9 | Retire `BotanistRanks`: migrate live consumers to `PlayerProgression`, then delete the legacy module | **Done** | Yes — rank display and promotion events | WP6 |
 | WP10 | UI surfacing (XP/rank display, per-stage mastery panel) | **Done** | Yes — persistent sidebar and Play-tab progression surfaces | WP6–WP9 |
-| WP11 | Author `data/stages.json` for a first pilot batch (e.g. one milestone level per region) | Not started | Content only, never mandatory for the other ~124 levels | WP8 |
+| WP11 | Author `data/stages.json` for a first pilot batch (one milestone level per region) | **Done** | Content only, never mandatory for the other levels | WP8 |
 
 See `PROGRESSION_REDESIGN_HANDOFF.md` for exactly what WP1–10 built, how it was verified, and what remains for content and release work.

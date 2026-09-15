@@ -350,6 +350,12 @@ func _test_progression_modules_contract() -> void:
 	_check(pilot_stage["games"].size() == 20, "pilot stage should preserve authored games and meet the progression floor")
 	_check(pilot_stage["games"][0]["word_source"]["category_name"] == "Nature", "pilot game one should use its authored category")
 	_check(pilot_stage["games"][1]["xp_multiplier"] == 1.25, "pilot game two should use its authored XP modifier")
+	var authored_pilots := {10: "glowing-grove", 25: "sunlit-falls", 35: "crystal-conservatory", 45: "mosswood-hollows", 60: "cloudreach-summit", 80: "verdant-beyond"}
+	for level in authored_pilots:
+		var authored_stage := Stages.get_stage(level)
+		_check(authored_stage["games"].size() == Stages.required_game_count_for_level(level), "authored pilot level %d should still meet its progression floor" % level)
+		_check(authored_stage["games"][0]["visual_theme_key"] == authored_pilots[level], "authored pilot level %d should select its region theme" % level)
+		_check(authored_stage["games"][1]["word_source"]["category_name"] == "Gardening", "authored pilot level %d should provide a second category" % level)
 	var base_tuning := RegionTuning.get_region_puzzle_difficulty(23, "standard")
 	var tuned_game := {"difficulty_override": {"grid_size_delta": 1}, "modifier": {"difficulty_bias": {"diagonal_probability_delta": 0.1}}}
 	var tuned := Stages.apply_game_tuning(base_tuning, tuned_game)

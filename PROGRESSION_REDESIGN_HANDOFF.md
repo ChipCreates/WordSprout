@@ -1,4 +1,4 @@
-# Progression redesign — handoff (WP1–10 complete)
+# Progression redesign — handoff (WP1–11 complete)
 
 Read `PROGRESSION_REDESIGN_PLAN.md` first for the full rationale. This doc is the practical "what's actually in the tree and how to keep going" companion — written for whoever (human or agent) picks this up next with no memory of the sessions that built it.
 
@@ -9,6 +9,7 @@ Read `PROGRESSION_REDESIGN_PLAN.md` first for the full rationale. This doc is th
 - `scripts/stages.gd` — `Stages`: authored/default stage synthesis, required-game gating, and per-game tuning resolution.
 - `scripts/mastery.gd` — `Mastery`: weighted 0–5 star scoring and claim-once rewards, wired into the puzzle screen.
 - `data/stages.json` — sparse authored content with a level-23 two-game pilot; missing levels receive synthesized progression-band games.
+- `data/stages.json` — sparse authored content with one two-game pilot in each campaign region plus the level-23 integration pilot; missing levels receive synthesized progression-band games.
 
 **Edited files:**
 - `autoload/game_state.gd` — added `_notification()` handling `NOTIFICATION_WM_CLOSE_REQUEST`/`NOTIFICATION_APPLICATION_PAUSED` to call `save_data()` (previously **never called during gameplay at all** — this was a pre-existing bug, not something the redesign introduced). Added three new `default_data()` fields: `xp` (int, 0), `xp_granted_discovery_ids` (Array, empty), `stage_progress` (Dictionary, empty).
@@ -43,7 +44,7 @@ The Godot editor process hung completely (every single MCP toolkit call timed ou
 
 ## Picking up after WP10
 
-The multi-game flow, rank migration, and progression UI are now landed. Remaining work is content expansion, runtime XP pacing validation, save hardening, and release preparation.
+The multi-game flow, rank migration, progression UI, and first content pilot are now landed. Remaining work is optional content expansion, runtime XP pacing validation, save hardening, and release preparation.
 
 Completed in WP8/WP9:
 
@@ -52,6 +53,7 @@ Completed in WP8/WP9:
 - `LevelFlow` gates frontier advancement and stage rewards on required-game completion.
 - The Play tab displays stage progress and game position without changing the level-map navigation model.
 - Level 23 provides the authored multi-game pilot used by the contract tests.
+- Levels 10, 25, 35, 45, 60, and 80 provide one authored two-game pilot per campaign region; synthesized games still fill each region’s required-game floor.
 - The sidebar and Play tab surface the live XP/rank and stage/mastery state without changing level-map navigation.
 
 ## Open design question after WP10
