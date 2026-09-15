@@ -13,7 +13,7 @@ const FRAME_TEXTURE := preload("res://assets/achievements/botanical-banner-frame
 @onready var all_button: Button = $Margin/VBox/SummaryPanel/SummaryColumn/FilterRow/AllButton
 @onready var unlocked_button: Button = $Margin/VBox/SummaryPanel/SummaryColumn/FilterRow/UnlockedButton
 @onready var locked_button: Button = $Margin/VBox/SummaryPanel/SummaryColumn/FilterRow/LockedButton
-@onready var achievement_grid: HFlowContainer = $Margin/VBox/ScrollContainer/AchievementGrid
+@onready var achievement_grid: GridContainer = $Margin/VBox/ScrollContainer/AchievementGrid
 
 const CARD_WIDTH := 380.0
 
@@ -32,7 +32,15 @@ func _ready() -> void:
 	unlocked_button.pressed.connect(func(): _set_filter("unlocked"))
 	locked_button.pressed.connect(func(): _set_filter("locked"))
 	$Margin/VBox/SummaryPanel.add_theme_stylebox_override("panel", StorybookStyle.summary_panel())
+	achievement_grid.resized.connect(_refresh_grid_columns)
 	_rebuild()
+
+func _refresh_grid_columns() -> void:
+	var available_width := achievement_grid.size.x
+	if available_width <= 0.0:
+		return
+	var columns := clampi(int(floor((available_width + 16.0) / (CARD_WIDTH + 16.0))), 1, 4)
+	achievement_grid.columns = columns
 
 func _set_filter(filter: String) -> void:
 	_filter = filter
@@ -72,6 +80,7 @@ func _rebuild() -> void:
 func _build_card(achievement: Dictionary, is_unlocked: bool, progress: float, max_progress: float) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(CARD_WIDTH, 0)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.add_theme_stylebox_override("panel", StorybookStyle.card())
 	card.modulate = Color(1, 1, 1, 1) if is_unlocked else Color(1, 1, 1, 0.7)
 

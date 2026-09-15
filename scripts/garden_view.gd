@@ -22,7 +22,7 @@ signal store_requested
 @onready var water_all_button: Button = $Margin/VBox/SummaryPanel/SummaryColumn/ActionRow/WaterAllButton
 @onready var store_button: Button = $Margin/VBox/SummaryPanel/SummaryColumn/ActionRow/StoreButton
 @onready var status_label: Label = $Margin/VBox/StatusLabel
-@onready var plant_grid: HFlowContainer = $Margin/VBox/ScrollContainer/PlantGrid
+@onready var plant_grid: GridContainer = $Margin/VBox/ScrollContainer/PlantGrid
 
 const CARD_WIDTH := 420.0
 const SHELF_TOKEN_SIZE := 40.0
@@ -48,6 +48,7 @@ func _ready() -> void:
 	water_all_button.pressed.connect(_on_water_all_pressed)
 	water_all_button.tooltip_text = "Water every plant that is ready."
 	store_button.pressed.connect(_on_store_pressed)
+	plant_grid.resized.connect(_refresh_grid_columns)
 
 	_cooldown_timer = Timer.new()
 	_cooldown_timer.wait_time = 1.0
@@ -57,6 +58,13 @@ func _ready() -> void:
 	_on_visibility_changed()
 
 	_rebuild()
+
+func _refresh_grid_columns() -> void:
+	var available_width := plant_grid.size.x
+	if available_width <= 0.0:
+		return
+	var columns := clampi(int(floor((available_width + 16.0) / (CARD_WIDTH + 16.0))), 1, 4)
+	plant_grid.columns = columns
 
 func _on_visibility_changed() -> void:
 	if is_visible_in_tree():
@@ -162,6 +170,7 @@ func _build_plant_card(plant: Dictionary, growth: float, affliction: Variant, no
 
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(CARD_WIDTH, 0)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.add_theme_stylebox_override("panel", StorybookStyle.card())
 
 	var outer_margin := MarginContainer.new()

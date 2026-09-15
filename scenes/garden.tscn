@@ -150,7 +150,7 @@ text = ""
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="PlantGrid" type="HFlowContainer" parent="Margin/VBox/ScrollContainer"]
+[node name="PlantGrid" type="GridContainer" parent="Margin/VBox/ScrollContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 16
