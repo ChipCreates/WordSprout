@@ -6,6 +6,7 @@ signal back_requested
 @onready var balance_label: Label = $Margin/VBox/BalancePanel/BalanceRow/BalanceLabel
 @onready var status_label: Label = $Margin/VBox/StatusLabel
 @onready var catalog: VBoxContainer = $Margin/VBox/Scroll/Catalog
+var _active_grid: GridContainer
 
 func _ready() -> void:
 	$Margin/VBox/Header/BackButton.pressed.connect(func(): back_requested.emit())
@@ -35,14 +36,30 @@ func _add_section(title: String, description: String) -> void:
 	copy.text = description
 	copy.modulate = Color(1, 1, 1, 0.7)
 	catalog.add_child(copy)
+	_active_grid = GridContainer.new()
+	_active_grid.columns = 2
+	_active_grid.add_theme_constant_override("h_separation", 14)
+	_active_grid.add_theme_constant_override("v_separation", 14)
+	catalog.add_child(_active_grid)
 
-func _card(title: String, description: String, cost: int, action_text: String, action: Callable, owned: bool = false) -> void:
+func _card(title: String, description: String, cost: int, action_text: String, action: Callable, owned: bool = false, image_path: String = "") -> PanelContainer:
 	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(360, 166)
 	panel.add_theme_stylebox_override("panel", StorybookStyle.card())
 	var row := HBoxContainer.new()
+	row.name = "Row"
 	row.add_theme_constant_override("separation", 14)
 	panel.add_child(row)
+	if image_path != "":
+		var image := TextureRect.new()
+		image.custom_minimum_size = Vector2(88, 88)
+		image.texture = load(image_path) as Texture2D
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.tooltip_text = title
+		row.add_child(image)
 	var copy := VBoxContainer.new()
+	copy.name = "Copy"
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title_label := Label.new()
 	title_label.text = title
@@ -63,20 +80,21 @@ func _card(title: String, description: String, cost: int, action_text: String, a
 	button.disabled = owned or int(GameState.data.get("seeds", 0)) < cost
 	button.pressed.connect(action)
 	row.add_child(button)
-	catalog.add_child(panel)
+	_active_grid.add_child(panel)
+	return panel
 
 func _add_plant_card(plant: Dictionary) -> void:
 	var owned: bool = Array(GameState.data.get("owned_plants", [])).has(plant["id"])
 	var economy := Economy.get_plant_economy(plant)
-	_card("%s  %s" % [plant["icon"], plant["name"]], "%s · %s" % [plant["species"], plant["description"]], int(economy["purchase_cost"]), "Buy Seed", _buy_plant.bind(str(plant["id"]), int(economy["purchase_cost"])), owned)
+	_card("%s  %s" % [plant["icon"], plant["name"]], "%s · %s" % [plant["species"], plant["description"]], int(economy["purchase_cost"]), "Buy Seed", _buy_plant.bind(str(plant["id"]), int(economy["purchase_cost"])), owned, PlantsCatalog.get_stage_image(100, str(plant["id"])))
 
 func _add_powerup_card(powerup_id: String) -> void:
 	var definition: Dictionary = Powerups.POWERUP_DEFINITIONS[powerup_id]
 	var inventory := Powerups.normalize_inventory(GameState.data.get("powerup_inventory"))
-	_card("%s  %s" % [definition["short_label"], definition["title"]], str(definition["description"]), int(definition["cost"]), "Buy Charge", _buy_powerup.bind(powerup_id))
+	var card := _card("%s  %s" % [definition["short_label"], definition["title"]], str(definition["description"]), int(definition["cost"]), "Buy Charge", _buy_powerup.bind(powerup_id), false, str(definition["image"]))
 	var count := Label.new()
 	count.text = "Current charges: %d" % int(inventory.get(powerup_id, 0))
-	catalog.get_child(catalog.get_child_count() - 1).get_child(0).add_child(count)
+	card.get_node("Row/Copy").add_child(count)
 
 func _add_cosmetic_card(cosmetic_id: String, title: String, description: String) -> void:
 	var definition: Dictionary = Economy.COSMETIC_DEFINITIONS[cosmetic_id]
