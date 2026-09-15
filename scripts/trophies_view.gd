@@ -147,19 +147,21 @@ func _build_card(achievement: Dictionary, is_unlocked: bool, progress: float, ma
 
 func _build_banner(achievement: Dictionary, is_unlocked: bool) -> Control:
 	var banner := Control.new()
-	banner.custom_minimum_size = Vector2(0, 110)
+	# The source frame is 2:1. Match that ratio instead of aspect-covering it
+	# into a short strip, which clips the botanical crown and lower foliage.
+	banner.custom_minimum_size = Vector2(0, 190)
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var frame := TextureRect.new()
 	frame.texture = FRAME_TEXTURE
 	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	frame.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	frame.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.modulate = Color(1, 1, 1, 1) if is_unlocked else Color(0.55, 0.55, 0.55, 0.75)
 	banner.add_child(frame)
 
-	var badge_rect := Rect2(0.058, 0.165, 0.3, 0.6)
+	var badge_rect := Rect2(0.055, 0.1, 0.31, 0.8)
 	var image_name: String = str(achievement.get("image", ""))
 	if image_name != "":
 		var badge := TextureRect.new()
@@ -177,7 +179,7 @@ func _build_banner(achievement: Dictionary, is_unlocked: bool) -> Control:
 	else:
 		var emoji := Label.new()
 		emoji.text = str(achievement.get("icon", "🏆"))
-		emoji.add_theme_font_size_override("font_size", 32)
+		emoji.add_theme_font_size_override("font_size", 52)
 		emoji.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		emoji.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		emoji.anchor_left = badge_rect.position.x

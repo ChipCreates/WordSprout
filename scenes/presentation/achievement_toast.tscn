@@ -4,9 +4,9 @@
 [ext_resource type="Texture2D" path="res://assets/achievements/botanical-banner-frame-circle.png" id="2_frame"]
 
 [node name="AchievementToast" type="Control"]
-custom_minimum_size = Vector2(556, 110)
+custom_minimum_size = Vector2(556, 278)
 offset_right = 556.0
-offset_bottom = 110.0
+offset_bottom = 278.0
 mouse_filter = 2
 script = ExtResource("1_toast")
 
@@ -18,14 +18,14 @@ anchor_bottom = 1.0
 mouse_filter = 2
 texture = ExtResource("2_frame")
 expand_mode = 1
-stretch_mode = 6
+stretch_mode = 5
 
 [node name="Badge" type="TextureRect" parent="."]
 layout_mode = 1
-anchor_left = 0.058
-anchor_top = 0.165
-anchor_right = 0.358
-anchor_bottom = 0.765
+anchor_left = 0.055
+anchor_top = 0.1
+anchor_right = 0.365
+anchor_bottom = 0.9
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -33,22 +33,22 @@ stretch_mode = 5
 [node name="BadgeFallback" type="Label" parent="."]
 visible = false
 layout_mode = 1
-anchor_left = 0.058
-anchor_top = 0.165
-anchor_right = 0.358
-anchor_bottom = 0.765
+anchor_left = 0.055
+anchor_top = 0.1
+anchor_right = 0.365
+anchor_bottom = 0.9
 mouse_filter = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 58
 horizontal_alignment = 1
 vertical_alignment = 1
 text = "🏆"
 
 [node name="Copy" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchor_left = 0.36
-anchor_top = 0.2
+anchor_left = 0.37
+anchor_top = 0.22
 anchor_right = 0.945
-anchor_bottom = 0.76
+anchor_bottom = 0.78
 mouse_filter = 2
 alignment = 1
 theme_override_constants/separation = 4
