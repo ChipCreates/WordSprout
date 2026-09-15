@@ -32,6 +32,7 @@ func letter_texture(letter: String, pixel_scale: float = 1.0) -> Texture2D:
 	var texture := AtlasTexture.new()
 	texture.atlas = atlas
 	var cell_size := Vector2(atlas.get_size()) / Vector2(6, 5)
-	texture.region = Rect2(Vector2(index % 6, index / 6) * cell_size, cell_size)
+	var atlas_row := floori(float(index) / 6.0)
+	texture.region = Rect2(Vector2(index % 6, atlas_row) * cell_size, cell_size)
 	_artwork_cache[cache_key] = texture
 	return texture
