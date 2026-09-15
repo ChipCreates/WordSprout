@@ -90,6 +90,36 @@ static func action_button() -> StyleBoxFlat:
 	style.shadow_size = 4
 	return style
 
+static func scrollbar_track() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.02, 0.11, 0.08, 0.72)
+	style.set_corner_radius_all(5)
+	return style
+
+static func scrollbar_grabber() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.58, 0.68, 0.32, 0.82)
+	style.set_border_width_all(1)
+	style.border_color = Color(0.96, 0.78, 0.28, 0.9)
+	style.set_corner_radius_all(5)
+	return style
+
+static func scrollbar_grabber_highlight() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.72, 0.82, 0.4, 0.95)
+	style.set_border_width_all(1)
+	style.border_color = Color(1, 0.9, 0.48, 1)
+	style.set_corner_radius_all(5)
+	return style
+
+static func scrollbar_grabber_pressed() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.84, 0.88, 0.5, 1)
+	style.set_border_width_all(1)
+	style.border_color = Color(1, 0.94, 0.62, 1)
+	style.set_corner_radius_all(5)
+	return style
+
 static func pill_badge(tint: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(tint.r, tint.g, tint.b, 0.18)

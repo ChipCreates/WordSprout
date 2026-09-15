@@ -1,6 +1,7 @@
 extends Control
 
 signal store_requested
+const VIEWPORT_SCROLLBAR := preload("res://scripts/viewport_scrollbar.gd")
 
 ## Godot equivalent of the original WordSprout's src/components/GardenView.tsx:
 ## a gold-bordered "storybook" summary panel (seed/remedy counts, a bloom
@@ -23,12 +24,14 @@ signal store_requested
 @onready var store_button: Button = $Margin/VBox/SummaryPanel/SummaryColumn/ActionRow/StoreButton
 @onready var status_label: Label = $Margin/VBox/StatusLabel
 @onready var plant_grid: GridContainer = $Margin/VBox/ScrollContainer/PlantGrid
+@onready var scroll_container: ScrollContainer = $Margin/VBox/ScrollContainer
 
 const CARD_WIDTH := 420.0
 const SHELF_TOKEN_SIZE := 40.0
 
 var _filter := "flora"
 var _cooldown_timer: Timer
+var _edge_scrollbar: VScrollBar
 
 func _ready() -> void:
 	$Margin/VBox/SummaryPanel.add_theme_stylebox_override("panel", StorybookStyle.summary_panel())
@@ -49,6 +52,9 @@ func _ready() -> void:
 	water_all_button.tooltip_text = "Water every plant that is ready."
 	store_button.pressed.connect(_on_store_pressed)
 	plant_grid.resized.connect(_refresh_grid_columns)
+	_edge_scrollbar = VIEWPORT_SCROLLBAR.new()
+	add_child(_edge_scrollbar)
+	_edge_scrollbar.configure(scroll_container)
 
 	_cooldown_timer = Timer.new()
 	_cooldown_timer.wait_time = 1.0

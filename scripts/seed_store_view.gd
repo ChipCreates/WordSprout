@@ -2,16 +2,22 @@ class_name SeedStoreView
 extends Control
 
 signal back_requested
+const VIEWPORT_SCROLLBAR := preload("res://scripts/viewport_scrollbar.gd")
 
 @onready var balance_label: Label = $Margin/VBox/BalancePanel/BalanceRow/BalanceLabel
 @onready var status_label: Label = $Margin/VBox/StatusLabel
 @onready var catalog: VBoxContainer = $Margin/VBox/Scroll/Catalog
+@onready var scroll_container: ScrollContainer = $Margin/VBox/Scroll
 var _active_grid: GridContainer
 var _grids: Array[GridContainer] = []
+var _edge_scrollbar: VScrollBar
 
 func _ready() -> void:
 	$Margin/VBox/Header/BackButton.pressed.connect(func(): back_requested.emit())
 	catalog.resized.connect(_refresh_grid_columns)
+	_edge_scrollbar = VIEWPORT_SCROLLBAR.new()
+	add_child(_edge_scrollbar)
+	_edge_scrollbar.configure(scroll_container)
 	_rebuild()
 
 func _rebuild() -> void:

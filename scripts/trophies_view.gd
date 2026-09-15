@@ -6,6 +6,7 @@ extends Control
 ## achievement popover uses (see achievement_toast.gd).
 
 const FRAME_TEXTURE := preload("res://assets/achievements/botanical-banner-frame-circle.png")
+const VIEWPORT_SCROLLBAR := preload("res://scripts/viewport_scrollbar.gd")
 
 @onready var count_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/StatsColumn/CountLabel
 @onready var percent_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/StatsColumn/PercentLabel
@@ -14,10 +15,12 @@ const FRAME_TEXTURE := preload("res://assets/achievements/botanical-banner-frame
 @onready var unlocked_button: Button = $Margin/VBox/SummaryPanel/SummaryColumn/FilterRow/UnlockedButton
 @onready var locked_button: Button = $Margin/VBox/SummaryPanel/SummaryColumn/FilterRow/LockedButton
 @onready var achievement_grid: GridContainer = $Margin/VBox/ScrollContainer/AchievementGrid
+@onready var scroll_container: ScrollContainer = $Margin/VBox/ScrollContainer
 
 const CARD_WIDTH := 380.0
 
 var _filter := "all"
+var _edge_scrollbar: VScrollBar
 
 func _ready() -> void:
 	var group := ButtonGroup.new()
@@ -33,6 +36,9 @@ func _ready() -> void:
 	locked_button.pressed.connect(func(): _set_filter("locked"))
 	$Margin/VBox/SummaryPanel.add_theme_stylebox_override("panel", StorybookStyle.summary_panel())
 	achievement_grid.resized.connect(_refresh_grid_columns)
+	_edge_scrollbar = VIEWPORT_SCROLLBAR.new()
+	add_child(_edge_scrollbar)
+	_edge_scrollbar.configure(scroll_container)
 	_rebuild()
 
 func _refresh_grid_columns() -> void:
