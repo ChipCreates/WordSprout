@@ -35,18 +35,18 @@ Read `PROGRESSION_REDESIGN_PLAN.md` first for the full rationale. This doc is th
 ## How to verify the current state
 
 1. Run the contract-test scene: `mcp__godot-mcp-toolkit__game_start` with `scene_path: "res://tests/gameplay_contract.tscn"`, then check the log (`debugger_get_log`) for `gameplay-contract: passed`. This is the fast way to confirm progression and UI state contracts.
-2. Whole-project compile check: `mcp__godot-mcp-toolkit__lsp_project_diagnostics` — should report all scripts clean (74 at the time of writing; will grow as WP8+ adds files).
-3. Live playtest sanity check (what was actually done to confirm WP6/7 end-to-end): start `res://scenes/main_shell.tscn`, then from `execute_code` (runtime channel) call `get_node('/root/MainShell/Shell/VBox/Content/PuzzleView').call('_complete_level')` to force a completion without playing it out, and screenshot — you should see a distinct blue-accented "+N XP / N XP total" celebration card in the sequence, with the number matching `100 (base) + 8×bonus_words + 25 (if no hint) + 5×remedy_earned`, scaled by the level's region multiplier.
+2. Whole-project compile check: run `script_check` across the 78 project GDScript files outside `addons/godot_mcp_toolkit/`; the current run reported all files valid with no diagnostics. The optional `lsp_project_diagnostics` command remains an editor-side equivalent when exposed by the MCP host.
+3. Live playtest sanity check: start `res://scenes/main_shell.tscn` and capture the Play tab. The current smoke run reached the live board with XP/rank, stage progress, mastery, and tactical toolkit visible; the post-stop Godot console reported zero errors and warnings. A completion-celebration screenshot remains useful when validating XP pacing changes.
 
 ## A known environment gotcha
 
 The Godot editor process hung completely (every single MCP toolkit call timed out, including a plain `editor_screenshot`) **twice** across the sessions that built this. Both times, the fix was: find the two `Godot_v4.7.2*` PIDs via `tasklist`, `taskkill //F` both, then `mcp__godot__launch_editor` fresh and wait ~10–15s before the next toolkit call. No work was ever lost — the project files on disk are unaffected by an editor hang. If a `script_check`/`game_start`/etc. call times out and a retry after a few seconds also times out, don't keep retrying — go straight to the kill-and-relaunch cycle.
 
-## Picking up after WP10
+## Picking up after WP11
 
 The multi-game flow, rank migration, progression UI, first content pilot, and progression save hardening are now landed. Remaining work is optional content expansion, runtime XP pacing validation, and release preparation.
 
-Completed in WP8/WP9:
+Completed in WP8–WP11:
 
 - Active stage games are loaded and apply word-source, difficulty, modifier, theme, XP, and mastery metadata.
 - `GameState` persists completed game indices and resumes the next required game.
@@ -57,6 +57,6 @@ Completed in WP8/WP9:
 - The sidebar and Play tab surface the live XP/rank and stage/mastery state without changing level-map navigation.
 - Progression save fields are type-normalized on load and before writes; write failures are surfaced instead of being silently ignored.
 
-## Open design question after WP10
+## Open design question after WP11
 
 `PlayerProgression.RANKS` currently has 7 provisional ranks with placeholder XP thresholds (0/500/1500/3500/7000/13000/22000). Runtime playtesting is still required before release to validate pacing against actual XP-earning rates; no threshold changes should be made from static inspection alone.
