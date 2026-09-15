@@ -19,6 +19,7 @@ var _pointer_id := -1
 var _tiles: Dictionary = {}
 var _visual_set: TileVisualSet = preload("res://resources/visuals/default_tile_visual_set.tres")
 var _tile_scene: PackedScene = preload("res://scenes/board_tile.tscn")
+var path_overlay: Control
 
 @onready var tile_grid: GridContainer = $TileGrid
 
@@ -33,7 +34,15 @@ func setup(new_grid: Array, next_visual_set: TileVisualSet = null) -> void:
 	_pointer_id = -1
 	_tiles.clear()
 	for child in tile_grid.get_children():
+		tile_grid.remove_child(child)
 		child.queue_free()
+	if path_overlay == null:
+		path_overlay = Control.new()
+		path_overlay.set_script(preload("res://scripts/word_path_overlay.gd"))
+		path_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(path_overlay)
+	path_overlay.set("paths", found_paths)
+	path_overlay.queue_redraw()
 	tile_grid.columns = grid_size
 	# Keep visual spacing inside each cell so hit testing stays on the 48px grid.
 	tile_grid.add_theme_constant_override("h_separation", 0)
@@ -42,13 +51,23 @@ func setup(new_grid: Array, next_visual_set: TileVisualSet = null) -> void:
 	tile_grid.custom_minimum_size = custom_minimum_size
 	for row in range(grid_size):
 		for col in range(grid_size):
+			if str(grid[row][col]).is_empty():
+				var spacer := Control.new()
+				spacer.custom_minimum_size = Vector2.ONE * CELL_SIZE
+				spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				tile_grid.add_child(spacer)
+				continue
 			var tile: BoardTile = _tile_scene.instantiate()
 			tile_grid.add_child(tile)
-			tile.configure(str(grid[row][col]), Vector2i(col, row), _visual_set)
+			tile.configure(str(grid[row][col]), Vector2i(col, row), _visual_set, grid_size)
 			_tiles[Vector2i(col, row)] = tile
 
 func add_found_path(word: String, path: Array, color: Color) -> void:
-	found_paths.append({"word": word, "cells": path, "color": color})
+	for existing in found_paths:
+		if existing["word"] == word:
+			return
+	found_paths.append({"word": word, "cells": path.duplicate(), "color": color})
+	path_overlay.queue_redraw()
 	for index in range(path.size()):
 		var tile: BoardTile = _tiles.get(path[index])
 		if tile == null:
@@ -84,10 +103,16 @@ func resize_board(side: float, pixel_scale: float = 1.0) -> void:
 	tile_grid.custom_minimum_size = custom_minimum_size
 	tile_grid.size = custom_minimum_size
 	for tile: BoardTile in _tiles.values():
-		tile.resize_cell(cell_size, pixel_scale)
+		tile.resize_cell(cell_size, pixel_scale, grid_size)
+	for child in tile_grid.get_children():
+		if not child is BoardTile:
+			child.custom_minimum_size = Vector2.ONE * cell_size
+	path_overlay.size = custom_minimum_size
+	path_overlay.set("cell_size", cell_size)
+	path_overlay.queue_redraw()
 
 func _in_bounds(cell: Vector2i) -> bool:
-	return cell.x >= 0 and cell.x < grid_size and cell.y >= 0 and cell.y < grid_size
+	return cell.x >= 0 and cell.x < grid_size and cell.y >= 0 and cell.y < grid_size and _tiles.has(cell)
 
 func _line_path(start: Vector2i, end: Vector2i) -> Array:
 	var dr := end.y - start.y
@@ -101,7 +126,10 @@ func _line_path(start: Vector2i, end: Vector2i) -> Array:
 	var step := Vector2i(sign(dc), sign(dr))
 	var path := []
 	for i in range(steps + 1):
-		path.append(start + step * i)
+		var cell := start + step * i
+		if not _in_bounds(cell):
+			return current_path
+		path.append(cell)
 	return path
 
 func _gui_input(event: InputEvent) -> void:

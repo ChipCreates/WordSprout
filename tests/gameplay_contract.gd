@@ -7,12 +7,18 @@ func _ready() -> void:
 
 func _run() -> void:
 	_test_word_selection()
+	await _test_unlisted_bonus_words()
+	_test_shaped_progression()
 	_test_presentation_order()
 	_test_level_completion_and_replay()
 	_test_region_rewards_are_exactly_once()
 	_test_visual_theme_contract()
 	_test_journey_path_contract()
 	_test_accessibility_contract()
+	_test_progression_schema_contract()
+	_test_progression_modules_contract()
+	_test_garden_discovery_xp_contract()
+	await _test_puzzle_refresh()
 	_test_journey_scenery_contract()
 	_test_journey_resolution_contract()
 	AudioManager._music_player.stop()
@@ -30,6 +36,45 @@ func _run() -> void:
 func _check(condition: bool, message: String) -> void:
 	if not condition:
 		_failures.append(message)
+
+func _test_unlisted_bonus_words() -> void:
+	GameState.data = GameState.default_data()
+	var view = load("res://scenes/puzzle.tscn").instantiate()
+	add_child(view)
+	await get_tree().process_frame
+	view.puzzle = {"target_words": ["OTHER"], "bonus_words": ["CAT", "DOG"]}
+	# Use a square board; each bonus is an actual three-letter row.
+	view.puzzle["grid"] = [["C", "A", "T", "X"], ["D", "O", "G", "X"], ["S", "U", "N", "X"], ["C", "A", "R", "X"]]
+	view.board_view.setup(view.puzzle["grid"], view.visual_theme.tiles)
+	view._rebuild_word_list()
+	var seeds_before := int(GameState.data["seeds"])
+	var words := ["CAT", "DOG", "SUN", "CAR"]
+	for row in range(words.size()):
+		view._on_word_selected(words[row], [Vector2i(0, row), Vector2i(1, row), Vector2i(2, row)])
+	_check(view.bonus_words_this_level == 4 and view.bonus_word_list.get_child_count() == 4, "all four bonus discoveries must count and appear even with only two initial hints")
+	_check(int(GameState.data["seeds"]) == seeds_before + 4 * Economy.REWARDS["BONUS_WORD_SEEDS"], "unlisted bonuses must earn the same rewards")
+	view._on_word_selected("SUN", [Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)])
+	_check(view.bonus_words_this_level == 4, "duplicate bonus selections must not earn rewards twice")
+	_check(not view.level_complete, "bonus discoveries must not complete the target list")
+	var reverse_match := WordSelection.classify("POOL", "LOOP", ["LOOP"], {"LOOP": "LOOP"}, {"POOL": true})
+	_check(reverse_match["kind"] == "bonus-found" and reverse_match["word"] == "POOL", "a new bonus dragged in its own direction must still count")
+	view.queue_free()
+	await get_tree().process_frame
+
+func _test_shaped_progression() -> void:
+	_check(RegionTuning.get_region_puzzle_difficulty(2, "standard")["board_shape"] == "rectangle", "first two levels should remain square")
+	for level in range(3, 25):
+		var difficulty := RegionTuning.get_region_puzzle_difficulty(level, "standard")
+		_check(difficulty["board_shape"] == ("diamond" if level % 2 == 1 else "triangle"), "basic shapes should begin at level three")
+		var generated := PuzzleGenerator.generate_puzzle(["CAT", "DOG", "SUN"], [], "Test", level, "standard", _rng(level), difficulty)
+		_check(PuzzleGenerator.validate_puzzle_invariants(generated, difficulty).is_empty(), "shaped campaign puzzles must contain legal solvable targets")
+		var fallback := PuzzleGenerator._emergency_fallback(["CAT", "DOG", "SUN"], [], difficulty, "Test", "standard", _rng(level))
+		_check(fallback["board"]["shape"] == difficulty["board_shape"] and PuzzleGenerator.validate_puzzle_invariants(fallback, difficulty).is_empty(), "fallback must preserve shape and targets")
+	var previous := 0.0
+	for level in range(1, 21):
+		var difficulty := RegionTuning.get_region_puzzle_difficulty(level, "standard")
+		_check(float(difficulty["diagonal_probability"]) > previous, "difficulty should increase each early level")
+		previous = float(difficulty["diagonal_probability"])
 
 func _test_journey_resolution_contract() -> void:
 	var base := "res://assets/backgrounds/levels/glowing-grove-landscape.webp"
@@ -156,22 +201,30 @@ func _test_presentation_order() -> void:
 		{"kind": "reward-summary"},
 		{"kind": "level-complete"},
 		{"kind": "rank-promotion"},
+		{"kind": "xp-award"},
 	]
 	var ordered := PresentationQueue.build_presentation_queue(events)
 	var kinds: Array = ordered.map(func(event): return event["kind"])
-	_check(kinds == ["level-complete", "rank-promotion", "milestone", "achievement", "reward-summary"], "presentation order should be canonical")
+	_check(kinds == ["level-complete", "rank-promotion", "milestone", "achievement", "reward-summary", "xp-award"], "presentation order should be canonical")
 
 func _test_level_completion_and_replay() -> void:
 	GameState.data = GameState.default_data()
 	LevelFlow.promotion_queue.clear()
 	LevelFlow.milestone_queue.clear()
 	var first := LevelFlow.complete_level(1, "Nature", false, 0, 1, _rng(7))
-	_check(first["seeds_earned"] == Economy.REWARDS["LEVEL_COMPLETE_SEEDS"], "first completion reward should use level reward")
+	_check(first["seeds_earned"] == 0 and not first["stage_complete"], "game one must not grant the stage completion reward")
+	_check(GameState.data["highest_unlocked_level"] == 1 and GameState.data["completed_levels"].is_empty(), "game one must keep the current level locked to its stage")
+	var second := LevelFlow.complete_level(1, "Nature", false, 0, 1, _rng(7), 1)
+	_check(not second["stage_complete"] and GameState.data["highest_unlocked_level"] == 1, "game two must not unlock the next level")
+	var third := LevelFlow.complete_level(1, "Nature", false, 0, 1, _rng(7), 2)
+	_check(third["seeds_earned"] == Economy.REWARDS["LEVEL_COMPLETE_SEEDS"] and third["stage_complete"], "game three must grant the stage completion reward")
 	_check(GameState.data["completed_levels"].has(1), "first completion should record level")
 	_check(GameState.data["highest_unlocked_level"] == 2, "frontier should advance after completion")
+	_check(GameState.data["total_puzzle_completions"] == 3, "every game completion should bump total_puzzle_completions")
 	var replay := LevelFlow.complete_level(1, "Nature", false, 0, 1, _rng(7))
 	_check(replay["seeds_earned"] == Economy.REWARDS["REPLAY_COMPLETE_SEEDS"], "replay should use replay reward")
 	_check(GameState.data["completed_levels"].size() == 1, "replay should not duplicate completed level")
+	_check(GameState.data["total_puzzle_completions"] == 4, "replay should still count as a puzzle completion")
 
 func _test_region_rewards_are_exactly_once() -> void:
 	GameState.data = GameState.default_data()
@@ -218,6 +271,163 @@ func _test_accessibility_contract() -> void:
 	for preference in ["reduced_motion", "particles_enabled", "high_contrast", "color_blind_safe", "reading_friendly_text", "large_text", "no_timers"]:
 		_check(defaults.has(preference), "accessibility preference should be persisted: %s" % preference)
 	_check(PuzzleBoardView.CELL_SIZE >= 44.0, "board tiles should meet minimum touch target size")
+
+func _test_progression_schema_contract() -> void:
+	# Additive fields laid down ahead of the XP/Rank/Mastery redesign --
+	# locks in the schema now so PlayerProgression/Stages/Mastery (unwired
+	# still) have a stable, tested foundation to build on.
+	var defaults := GameState.default_data()
+	_check(defaults.get("xp", -1) == 0, "xp should default to zero")
+	_check(defaults.get("xp_granted_discovery_ids") is Array and defaults["xp_granted_discovery_ids"].is_empty(), "xp_granted_discovery_ids should default to an empty array")
+	_check(defaults.get("stage_progress") is Dictionary and defaults["stage_progress"].is_empty(), "stage_progress should default to an empty dictionary")
+	var merged := GameState._merge_with_defaults({"xp": 250})
+	_check(merged["xp"] == 250, "an old save's xp should survive the backfill merge")
+	_check(merged["stage_progress"] is Dictionary and merged["stage_progress"].is_empty(), "an old save missing stage_progress should backfill to an empty dictionary")
+
+func _test_progression_modules_contract() -> void:
+	# Prove the pure progression modules and their persistence seam, matching the
+	# progression redesign proposal's worked examples.
+	var xp := PlayerProgression.calculate_xp({"bonus_words": 5, "no_hint": true, "seed_discoveries": 3})
+	_check(xp == 180, "base+bonus+no_hint+seeds worked example should total 180 XP, got %d" % xp)
+	var modified := PlayerProgression.calculate_xp({"bonus_words": 5, "no_hint": true, "seed_discoveries": 3}, 1.25)
+	_check(modified == 225, "a 1.25 challenge modifier should scale the same breakdown to 225 XP, got %d" % modified)
+	_check(PlayerProgression.get_rank(0)["title"] == "Seedling", "zero xp should be the first rank")
+	_check(PlayerProgression.get_rank(50000)["title"] == "Master Gardener", "very high xp should resolve to the terminal rank")
+	_check(PlayerProgression.get_rank_progress(50000) == 1.0, "the terminal rank should always report full progress")
+	_check(PlayerProgression.get_promotion(0, 0) == null, "no xp change should never report a promotion")
+	var promotion: Variant = PlayerProgression.get_promotion(0, 500)
+	_check(promotion != null and promotion["to"]["title"] == "Sprout", "crossing a rank boundary should report a promotion")
+	LevelFlow.promotion_queue.clear()
+	LevelFlow.queue_xp_promotion(0, 500)
+	_check(LevelFlow.promotion_queue.size() == 1 and LevelFlow.promotion_queue[0]["to"]["title"] == "Sprout", "XP rank promotion should use the shared presentation queue")
+
+	var implicit_stage := Stages.get_stage(1)
+	_check(implicit_stage["games"].size() == 3, "a standard level should synthesize three games")
+	_check(bool(implicit_stage["games"][0]["required"]), "the implicit default game should be required")
+	_check(not Stages.all_required_games_completed(implicit_stage, [0]), "one game should not satisfy a standard level")
+	_check(Stages.all_required_games_completed(implicit_stage, [0, 1, 2]), "three games should satisfy a standard level")
+	var expected_counts := {1: 3, 5: 3, 6: 5, 9: 5, 10: 5, 11: 10, 20: 10, 21: 20, 30: 20, 31: 30, 100: 90, 130: 120, 131: 130}
+	for level in expected_counts:
+		_check(Stages.get_stage(level)["games"].size() == expected_counts[level], "required games must grow with the level band, including beyond the campaign")
+	_check(not Stages.all_required_games_completed(implicit_stage, []), "an unplayed implicit stage should not be satisfied")
+	var multi_stage := {"level": 23, "games": [
+		{"required": true}, {"required": true}, {"required": false}
+	]}
+	_check(not Stages.all_required_games_completed(multi_stage, [0]), "a multi-game stage should wait for every required game")
+	_check(Stages.all_required_games_completed(multi_stage, [0, 1]), "optional games should not block stage completion")
+	var pilot_stage := Stages.get_stage(23)
+	_check(pilot_stage["games"].size() == 20, "pilot stage should preserve authored games and meet the progression floor")
+	_check(pilot_stage["games"][0]["word_source"]["category_name"] == "Nature", "pilot game one should use its authored category")
+	_check(pilot_stage["games"][1]["xp_multiplier"] == 1.25, "pilot game two should use its authored XP modifier")
+	var progress := GameState.default_data()
+	GameState.data = progress
+	var first_game := GameState.record_game_completed(23, 0, 2, false)
+	var duplicate_game := GameState.record_game_completed(23, 0, 4, false)
+	_check(first_game["games_completed"] == [0] and duplicate_game["games_completed"] == [0], "stage game completion should be idempotent")
+	_check(duplicate_game["bonus_words_found"] == 6, "stage progress should accumulate bonus words")
+	GameState.data = GameState.default_data()
+	LevelFlow.promotion_queue.clear()
+	LevelFlow.milestone_queue.clear()
+	var pilot_first := LevelFlow.complete_level(23, "Nature", false, 0, 1, _rng(11), 0)
+	_check(not pilot_first["stage_complete"] and GameState.data["highest_unlocked_level"] == 1, "pilot game one should not advance the frontier early")
+	var pilot_second := LevelFlow.complete_level(23, "Gardening", false, 0, 1, _rng(11), 1)
+	_check(not pilot_second["stage_complete"], "two authored games must not bypass the progression floor")
+	for index in range(2, 19):
+		var intermediate := LevelFlow.complete_level(23, "Nature", false, 0, 1, _rng(11), index)
+		_check(not intermediate["stage_complete"], "intermediate games must keep the level locked")
+	var pilot_final := LevelFlow.complete_level(23, "Nature", false, 0, 1, _rng(11), 19)
+	_check(pilot_final["stage_complete"] and GameState.data["highest_unlocked_level"] == 24, "all required games should complete the stage and advance the frontier")
+	_check(GameState.data["completed_levels"] == [23], "pilot stage should record one completed level after its required games finish")
+
+	var mastery_none := Mastery.compute_mastery(implicit_stage, {})
+	_check(mastery_none["stars"] == 0 and not mastery_none["fully_mastered"], "an unplayed stage should have zero mastery")
+	var mastery_full := Mastery.compute_mastery(implicit_stage, {"games_completed": [0, 1, 2]})
+	_check(mastery_full["stars"] == 5 and mastery_full["fully_mastered"], "completing every game should fully master an implicit single-game stage")
+	var first_claim: Variant = Mastery.claim_mastery_reward({}, "1", "mastery-5star", 50)
+	_check(first_claim != null and first_claim["reward"] == 50, "an unclaimed mastery reward should be claimable")
+	var second_claim: Variant = Mastery.claim_mastery_reward(first_claim["state"], "1", "mastery-5star", 50)
+	_check(second_claim == null, "a mastery reward should not be claimable twice")
+	var pilot_mastery := Mastery.compute_mastery(pilot_stage, {"games_completed": [0, 1, 2, 3, 4]})
+	_check(pilot_mastery["stars"] == 1 and not pilot_mastery["fully_mastered"], "pilot mastery should show partial progress after five of twenty games")
+
+func _test_garden_discovery_xp_contract() -> void:
+	GameState.data = GameState.default_data()
+	var xp_before := int(GameState.data["xp"])
+	GardenManager.register_blooms(["Rare"])
+	_check(int(GameState.data["xp"]) == xp_before + PlayerProgression.XP_SOURCES["new_rarity_tier"], "reaching a new rarity tier for the first time should grant a one-time XP bonus")
+	var xp_after_first := int(GameState.data["xp"])
+	GardenManager.register_blooms(["Rare"])
+	_check(int(GameState.data["xp"]) == xp_after_first, "reaching the same rarity tier again should not grant XP twice")
+	_check(int(GameState.data["plants_bloomed"]) == 2, "plants_bloomed should still count every bloom, not just new-tier ones")
+
+func _test_puzzle_refresh() -> void:
+	GameState.data = GameState.default_data()
+	var view = load("res://scenes/puzzle.tscn").instantiate()
+	add_child(view)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	view.load_level(23)
+	_check(not view.board_view._in_bounds(Vector2i.ZERO), "diamond corner must not be selectable")
+	_check(view.board_view._tiles.size() < view.board_view.grid_size * view.board_view.grid_size, "shape must be visible as empty cells inside the square grid")
+	_check(view.stage_progress_label.text.contains("20 games remaining until Level 24"), "stage header should count required games before the next level")
+	_check(not view.puzzle["target_words"].is_empty(), "pilot refresh must start with actual target words")
+	var previous: Array = view.puzzle["target_words"].duplicate()
+	var path: Array = view._path_for_word(previous[0])
+	var board: PuzzleBoardView = view.board_view
+	board.add_found_path(previous[0], path, Color.GREEN)
+	await get_tree().create_timer(0.5).timeout
+	board._update_tile_selection()
+	_check(board._tiles[path.front()].overlay.color.a > 0.0, "released selection must retain found-tile feedback")
+	_check(board.path_overlay.get("paths").size() == 1, "found-word pill must survive selection release")
+	board.resize_board(450.0)
+	_check(board.path_overlay.get("paths").size() == 1 and board.path_overlay.get("cell_size") == board.cell_size, "persistent pills must rescale with the board")
+	GameState.record_game_completed(23, 0)
+	view._refresh_stage_header(Stages.get_stage(23))
+	_check(view.stage_progress_label.text.contains("19 games remaining until Level 24"), "stage counter should decrease after a required game completes")
+	view._generate()
+	_check(not view.puzzle["target_words"].any(func(word): return previous.has(word)), "regeneration should request fresh targets instead of reshuffling the last set")
+	_check(view.word_list.get_child_count() == view.puzzle["target_words"].size(), "regeneration should replace the visible target list immediately")
+	for index in range(view.word_list.get_child_count()):
+		_check(view.word_list.get_child(index).text == view.puzzle["target_words"][index], "visible word labels must match the newly generated targets")
+	view.load_level(7)
+	_check(view.puzzle["target_words"].size() >= 3, "short-word region tuning must still produce targets for Board Games")
+	GameState.data["highest_unlocked_level"] = 9
+	view.load_level(9)
+	_check(view.stage_progress_label.text.contains("5 games remaining until Level 10") and view.playing_game_index == 0, "entering level nine must show five games before level ten")
+	GameState.record_game_completed(9, 0)
+	GameState.data = GameState._merge_with_defaults(JSON.parse_string(JSON.stringify(GameState.data)))
+	view.load_level(9)
+	_check(view.playing_game_index == 1 and view.stage_progress_label.text.contains("4 games remaining until Level 10"), "saved game progress must resume at game two and show four games remaining")
+	view.load_level(1)
+	GameState.data["highest_unlocked_level"] = 2
+	GameState.record_game_completed(1, 0)
+	GameState.record_game_completed(1, 1)
+	GameState.record_game_completed(1, 2)
+	view._advance_pending = true
+	view.level_complete = true
+	var presentation = load("res://scripts/presentation_layer.gd").new()
+	var center := CenterContainer.new()
+	center.name = "Center"
+	presentation.add_child(center)
+	var corner := Control.new()
+	corner.name = "CornerAnchor"
+	presentation.add_child(corner)
+	add_child(presentation)
+	GameState.data["no_timers"] = true
+	PresentationBus.emit_event("presentation_sequence", {"events": [{"kind": "level-complete", "level": 1}, {"kind": "xp-award", "xp_earned": 125}, {"kind": "reward-summary"}]})
+	await get_tree().create_timer(2.0).timeout
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(view.playing_level == 2 and not view.level_complete, "completed presentation should generate the next level automatically")
+	presentation.queue_free()
+	var coach = load("res://scenes/coachmark_layer.tscn").instantiate()
+	add_child(coach)
+	_check(not coach.visible or coach._bubble.modulate.a == 0.0, "coachmark should stay hidden while wrapped text is being measured")
+	for frame in range(4):
+		await get_tree().process_frame
+	_check(coach._bubble.size.y < 400.0, "coachmark should settle to its content height before appearing")
+	coach.queue_free()
+	view.queue_free()
 
 func _rng(seed: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()

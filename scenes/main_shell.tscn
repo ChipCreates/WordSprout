@@ -1,70 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://djqi2t7hugsuy"]
 
-[ext_resource type="Script" path="res://scripts/main_shell.gd" id="1_shell"]
-[ext_resource type="Script" path="res://scripts/presentation_layer.gd" id="2_presentation"]
-[ext_resource type="Texture2D" path="res://assets/branding/word-sprout-logo.webp" id="3_logo"]
-
-[sub_resource type="StyleBoxFlat" id="StylePanel"]
-bg_color = Color(0.035, 0.105, 0.075, 0.94)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.35, 0.58, 0.34, 0.58)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-content_margin_left = 14.0
-content_margin_top = 12.0
-content_margin_right = 14.0
-content_margin_bottom = 12.0
-shadow_color = Color(0, 0, 0, 0.28)
-shadow_size = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleButtonNormal"]
-bg_color = Color(0.055, 0.16, 0.105, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.27, 0.47, 0.28, 0.9)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 14.0
-content_margin_top = 8.0
-content_margin_right = 14.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleButtonHover"]
-bg_color = Color(0.13, 0.31, 0.17, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.63, 0.82, 0.38, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 13.0
-content_margin_top = 7.0
-content_margin_right = 13.0
-content_margin_bottom = 7.0
-
-[sub_resource type="StyleBoxFlat" id="StyleButtonPressed"]
-bg_color = Color(0.2, 0.4, 0.19, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.94, 0.77, 0.32, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[ext_resource type="Script" uid="uid://xw43qei3vyle" path="res://scripts/main_shell.gd" id="1_shell"]
+[ext_resource type="Script" uid="uid://ch23vcd0kff5t" path="res://scripts/presentation_layer.gd" id="2_presentation"]
+[ext_resource type="Script" uid="uid://dhq2sds230iof" path="res://scripts/context_sidebar.gd" id="3_sidebar"]
+[ext_resource type="Texture2D" uid="uid://dtrwa4ismomd6" path="res://assets/branding/word-sprout-logo.webp" id="4_logo"]
+[ext_resource type="Texture2D" uid="uid://p3xwgwqrsxg2" path="res://assets/navigation/settings.webp" id="5_settings"]
+[ext_resource type="Texture2D" uid="uid://ckmli6wcjmodj" path="res://assets/navigation/help.webp" id="6_help"]
+[ext_resource type="Texture2D" uid="uid://d4mec7civtmb5" path="res://assets/ui/seed.png" id="7_seed"]
+[ext_resource type="PackedScene" path="res://scenes/coachmark_layer.tscn" id="8_coachmark"]
 
 [sub_resource type="StyleBoxFlat" id="StyleButtonDisabled"]
 bg_color = Color(0.06, 0.1, 0.08, 0.62)
@@ -90,148 +33,406 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
+[sub_resource type="StyleBoxFlat" id="StyleButtonHover"]
+content_margin_left = 13.0
+content_margin_top = 7.0
+content_margin_right = 13.0
+content_margin_bottom = 7.0
+bg_color = Color(0.13, 0.31, 0.17, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.63, 0.82, 0.38, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleButtonNormal"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.055, 0.16, 0.105, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27, 0.47, 0.28, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleButtonPressed"]
+bg_color = Color(0.2, 0.4, 0.19, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.94, 0.77, 0.32, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StylePanel"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.035, 0.105, 0.075, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.58, 0.34, 0.58)
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 8
+
 [sub_resource type="Theme" id="WordSproutTheme"]
-PanelContainer/styles/panel = SubResource("StylePanel")
-Button/styles/normal = SubResource("StyleButtonNormal")
-Button/styles/hover = SubResource("StyleButtonHover")
-Button/styles/pressed = SubResource("StyleButtonPressed")
-Button/styles/disabled = SubResource("StyleButtonDisabled")
-Button/styles/focus = SubResource("StyleFocus")
 Button/colors/font_color = Color(0.93, 0.96, 0.82, 1)
+Button/colors/font_disabled_color = Color(0.52, 0.6, 0.54, 1)
 Button/colors/font_hover_color = Color(1, 1, 0.9, 1)
 Button/colors/font_pressed_color = Color(1, 0.95, 0.72, 1)
-Button/colors/font_disabled_color = Color(0.52, 0.6, 0.54, 1)
 Button/font_sizes/font_size = 16
+Button/styles/disabled = SubResource("StyleButtonDisabled")
+Button/styles/focus = SubResource("StyleFocus")
+Button/styles/hover = SubResource("StyleButtonHover")
+Button/styles/normal = SubResource("StyleButtonNormal")
+Button/styles/pressed = SubResource("StyleButtonPressed")
 Label/colors/font_color = Color(0.92, 0.95, 0.82, 1)
 Label/font_sizes/font_size = 16
+PanelContainer/styles/panel = SubResource("StylePanel")
 
-[node name="MainShell" type="Control"]
+[sub_resource type="StyleBoxFlat" id="StyleSeedPill"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+bg_color = Color(0, 0.894, 0.475, 0.12)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.894, 0.475, 0.3)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[node name="MainShell" type="Control" unique_id=437243775]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("1_shell")
+grow_horizontal = 2
+grow_vertical = 2
 theme = SubResource("WordSproutTheme")
+script = ExtResource("1_shell")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1930685211]
+z_index = -2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 color = Color(0.018, 0.055, 0.04, 1)
-z_index = -2
 
-[node name="VBox" type="VBoxContainer" parent="."]
+[node name="RefreshTimer" type="Timer" parent="." unique_id=864965606]
+wait_time = 0.3
+autostart = true
+
+[node name="Shell" type="HBoxContainer" parent="." unique_id=963177733]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/separation = 0
 
-[node name="Header" type="PanelContainer" parent="VBox"]
+[node name="Sidebar" type="PanelContainer" parent="Shell" unique_id=1121086566]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+script = ExtResource("3_sidebar")
+
+[node name="Margin" type="MarginContainer" parent="Shell/Sidebar" unique_id=1952968332]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Column" type="VBoxContainer" parent="Shell/Sidebar/Margin" unique_id=667762669]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ProfileBlock" type="VBoxContainer" parent="Shell/Sidebar/Margin/Column" unique_id=35514352]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Avatar" type="TextureRect" parent="Shell/Sidebar/Margin/Column/ProfileBlock" unique_id=940635200]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RankTitle" type="Label" parent="Shell/Sidebar/Margin/Column/ProfileBlock" unique_id=1495356749]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.86, 0.5, 1)
+theme_override_font_sizes/font_size = 15
+text = "Seedling Scout"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="LevelLabel" type="Label" parent="Shell/Sidebar/Margin/Column/ProfileBlock" unique_id=1459657398]
+modulate = Color(1, 1, 1, 0.75)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Level 1"
+horizontal_alignment = 1
+
+[node name="RankProgress" type="ProgressBar" parent="Shell/Sidebar/Margin/Column/ProfileBlock" unique_id=849529092]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+show_percentage = false
+
+[node name="HSeparator" type="HSeparator" parent="Shell/Sidebar/Margin/Column" unique_id=1006935867]
+layout_mode = 2
+
+[node name="ToolkitSection" type="VBoxContainer" parent="Shell/Sidebar/Margin/Column" unique_id=1531237796]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="ToolkitHeading" type="Label" parent="Shell/Sidebar/Margin/Column/ToolkitSection" unique_id=1645610832]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.85, 0.48, 1)
+theme_override_font_sizes/font_size = 15
+text = "Tactical Toolkit"
+
+[node name="ToolkitGrid" type="GridContainer" parent="Shell/Sidebar/Margin/Column/ToolkitSection" unique_id=2022722130]
+layout_mode = 2
+columns = 2
+
+[node name="RestartButton" type="Button" parent="Shell/Sidebar/Margin/Column/ToolkitSection" unique_id=220338964]
+layout_mode = 2
+tooltip_text = "Generate a fresh board for the current level."
+text = "Restart this board"
+
+[node name="FieldNotesSection" type="VBoxContainer" parent="Shell/Sidebar/Margin/Column" unique_id=1764951238]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FieldNotesHeading" type="HBoxContainer" parent="Shell/Sidebar/Margin/Column/FieldNotesSection" unique_id=1063996619]
+layout_mode = 2
+
+[node name="FieldNotesTitle" type="Label" parent="Shell/Sidebar/Margin/Column/FieldNotesSection/FieldNotesHeading" unique_id=1813221152]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.85, 0.48, 1)
+theme_override_font_sizes/font_size = 15
+text = "Field Notes"
+
+[node name="ExpeditionLabel" type="Label" parent="Shell/Sidebar/Margin/Column/FieldNotesSection/FieldNotesHeading" unique_id=442872126]
+modulate = Color(1, 1, 1, 0.65)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Expedition 1"
+
+[node name="FieldNotesList" type="VBoxContainer" parent="Shell/Sidebar/Margin/Column/FieldNotesSection" unique_id=2092523366]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="VBox" type="VBoxContainer" parent="Shell" unique_id=1018405331]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Header" type="PanelContainer" parent="Shell/VBox" unique_id=498791307]
 custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
 
-[node name="HeaderMargin" type="MarginContainer" parent="VBox/Header"]
+[node name="HeaderMargin" type="MarginContainer" parent="Shell/VBox/Header" unique_id=1861377592]
 layout_mode = 2
 theme_override_constants/margin_left = 22
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 22
 theme_override_constants/margin_bottom = 6
 
-[node name="HeaderRow" type="HBoxContainer" parent="VBox/Header/HeaderMargin"]
+[node name="HeaderRow" type="HBoxContainer" parent="Shell/VBox/Header/HeaderMargin" unique_id=1783937259]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="Logo" type="TextureRect" parent="VBox/Header/HeaderMargin/HeaderRow"]
-custom_minimum_size = Vector2(164, 50)
+[node name="Logo" type="Control" parent="Shell/VBox/Header/HeaderMargin/HeaderRow" unique_id=99884510]
+custom_minimum_size = Vector2(196, 50)
 layout_mode = 2
-texture = ExtResource("3_logo")
+
+[node name="Artwork" type="TextureRect" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/Logo" unique_id=383389845]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -8.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_logo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="BrandCopy" type="VBoxContainer" parent="VBox/Header/HeaderMargin/HeaderRow"]
+[node name="BrandCopy" type="VBoxContainer" parent="Shell/VBox/Header/HeaderMargin/HeaderRow" unique_id=2094717894]
 layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="Title" type="Label" parent="VBox/Header/HeaderMargin/HeaderRow/BrandCopy"]
+[node name="Title" type="Label" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/BrandCopy" unique_id=206235524]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.86, 0.5, 1)
 theme_override_font_sizes/font_size = 18
 text = "Grow words. Grow worlds."
 
-[node name="Subtitle" type="Label" parent="VBox/Header/HeaderMargin/HeaderRow/BrandCopy"]
-layout_mode = 2
+[node name="Subtitle" type="Label" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/BrandCopy" unique_id=2015933701]
 modulate = Color(1, 1, 1, 0.68)
-text = "A calm garden for curious minds"
+layout_mode = 2
 theme_override_font_sizes/font_size = 13
+text = "A calm garden for curious minds"
 
-[node name="CoachmarkBanner" type="PanelContainer" parent="VBox"]
-visible = false
+[node name="HeaderActions" type="HBoxContainer" parent="Shell/VBox/Header/HeaderMargin/HeaderRow" unique_id=6876462]
 layout_mode = 2
+theme_override_constants/separation = 12
 
-[node name="CoachmarkMargin" type="MarginContainer" parent="VBox/CoachmarkBanner"]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 10
-
-[node name="CoachmarkRow" type="HBoxContainer" parent="VBox/CoachmarkBanner/CoachmarkMargin"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="CoachmarkText" type="VBoxContainer" parent="VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="CoachmarkTitle" type="Label" parent="VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow/CoachmarkText"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "Title"
-
-[node name="CoachmarkBody" type="Label" parent="VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow/CoachmarkText"]
-layout_mode = 2
-autowrap_mode = 2
-modulate = Color(1, 1, 1, 0.8)
-text = "Body"
-
-[node name="CoachmarkDismiss" type="Button" parent="VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow"]
+[node name="SeedPill" type="PanelContainer" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions" unique_id=994234884]
+custom_minimum_size = Vector2(116, 52)
 layout_mode = 2
 size_flags_vertical = 4
-text = "Got it"
+theme_override_styles/panel = SubResource("StyleSeedPill")
 
-[node name="Content" type="Control" parent="VBox"]
+[node name="SeedPillMargin" type="MarginContainer" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SeedPill" unique_id=1972554250]
 layout_mode = 2
-size_flags_vertical = 3
 
-[node name="LockStatusLabel" type="Label" parent="VBox"]
-visible = false
+[node name="SeedRow" type="HBoxContainer" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SeedPill/SeedPillMargin" unique_id=1264503398]
 layout_mode = 2
-horizontal_alignment = 1
-modulate = Color(1, 0.7, 0.4, 1)
-text = ""
+theme_override_constants/separation = 6
 
-[node name="NavSurface" type="PanelContainer" parent="VBox"]
+[node name="SeedIcon" type="TextureRect" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SeedPill/SeedPillMargin/SeedRow" unique_id=1566075484]
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
-custom_minimum_size = Vector2(0, 72)
+texture = ExtResource("7_seed")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="NavBar" type="HBoxContainer" parent="VBox/NavSurface"]
+[node name="SeedCountLabel" type="Label" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SeedPill/SeedPillMargin/SeedRow" unique_id=591569801]
 layout_mode = 2
-theme_override_constants/separation = 4
-alignment = 1
+theme_override_colors/font_color = Color(0.65, 1, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+text = "0 Seeds"
 
-[node name="PresentationLayer" type="Control" parent="."]
+[node name="SettingsButton" type="TextureButton" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions" unique_id=1454464833]
+custom_minimum_size = Vector2(70, 70)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Open accessibility and audio settings."
+
+[node name="Stack" type="VBoxContainer" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SettingsButton"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 0
+
+[node name="Icon" type="TextureRect" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SettingsButton/Stack"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("5_settings")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SettingsButton/Stack" unique_id=913358708]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.93, 0.96, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+text = "Settings"
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="HelpButton" type="TextureButton" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions" unique_id=704410993]
+custom_minimum_size = Vector2(70, 95)
+propagate_maximum_size = true
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "About & how to play."
+
+[node name="Stack" type="VBoxContainer" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/HelpButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 0
+
+[node name="Icon" type="TextureRect" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/HelpButton/Stack"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("6_help")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/HelpButton/Stack" unique_id=2082427938]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.93, 0.96, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+text = "Help"
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="Content" type="Control" parent="Shell/VBox" unique_id=529680614]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LockStatusLabel" type="Label" parent="Shell/VBox" unique_id=1897316397]
+visible = false
+modulate = Color(1, 0.7, 0.4, 1)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="NavSurface" type="PanelContainer" parent="Shell/VBox" unique_id=1130420408]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+
+[node name="NavBar" type="HBoxContainer" parent="Shell/VBox/NavSurface" unique_id=1900227709]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="PresentationLayer" type="Control" parent="." unique_id=2132763265]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("2_presentation")
 
-[node name="Center" type="CenterContainer" parent="PresentationLayer"]
+[node name="Center" type="CenterContainer" parent="PresentationLayer" unique_id=619105068]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -242,4 +443,26 @@ offset_left = -180.0
 offset_top = -60.0
 offset_right = 180.0
 offset_bottom = 60.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
+
+[node name="CornerAnchor" type="Control" parent="PresentationLayer" unique_id=1656843056]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -580.0
+offset_top = -134.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="CoachmarkLayer" parent="." unique_id=1214121993 instance=ExtResource("8_coachmark")]
+layout_mode = 1
+grow_horizontal = 2
+grow_vertical = 2

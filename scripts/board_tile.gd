@@ -11,13 +11,32 @@ extends Control
 
 var cell := Vector2i.ZERO
 var visual_set: TileVisualSet
+var grid_size_hint := 0
 var _base_scale := Vector2.ONE
 var artwork: TextureRect
+var _found_tint := Color.TRANSPARENT
 
-func resize_cell(cell_size: float, pixel_scale: float = 1.0) -> void:
+## Matches GameCanvas.tsx's letterScaleForGrid -- sparser boards get larger
+## glyphs relative to their cell than dense ones.
+static func _letter_scale_for_grid(grid_size: int) -> float:
+	if grid_size <= 4:
+		return 0.56
+	if grid_size <= 5:
+		return 0.62
+	if grid_size <= 6:
+		return 0.68
+	return 0.72
+
+func resize_cell(cell_size: float, pixel_scale: float = 1.0, grid_size: int = 0) -> void:
 	custom_minimum_size = Vector2.ONE * cell_size
 	pivot_offset = custom_minimum_size * 0.5
-	glyph.add_theme_font_size_override("font_size", int(cell_size * (0.52 if bool(GameState.data.get("large_text", false)) else 0.44)))
+	if grid_size > 0:
+		grid_size_hint = grid_size
+	var letter_scale := _letter_scale_for_grid(grid_size_hint) if grid_size_hint > 0 else 0.6
+	if bool(GameState.data.get("large_text", false)):
+		letter_scale = minf(0.82, letter_scale * 1.18)
+	glyph.add_theme_font_override("font", AppFonts.grid(700))
+	glyph.add_theme_font_size_override("font_size", int(cell_size * letter_scale))
 	if artwork == null:
 		artwork = TextureRect.new()
 		artwork.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -35,9 +54,10 @@ func _ready() -> void:
 	found_mark.visible = false
 	particles.emitting = false
 
-func configure(letter: String, cell_position: Vector2i, next_visual_set: TileVisualSet) -> void:
+func configure(letter: String, cell_position: Vector2i, next_visual_set: TileVisualSet, grid_size: int = 0) -> void:
 	cell = cell_position
 	visual_set = next_visual_set
+	grid_size_hint = grid_size
 	glyph.text = letter
 	tooltip_text = "Letter %s. Not found." % letter
 	_apply_visuals()
@@ -52,13 +72,14 @@ func set_selected(selected: bool) -> void:
 	if visual_set == null:
 		return
 	var high_contrast := bool(GameState.data.get("high_contrast", false))
-	overlay.color = (Color(1, 1, 1, 0.42) if high_contrast else visual_set.selected_color) if selected else Color(1, 1, 1, 0)
+	overlay.color = (Color(1, 1, 1, 0.42) if high_contrast else visual_set.selected_color) if selected else _found_tint
 	if selected:
 		play_pressed()
 
 func set_found(color: Color, word: String = "") -> void:
-	overlay.color = Color(1, 1, 1, 0.32) if bool(GameState.data.get("high_contrast", false)) else Color(color, 0.48)
-	found_mark.visible = true
+	_found_tint = Color(1, 1, 1, 0.16) if bool(GameState.data.get("high_contrast", false)) else Color(color, 0.12)
+	overlay.color = _found_tint
+	found_mark.visible = bool(GameState.data.get("color_blind_safe", false)) or bool(GameState.data.get("high_contrast", false))
 	found_mark.text = "◆" if bool(GameState.data.get("color_blind_safe", false)) else "✓"
 	found_mark.modulate = Color.WHITE if bool(GameState.data.get("high_contrast", false)) else color.lightened(0.28)
 	tooltip_text = "Found word tile%s." % ((" for %s" % word) if not word.is_empty() else "")
@@ -166,6 +187,6 @@ func _apply_visuals() -> void:
 	glyph.add_theme_constant_override("outline_size", 0 if high_contrast else 2)
 	glyph.add_theme_font_size_override("font_size", 28 if bool(GameState.data.get("large_text", false)) else 22)
 	found_mark.add_theme_font_size_override("font_size", 20 if bool(GameState.data.get("large_text", false)) else 16)
-	overlay.color = Color(1, 1, 1, 0)
+	overlay.color = _found_tint
 	modulate = Color.WHITE
 	resize_cell(maxf(custom_minimum_size.x, 48.0))

@@ -1,4 +1,4 @@
-[gd_scene load_steps=622 format=3]
+[gd_scene load_steps=634 format=3]
 
 [ext_resource type="Script" path="res://scripts/journey_background_motion.gd" id="manager"]
 [ext_resource type="Script" path="res://scripts/journey_painted_motion.gd" id="motion_script"]
@@ -5154,6 +5154,106 @@ tracks/0/keys = {
 resource_local_to_scene = true
 _data = {"cycle": SubResource("Cycle_206")}
 
+[sub_resource type="ShaderMaterial" id="Material_207"]
+resource_local_to_scene = true
+shader = ExtResource("motion_shader")
+shader_parameter/effect_kind = 0
+shader_parameter/strength = 0.85
+
+[sub_resource type="Animation" id="Cycle_207"]
+resource_name = "cycle"
+length = 3.500
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:phase")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 3.500),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="Library_207"]
+resource_local_to_scene = true
+_data = {"cycle": SubResource("Cycle_207")}
+
+[sub_resource type="ShaderMaterial" id="Material_208"]
+resource_local_to_scene = true
+shader = ExtResource("motion_shader")
+shader_parameter/effect_kind = 0
+shader_parameter/strength = 0.85
+
+[sub_resource type="Animation" id="Cycle_208"]
+resource_name = "cycle"
+length = 3.850
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:phase")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 3.850),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="Library_208"]
+resource_local_to_scene = true
+_data = {"cycle": SubResource("Cycle_208")}
+
+[sub_resource type="ShaderMaterial" id="Material_209"]
+resource_local_to_scene = true
+shader = ExtResource("motion_shader")
+shader_parameter/effect_kind = 0
+shader_parameter/strength = 0.85
+
+[sub_resource type="Animation" id="Cycle_209"]
+resource_name = "cycle"
+length = 4.200
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:phase")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 4.200),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="Library_209"]
+resource_local_to_scene = true
+_data = {"cycle": SubResource("Cycle_209")}
+
+[sub_resource type="ShaderMaterial" id="Material_210"]
+resource_local_to_scene = true
+shader = ExtResource("motion_shader")
+shader_parameter/effect_kind = 0
+shader_parameter/strength = 0.85
+
+[sub_resource type="Animation" id="Cycle_210"]
+resource_name = "cycle"
+length = 2.800
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:phase")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.800),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="Library_210"]
+resource_local_to_scene = true
+_data = {"cycle": SubResource("Cycle_210")}
+
 [node name="JourneyBackgroundAnimations" type="Node2D"]
 script = ExtResource("manager")
 editor_description = "Authored waterfall, vine and cloud masks for all 26 slices. Expand any slice to edit its native animation nodes."
@@ -6794,6 +6894,54 @@ autoplay = "cycle"
 [node name="Slice12" type="Node2D" parent="."]
 position = Vector2(13394.333333, 0)
 
+[node name="Waterfall01" type="Node2D" parent="Slice12" groups=["journey_waterfalls"]]
+script = ExtResource("motion_script")
+source_art = "res://assets/backgrounds/levels/panorama/Slice-12-1x.png"
+effect_kind = 0
+strength = 0.85
+editor_description = "Downstream water flow: edit Surface polygon, exported controls and AnimationPlayer cycle."
+
+[node name="Surface" type="Polygon2D" parent="Slice12/Waterfall01"]
+texture_filter = 2
+material = SubResource("Material_207")
+polygon = PackedVector2Array(150.0211, 252.50015, 215.029279, 252.50015, 227.531671, 309.999778, 245.034108, 389.999525, 210.029235, 460.000063, 190.026016, 525.000238, 150.0211, 574.999319, 75.009789, 599.99962, 0, 610.000349, 0, 474.999636, 75.009789, 374.999952, 115.016227, 300.00057, 140.01949, 260.000697)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Slice12/Waterfall01"]
+libraries = {&"": SubResource("Library_207")}
+autoplay = "cycle"
+
+[node name="Waterfall02" type="Node2D" parent="Slice12" groups=["journey_waterfalls"]]
+script = ExtResource("motion_script")
+source_art = "res://assets/backgrounds/levels/panorama/Slice-12-1x.png"
+effect_kind = 0
+strength = 0.85
+editor_description = "Downstream water flow: edit Surface polygon, exported controls and AnimationPlayer cycle."
+
+[node name="Surface" type="Polygon2D" parent="Slice12/Waterfall02"]
+texture_filter = 2
+material = SubResource("Material_208")
+polygon = PackedVector2Array(815.112155, 252.50015, 865.118681, 252.50015, 880.120334, 289.999842, 860.117115, 335.000079, 845.115462, 365.000745, 820.112199, 365.000745, 800.10898, 335.000079, 797.609719, 289.999842)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Slice12/Waterfall02"]
+libraries = {&"": SubResource("Library_208")}
+autoplay = "cycle"
+
+[node name="Waterfall03" type="Node2D" parent="Slice12" groups=["journey_waterfalls"]]
+script = ExtResource("motion_script")
+source_art = "res://assets/backgrounds/levels/panorama/Slice-12-1x.png"
+effect_kind = 0
+strength = 0.85
+editor_description = "Downstream water flow: edit Surface polygon, exported controls and AnimationPlayer cycle."
+
+[node name="Surface" type="Polygon2D" parent="Slice12/Waterfall03"]
+texture_filter = 2
+material = SubResource("Material_209")
+polygon = PackedVector2Array(680.092709, 452.499517, 875.12029, 452.499517, 885.1219, 505.000301, 877.619551, 574.999319, 865.118681, 639.999493, 840.115418, 695.000459, 775.105717, 724.999604, 710.097537, 695.000459, 685.094275, 639.999493, 665.091055, 574.999319, 660.091012, 505.000301)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Slice12/Waterfall03"]
+libraries = {&"": SubResource("Library_209")}
+autoplay = "cycle"
+
 [node name="SkyCloud01" type="Node2D" parent="Slice12" groups=["journey_clouds"]]
 script = ExtResource("motion_script")
 source_art = "res://assets/backgrounds/levels/panorama/Slice-12-1x.png"
@@ -6831,6 +6979,22 @@ autoplay = "cycle"
 
 [node name="Slice14" type="Node2D" parent="."]
 position = Vector2(15829.666667, 0)
+
+[node name="Waterfall01" type="Node2D" parent="Slice14" groups=["journey_waterfalls"]]
+script = ExtResource("motion_script")
+source_art = "res://assets/backgrounds/levels/panorama/Slice-14-1x.png"
+effect_kind = 0
+strength = 0.85
+editor_description = "Downstream water flow: edit Surface polygon, exported controls and AnimationPlayer cycle."
+
+[node name="Surface" type="Polygon2D" parent="Slice14/Waterfall01"]
+texture_filter = 2
+material = SubResource("Material_210")
+polygon = PackedVector2Array(525.071565, 172.500404, 562.577221, 172.500404, 572.57883, 204.999731, 562.577221, 235.000396, 575.078091, 249.999968, 567.577265, 284.999477, 535.073175, 295.000206, 510.069912, 280.000634, 517.570739, 244.999604, 505.069868, 219.999303, 515.069956, 190.000158)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Slice14/Waterfall01"]
+libraries = {&"": SubResource("Library_210")}
+autoplay = "cycle"
 
 [node name="SkyCloud01" type="Node2D" parent="Slice14" groups=["journey_clouds"]]
 script = ExtResource("motion_script")

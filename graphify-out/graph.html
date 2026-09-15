@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>graphify - graphify-out/graph.html</title>
+<script src="https://unpkg.com/vis-network@9.1.6/standalone/umd/vis-network.min.js"
+        integrity="sha384-Ux6phic9PEHJ38YtrijhkzyJ8yQlH8i/+buBR8s3mAZOJrP1gwyvAcIYl3GWtpX1"
+        crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f0f1a; color: #e0e0e0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; display: flex; height: 100vh; overflow: hidden; }
+  #graph { flex: 1; }
+  #sidebar { width: 280px; background: #1a1a2e; border-left: 1px solid #2a2a4e; display: flex; flex-direction: column; overflow: hidden; }
+  #search-wrap { padding: 12px; border-bottom: 1px solid #2a2a4e; }
+  #search { width: 100%; background: #0f0f1a; border: 1px solid #3a3a5e; color: #e0e0e0; padding: 7px 10px; border-radius: 6px; font-size: 13px; outline: none; }
+  #search:focus { border-color: #4E79A7; }
+  #search-results { max-height: 140px; overflow-y: auto; padding: 4px 12px; border-bottom: 1px solid #2a2a4e; display: none; }
+  .search-item { padding: 4px 6px; cursor: pointer; border-radius: 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .search-item:hover { background: #2a2a4e; }
+  #info-panel { padding: 14px; border-bottom: 1px solid #2a2a4e; min-height: 140px; }
+  #info-panel h3 { font-size: 13px; color: #aaa; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  #info-content { font-size: 13px; color: #ccc; line-height: 1.6; }
+  #info-content .field { margin-bottom: 5px; }
+  #info-content .field b { color: #e0e0e0; }
+  #info-content .empty { color: #555; font-style: italic; }
+  .neighbor-link { display: block; padding: 2px 6px; margin: 2px 0; border-radius: 3px; cursor: pointer; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid #333; }
+  .neighbor-link:hover { background: #2a2a4e; }
+  #neighbors-list { max-height: 160px; overflow-y: auto; margin-top: 4px; }
+  #legend-wrap { flex: 1; overflow-y: auto; padding: 12px; }
+  #legend-wrap h3 { font-size: 13px; color: #aaa; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .legend-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; border-radius: 4px; font-size: 12px; }
+  .legend-item:hover { background: #2a2a4e; padding-left: 4px; }
+  .legend-item.dimmed { opacity: 0.35; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .legend-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .legend-count { color: #666; font-size: 11px; }
+  #stats { padding: 10px 14px; border-top: 1px solid #2a2a4e; font-size: 11px; color: #555; }
+  #legend-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 4px 0; }
+  #legend-controls label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; color: #aaa; user-select: none; }
+  #legend-controls label:hover { color: #e0e0e0; }
+  .legend-cb, #select-all-cb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; border: 1.5px solid #3a3a5e; border-radius: 3px; background: #0f0f1a; cursor: pointer; position: relative; flex-shrink: 0; }
+  .legend-cb:checked, #select-all-cb:checked { background: #4E79A7; border-color: #4E79A7; }
+  .legend-cb:checked::after, #select-all-cb:checked::after { content: ''; position: absolute; left: 3.5px; top: 1px; width: 4px; height: 7px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  #select-all-cb:indeterminate { background: #4E79A7; border-color: #4E79A7; }
+  #select-all-cb:indeterminate::after { content: ''; position: absolute; left: 2px; top: 5px; width: 8px; height: 2px; background: #fff; border: none; transform: none; }
+</style>
+</head>
+<body>
+<div id="graph"></div>
+<div id="sidebar">
+  <div id="search-wrap">
+    <input id="search" type="text" placeholder="Search nodes..." autocomplete="off">
+    <div id="search-results"></div>
+  </div>
+  <div id="info-panel">
+    <h3>Node Info</h3>
+    <div id="info-content"><span class="empty">Click a node to inspect it</span></div>
+  </div>
+  <div id="legend-wrap">
+    <h3>Communities</h3>
+    <div id="legend-controls">
+      <label><input type="checkbox" id="select-all-cb" checked onchange="toggleAllCommunities(!this.checked)">Select All</label>
+    </div>
+    <div id="legend"></div>
+  </div>
+  <div id="stats">69 nodes &middot; 65 edges &middot; 12 communities</div>
+</div>
+<script>
+const RAW_NODES = [{"id": "tools_build_journey_motion_cycle", "label": "cycle()", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "cycle()", "community": 1, "community_name": "build_journey_motion.cjs", "source_file": "tools/build_journey_motion.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_journey_motion_fmt", "label": "fmt()", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 15.0, "font": {"size": 12, "color": "#ffffff"}, "title": "fmt()", "community": 1, "community_name": "build_journey_motion.cjs", "source_file": "tools/build_journey_motion.cjs", "file_type": "code", "degree": 3}, {"id": "tools_build_journey_motion_packed", "label": "packed()", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 13.3, "font": {"size": 0, "color": "#ffffff"}, "title": "packed()", "community": 1, "community_name": "build_journey_motion.cjs", "source_file": "tools/build_journey_motion.cjs", "file_type": "code", "degree": 2}, {"id": "tools_build_journey_motion_vector", "label": "vector()", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 13.3, "font": {"size": 0, "color": "#ffffff"}, "title": "vector()", "community": 1, "community_name": "build_journey_motion.cjs", "source_file": "tools/build_journey_motion.cjs", "file_type": "code", "degree": 2}, {"id": "tools_finish_parallax_placement_magick", "label": "magick()", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "magick()", "community": 2, "community_name": "finish_parallax_placement.cjs", "source_file": "tools/finish_parallax_placement.cjs", "file_type": "code", "degree": 1}, {"id": "tools_install_scenario_parallax_magick", "label": "magick()", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "magick()", "community": 3, "community_name": "install_scenario_parallax.cjs", "source_file": "tools/install_scenario_parallax.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_rock_variants_magick", "label": "magick()", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "magick()", "community": 4, "community_name": "build_rock_variants.cjs", "source_file": "tools/build_rock_variants.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_assets_clean", "label": "clean()", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 15.0, "font": {"size": 12, "color": "#ffffff"}, "title": "clean()", "community": 5, "community_name": "magick", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 3}, {"id": "tools_build_parallax_assets_dimensions", "label": "dimensions()", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 15.0, "font": {"size": 12, "color": "#ffffff"}, "title": "dimensions()", "community": 5, "community_name": "magick", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 3}, {"id": "tools_build_parallax_assets_magick", "label": "magick()", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 16.7, "font": {"size": 12, "color": "#ffffff"}, "title": "magick()", "community": 5, "community_name": "magick", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 4}, {"id": "tools_build_parallax_assets_tiers", "label": "tiers()", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 13.3, "font": {"size": 0, "color": "#ffffff"}, "title": "tiers()", "community": 5, "community_name": "magick", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 2}, {"id": "tools_build_tile_atlases_bands", "label": "bands()", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 13.3, "font": {"size": 0, "color": "#ffffff"}, "title": "bands()", "community": 6, "community_name": "build_tile_atlases.py", "source_file": "tools/build_tile_atlases.py", "file_type": "code", "degree": 2}, {"id": "tools_build_tile_atlases_pack", "label": "pack()", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 13.3, "font": {"size": 0, "color": "#ffffff"}, "title": "pack()", "community": 6, "community_name": "build_tile_atlases.py", "source_file": "tools/build_tile_atlases.py", "file_type": "code", "degree": 2}, {"id": "tools_build_parallax_assets", "label": "build_parallax_assets.cjs", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 40.0, "font": {"size": 12, "color": "#ffffff"}, "title": "build_parallax_assets.cjs", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 18}, {"id": "tools_build_parallax_assets_branch", "label": "branch", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "branch", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_assets_clouds", "label": "clouds", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "clouds", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_assets_execfilesync", "label": "{execFileSync}", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "{execFileSync}", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_assets_fern", "label": "fern", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "fern", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_assets_frame", "label": "frame", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "frame", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_assets_fs", "label": "fs", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "fs", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_assets_jobs", "label": "jobs", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "jobs", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_assets_manifest", "label": "manifest", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "manifest", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_assets_manifestpath", "label": "manifestPath", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "manifestPath", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_assets_maple", "label": "maple", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "maple", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_assets_native", "label": "native", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "native", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_assets_output", "label": "output", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "output", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_assets_path", "label": "path", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "path", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_assets_root", "label": "root", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "root", "community": 0, "community_name": "build_parallax_assets.cjs", "source_file": "tools/build_parallax_assets.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_journey_motion", "label": "build_journey_motion.cjs", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 30.0, "font": {"size": 12, "color": "#ffffff"}, "title": "build_journey_motion.cjs", "community": 1, "community_name": "build_journey_motion.cjs", "source_file": "tools/build_journey_motion.cjs", "file_type": "code", "degree": 12}, {"id": "tools_build_journey_motion_dir", "label": "dir", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "dir", "community": 1, "community_name": "build_journey_motion.cjs", "source_file": "tools/build_journey_motion.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_journey_motion_fs", "label": "fs", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "fs", "community": 1, "community_name": "build_journey_motion.cjs", "source_file": "tools/build_journey_motion.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_journey_motion_nodes", "label": "nodes", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "nodes", "community": 1, "community_name": "build_journey_motion.cjs", "source_file": "tools/build_journey_motion.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_journey_motion_path", "label": "path", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "path", "community": 1, "community_name": "build_journey_motion.cjs", "source_file": "tools/build_journey_motion.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_journey_motion_resources", "label": "resources", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "resources", "community": 1, "community_name": "build_journey_motion.cjs", "source_file": "tools/build_journey_motion.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_journey_motion_root", "label": "root", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "root", "community": 1, "community_name": "build_journey_motion.cjs", "source_file": "tools/build_journey_motion.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_journey_motion_size", "label": "size", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "size", "community": 1, "community_name": "build_journey_motion.cjs", "source_file": "tools/build_journey_motion.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_journey_motion_survey", "label": "survey", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "survey", "community": 1, "community_name": "build_journey_motion.cjs", "source_file": "tools/build_journey_motion.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_puzzle_backgrounds", "label": "build_puzzle_backgrounds.py", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "build_puzzle_backgrounds.py", "community": 10, "community_name": "build_puzzle_backgrounds.py", "source_file": "tools/build_puzzle_backgrounds.py", "file_type": "code", "degree": 1}, {"id": "tools_build_puzzle_backgrounds_rationale_1", "label": "Build resolution tiers from the approved, plain puzzle background masters.", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "Build resolution tiers from the approved, plain puzzle background masters.", "community": 10, "community_name": "build_puzzle_backgrounds.py", "source_file": "tools/build_puzzle_backgrounds.py", "file_type": "rationale", "degree": 1}, {"id": "tools_install_panorama", "label": "install_panorama.py", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "install_panorama.py", "community": 11, "community_name": "install_panorama.py", "source_file": "tools/install_panorama.py", "file_type": "code", "degree": 1}, {"id": "tools_install_panorama_rationale_1", "label": "Register the approved panorama and its editable route in the journey scene.", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "Register the approved panorama and its editable route in the journey scene.", "community": 11, "community_name": "install_panorama.py", "source_file": "tools/install_panorama.py", "file_type": "rationale", "degree": 1}, {"id": "tools_finish_parallax_placement", "label": "finish_parallax_placement.cjs", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 23.3, "font": {"size": 12, "color": "#ffffff"}, "title": "finish_parallax_placement.cjs", "community": 2, "community_name": "finish_parallax_placement.cjs", "source_file": "tools/finish_parallax_placement.cjs", "file_type": "code", "degree": 8}, {"id": "tools_finish_parallax_placement_bounds", "label": "bounds", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "bounds", "community": 2, "community_name": "finish_parallax_placement.cjs", "source_file": "tools/finish_parallax_placement.cjs", "file_type": "code", "degree": 1}, {"id": "tools_finish_parallax_placement_execfilesync", "label": "{execFileSync}", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "{execFileSync}", "community": 2, "community_name": "finish_parallax_placement.cjs", "source_file": "tools/finish_parallax_placement.cjs", "file_type": "code", "degree": 1}, {"id": "tools_finish_parallax_placement_fs", "label": "fs", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "fs", "community": 2, "community_name": "finish_parallax_placement.cjs", "source_file": "tools/finish_parallax_placement.cjs", "file_type": "code", "degree": 1}, {"id": "tools_finish_parallax_placement_index", "label": "index", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "index", "community": 2, "community_name": "finish_parallax_placement.cjs", "source_file": "tools/finish_parallax_placement.cjs", "file_type": "code", "degree": 1}, {"id": "tools_finish_parallax_placement_record", "label": "record", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "record", "community": 2, "community_name": "finish_parallax_placement.cjs", "source_file": "tools/finish_parallax_placement.cjs", "file_type": "code", "degree": 1}, {"id": "tools_finish_parallax_placement_records", "label": "records", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "records", "community": 2, "community_name": "finish_parallax_placement.cjs", "source_file": "tools/finish_parallax_placement.cjs", "file_type": "code", "degree": 1}, {"id": "tools_finish_parallax_placement_tiers", "label": "tiers", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "tiers", "community": 2, "community_name": "finish_parallax_placement.cjs", "source_file": "tools/finish_parallax_placement.cjs", "file_type": "code", "degree": 1}, {"id": "tools_install_scenario_parallax", "label": "install_scenario_parallax.cjs", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 20.0, "font": {"size": 12, "color": "#ffffff"}, "title": "install_scenario_parallax.cjs", "community": 3, "community_name": "install_scenario_parallax.cjs", "source_file": "tools/install_scenario_parallax.cjs", "file_type": "code", "degree": 6}, {"id": "tools_install_scenario_parallax_bounds", "label": "bounds", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "bounds", "community": 3, "community_name": "install_scenario_parallax.cjs", "source_file": "tools/install_scenario_parallax.cjs", "file_type": "code", "degree": 1}, {"id": "tools_install_scenario_parallax_cp", "label": "cp", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "cp", "community": 3, "community_name": "install_scenario_parallax.cjs", "source_file": "tools/install_scenario_parallax.cjs", "file_type": "code", "degree": 1}, {"id": "tools_install_scenario_parallax_fs", "label": "fs", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "fs", "community": 3, "community_name": "install_scenario_parallax.cjs", "source_file": "tools/install_scenario_parallax.cjs", "file_type": "code", "degree": 1}, {"id": "tools_install_scenario_parallax_jobs", "label": "jobs", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "jobs", "community": 3, "community_name": "install_scenario_parallax.cjs", "source_file": "tools/install_scenario_parallax.cjs", "file_type": "code", "degree": 1}, {"id": "tools_install_scenario_parallax_records", "label": "records", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "records", "community": 3, "community_name": "install_scenario_parallax.cjs", "source_file": "tools/install_scenario_parallax.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_rock_variants", "label": "build_rock_variants.cjs", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 16.7, "font": {"size": 12, "color": "#ffffff"}, "title": "build_rock_variants.cjs", "community": 4, "community_name": "build_rock_variants.cjs", "source_file": "tools/build_rock_variants.cjs", "file_type": "code", "degree": 4}, {"id": "tools_build_rock_variants_execfilesync", "label": "{execFileSync}", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "{execFileSync}", "community": 4, "community_name": "build_rock_variants.cjs", "source_file": "tools/build_rock_variants.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_rock_variants_fs", "label": "fs", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "fs", "community": 4, "community_name": "build_rock_variants.cjs", "source_file": "tools/build_rock_variants.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_rock_variants_records", "label": "records", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "records", "community": 4, "community_name": "build_rock_variants.cjs", "source_file": "tools/build_rock_variants.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_tile_atlases", "label": "build_tile_atlases.py", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 15.0, "font": {"size": 12, "color": "#ffffff"}, "title": "build_tile_atlases.py", "community": 6, "community_name": "build_tile_atlases.py", "source_file": "tools/build_tile_atlases.py", "file_type": "code", "degree": 3}, {"id": "tools_build_tile_atlases_rationale_1", "label": "Pack generated 6x5 letter sheets into aligned 1x/2x/3x game atlases.", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "Pack generated 6x5 letter sheets into aligned 1x/2x/3x game atlases.", "community": 6, "community_name": "build_tile_atlases.py", "source_file": "tools/build_tile_atlases.py", "file_type": "rationale", "degree": 1}, {"id": "tools_scenario_upload", "label": "scenario_upload.cjs", "color": {"background": "#FF9DA7", "border": "#FF9DA7", "highlight": {"background": "#ffffff", "border": "#FF9DA7"}}, "size": 15.0, "font": {"size": 12, "color": "#ffffff"}, "title": "scenario_upload.cjs", "community": 7, "community_name": "scenario_upload.cjs", "source_file": "tools/scenario_upload.cjs", "file_type": "code", "degree": 3}, {"id": "tools_scenario_upload_cp", "label": "cp", "color": {"background": "#FF9DA7", "border": "#FF9DA7", "highlight": {"background": "#ffffff", "border": "#FF9DA7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "cp", "community": 7, "community_name": "scenario_upload.cjs", "source_file": "tools/scenario_upload.cjs", "file_type": "code", "degree": 1}, {"id": "tools_scenario_upload_fs", "label": "fs", "color": {"background": "#FF9DA7", "border": "#FF9DA7", "highlight": {"background": "#ffffff", "border": "#FF9DA7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "fs", "community": 7, "community_name": "scenario_upload.cjs", "source_file": "tools/scenario_upload.cjs", "file_type": "code", "degree": 1}, {"id": "tools_scenario_upload_plan", "label": "plan", "color": {"background": "#FF9DA7", "border": "#FF9DA7", "highlight": {"background": "#ffffff", "border": "#FF9DA7"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "plan", "community": 7, "community_name": "scenario_upload.cjs", "source_file": "tools/scenario_upload.cjs", "file_type": "code", "degree": 1}, {"id": "docs_art_reviews_remove_daisy_checkerboard", "label": "remove_daisy_checkerboard.py", "color": {"background": "#9C755F", "border": "#9C755F", "highlight": {"background": "#ffffff", "border": "#9C755F"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "remove_daisy_checkerboard.py", "community": 8, "community_name": "remove_daisy_checkerboard.py", "source_file": "docs/art-reviews/remove_daisy_checkerboard.py", "file_type": "code", "degree": 1}, {"id": "docs_art_reviews_remove_daisy_checkerboard_rationale_1", "label": "User-authorized removal of the baked neutral checkerboard; preserve color art.", "color": {"background": "#9C755F", "border": "#9C755F", "highlight": {"background": "#ffffff", "border": "#9C755F"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "User-authorized removal of the baked neutral checkerboard; preserve color art.", "community": 8, "community_name": "remove_daisy_checkerboard.py", "source_file": "docs/art-reviews/remove_daisy_checkerboard.py", "file_type": "rationale", "degree": 1}, {"id": "tools_build_parallax_previews", "label": "build_parallax_previews.cjs", "color": {"background": "#BAB0AC", "border": "#BAB0AC", "highlight": {"background": "#ffffff", "border": "#BAB0AC"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "build_parallax_previews.cjs", "community": 9, "community_name": "build_parallax_previews.cjs", "source_file": "tools/build_parallax_previews.cjs", "file_type": "code", "degree": 1}, {"id": "tools_build_parallax_previews_execfilesync", "label": "{execFileSync}", "color": {"background": "#BAB0AC", "border": "#BAB0AC", "highlight": {"background": "#ffffff", "border": "#BAB0AC"}}, "size": 11.7, "font": {"size": 0, "color": "#ffffff"}, "title": "{execFileSync}", "community": 9, "community_name": "build_parallax_previews.cjs", "source_file": "tools/build_parallax_previews.cjs", "file_type": "code", "degree": 1}];
+const RAW_EDGES = [{"from": "tools_build_journey_motion", "to": "tools_build_journey_motion_cycle", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_journey_motion", "to": "tools_build_journey_motion_fmt", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_journey_motion_packed", "to": "tools_build_journey_motion_fmt", "label": "indirect_call", "title": "indirect_call [INFERRED]", "dashes": true, "width": 1, "color": {"opacity": 0.35}, "confidence": "INFERRED"}, {"from": "tools_build_journey_motion_vector", "to": "tools_build_journey_motion_fmt", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_journey_motion", "to": "tools_build_journey_motion_packed", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_journey_motion", "to": "tools_build_journey_motion_vector", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_finish_parallax_placement", "to": "tools_finish_parallax_placement_magick", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_install_scenario_parallax", "to": "tools_install_scenario_parallax_magick", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_rock_variants", "to": "tools_build_rock_variants_magick", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_clean", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets_clean", "to": "tools_build_parallax_assets_dimensions", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets_clean", "to": "tools_build_parallax_assets_magick", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_dimensions", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets_dimensions", "to": "tools_build_parallax_assets_magick", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_magick", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets_tiers", "to": "tools_build_parallax_assets_magick", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_tiers", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_tile_atlases", "to": "tools_build_tile_atlases_bands", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_tile_atlases_pack", "to": "tools_build_tile_atlases_bands", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_tile_atlases", "to": "tools_build_tile_atlases_pack", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_branch", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_clouds", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_execfilesync", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_fern", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_frame", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_fs", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_jobs", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_manifest", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_manifestpath", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_maple", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_native", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_output", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_path", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_assets", "to": "tools_build_parallax_assets_root", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_journey_motion", "to": "tools_build_journey_motion_dir", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_journey_motion", "to": "tools_build_journey_motion_fs", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_journey_motion", "to": "tools_build_journey_motion_nodes", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_journey_motion", "to": "tools_build_journey_motion_path", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_journey_motion", "to": "tools_build_journey_motion_resources", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_journey_motion", "to": "tools_build_journey_motion_root", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_journey_motion", "to": "tools_build_journey_motion_size", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_journey_motion", "to": "tools_build_journey_motion_survey", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_puzzle_backgrounds_rationale_1", "to": "tools_build_puzzle_backgrounds", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_install_panorama_rationale_1", "to": "tools_install_panorama", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_finish_parallax_placement", "to": "tools_finish_parallax_placement_bounds", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_finish_parallax_placement", "to": "tools_finish_parallax_placement_execfilesync", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_finish_parallax_placement", "to": "tools_finish_parallax_placement_fs", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_finish_parallax_placement", "to": "tools_finish_parallax_placement_index", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_finish_parallax_placement", "to": "tools_finish_parallax_placement_record", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_finish_parallax_placement", "to": "tools_finish_parallax_placement_records", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_finish_parallax_placement", "to": "tools_finish_parallax_placement_tiers", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_install_scenario_parallax", "to": "tools_install_scenario_parallax_bounds", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_install_scenario_parallax", "to": "tools_install_scenario_parallax_cp", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_install_scenario_parallax", "to": "tools_install_scenario_parallax_fs", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_install_scenario_parallax", "to": "tools_install_scenario_parallax_jobs", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_install_scenario_parallax", "to": "tools_install_scenario_parallax_records", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_rock_variants", "to": "tools_build_rock_variants_execfilesync", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_rock_variants", "to": "tools_build_rock_variants_fs", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_rock_variants", "to": "tools_build_rock_variants_records", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_tile_atlases_rationale_1", "to": "tools_build_tile_atlases", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_scenario_upload", "to": "tools_scenario_upload_cp", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_scenario_upload", "to": "tools_scenario_upload_fs", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_scenario_upload", "to": "tools_scenario_upload_plan", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "docs_art_reviews_remove_daisy_checkerboard_rationale_1", "to": "docs_art_reviews_remove_daisy_checkerboard", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "tools_build_parallax_previews", "to": "tools_build_parallax_previews_execfilesync", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}];
+const LEGEND = [{"cid": 0, "color": "#4E79A7", "label": "build_parallax_assets.cjs", "count": 15}, {"cid": 1, "color": "#F28E2B", "label": "build_journey_motion.cjs", "count": 13}, {"cid": 2, "color": "#E15759", "label": "finish_parallax_placement.cjs", "count": 9}, {"cid": 3, "color": "#76B7B2", "label": "install_scenario_parallax.cjs", "count": 7}, {"cid": 4, "color": "#59A14F", "label": "build_rock_variants.cjs", "count": 5}, {"cid": 5, "color": "#EDC948", "label": "magick", "count": 4}, {"cid": 6, "color": "#B07AA1", "label": "build_tile_atlases.py", "count": 4}, {"cid": 7, "color": "#FF9DA7", "label": "scenario_upload.cjs", "count": 4}, {"cid": 8, "color": "#9C755F", "label": "remove_daisy_checkerboard.py", "count": 2}, {"cid": 9, "color": "#BAB0AC", "label": "build_parallax_previews.cjs", "count": 2}, {"cid": 10, "color": "#4E79A7", "label": "build_puzzle_backgrounds.py", "count": 2}, {"cid": 11, "color": "#F28E2B", "label": "install_panorama.py", "count": 2}];
+
+// HTML-escape helper — prevents XSS when injecting graph data into innerHTML
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// Build vis datasets
+const nodesDS = new vis.DataSet(RAW_NODES.map(n => ({
+  id: n.id, label: n.label, color: n.color, size: n.size,
+  font: n.font, title: n.title,
+  _community: n.community, _community_name: n.community_name,
+  _source_file: n.source_file, _file_type: n.file_type, _degree: n.degree,
+})));
+
+const edgesDS = new vis.DataSet(RAW_EDGES.map((e, i) => ({
+  id: i, from: e.from, to: e.to,
+  label: '',
+  title: e.title,
+  dashes: e.dashes,
+  width: e.width,
+  color: e.color,
+  arrows: { to: { enabled: true, scaleFactor: 0.5 } },
+})));
+
+const container = document.getElementById('graph');
+const network = new vis.Network(container, { nodes: nodesDS, edges: edgesDS }, {
+  physics: {
+    enabled: true,
+    solver: 'forceAtlas2Based',
+    forceAtlas2Based: {
+      gravitationalConstant: -60,
+      centralGravity: 0.005,
+      springLength: 120,
+      springConstant: 0.08,
+      damping: 0.4,
+      avoidOverlap: 0.8,
+    },
+    stabilization: { iterations: 200, fit: true },
+  },
+  interaction: {
+    hover: true,
+    tooltipDelay: 100,
+    hideEdgesOnDrag: true,
+    navigationButtons: false,
+    keyboard: false,
+  },
+  nodes: { shape: 'dot', borderWidth: 1.5 },
+  edges: { smooth: { type: 'continuous', roundness: 0.2 }, selectionWidth: 3 },
+});
+
+network.once('stabilizationIterationsDone', () => {
+  network.setOptions({ physics: { enabled: false } });
+});
+
+function showInfo(nodeId) {
+  const n = nodesDS.get(nodeId);
+  if (!n) return;
+  const neighborIds = network.getConnectedNodes(nodeId);
+  const neighborItems = neighborIds.map(nid => {
+    const nb = nodesDS.get(nid);
+    const color = nb ? nb.color.background : '#555';
+    return `<span class="neighbor-link" style="border-left-color:${esc(color)}" data-nid="${esc(nid)}">${esc(nb ? nb.label : nid)}</span>`;
+  }).join('');
+  document.getElementById('info-content').innerHTML = `
+    <div class="field"><b>${esc(n.label)}</b></div>
+    <div class="field">Type: ${esc(n._file_type || 'unknown')}</div>
+    <div class="field">Community: ${esc(n._community_name)}</div>
+    <div class="field">Source: ${esc(n._source_file || '-')}</div>
+    <div class="field">Degree: ${n._degree}</div>
+    ${neighborIds.length ? `<div class="field" style="margin-top:8px;color:#aaa;font-size:11px">Neighbors (${neighborIds.length})</div><div id="neighbors-list">${neighborItems}</div>` : ''}
+  `;
+}
+
+function focusNode(nodeId) {
+  network.focus(nodeId, { scale: 1.4, animation: true });
+  network.selectNodes([nodeId]);
+  showInfo(nodeId);
+}
+
+// Neighbor links use a data attribute + one delegated listener rather than an
+// inline onclick. A node id/label sourced from a document or a scraped URL
+// (graphify add) can contain a double-quote; dropping the stringified id
+// unescaped into a quoted onclick both broke every link and allowed a hostile
+// source to inject an event handler into the local report (stored XSS, #1838).
+// esc() on data-nid keeps the value inside the attribute; the listener reads it
+// back verbatim. Bound to document so it survives the innerHTML rebuild that
+// recreates #neighbors-list on each showInfo().
+document.addEventListener('click', e => {
+  const el = e.target.closest('.neighbor-link');
+  if (el && el.dataset.nid !== undefined) focusNode(el.dataset.nid);
+});
+
+// Track hovered node — hover detection is more reliable than click params
+let hoveredNodeId = null;
+network.on('hoverNode', params => {
+  hoveredNodeId = params.node;
+  container.style.cursor = 'pointer';
+});
+network.on('blurNode', () => {
+  hoveredNodeId = null;
+  container.style.cursor = 'default';
+});
+container.addEventListener('click', () => {
+  if (hoveredNodeId !== null) {
+    showInfo(hoveredNodeId);
+    network.selectNodes([hoveredNodeId]);
+  }
+});
+network.on('click', params => {
+  if (params.nodes.length > 0) {
+    showInfo(params.nodes[0]);
+  } else if (hoveredNodeId === null) {
+    document.getElementById('info-content').innerHTML = '<span class="empty">Click a node to inspect it</span>';
+  }
+});
+
+const searchInput = document.getElementById('search');
+const searchResults = document.getElementById('search-results');
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.toLowerCase().trim();
+  searchResults.innerHTML = '';
+  if (!q) { searchResults.style.display = 'none'; return; }
+  const matches = RAW_NODES.filter(n => n.label.toLowerCase().includes(q)).slice(0, 20);
+  if (!matches.length) { searchResults.style.display = 'none'; return; }
+  searchResults.style.display = 'block';
+  matches.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'search-item';
+    el.textContent = n.label;
+    el.style.borderLeft = `3px solid ${n.color.background}`;
+    el.style.paddingLeft = '8px';
+    el.onclick = () => {
+      network.focus(n.id, { scale: 1.5, animation: true });
+      network.selectNodes([n.id]);
+      showInfo(n.id);
+      searchResults.style.display = 'none';
+      searchInput.value = '';
+    };
+    searchResults.appendChild(el);
+  });
+});
+document.addEventListener('click', e => {
+  if (!searchResults.contains(e.target) && e.target !== searchInput)
+    searchResults.style.display = 'none';
+});
+
+const hiddenCommunities = new Set();
+
+const selectAllCb = document.getElementById('select-all-cb');
+
+function updateSelectAllState() {
+  const total = LEGEND.length;
+  const hidden = hiddenCommunities.size;
+  selectAllCb.checked = hidden === 0;
+  selectAllCb.indeterminate = hidden > 0 && hidden < total;
+}
+
+function toggleAllCommunities(hide) {
+  document.querySelectorAll('.legend-item').forEach(item => {
+    hide ? item.classList.add('dimmed') : item.classList.remove('dimmed');
+  });
+  document.querySelectorAll('.legend-cb').forEach(cb => {
+    cb.checked = !hide;
+  });
+  LEGEND.forEach(c => {
+    if (hide) hiddenCommunities.add(c.cid); else hiddenCommunities.delete(c.cid);
+  });
+  const updates = RAW_NODES.map(n => ({ id: n.id, hidden: hide }));
+  nodesDS.update(updates);
+  updateSelectAllState();
+}
+
+const legendEl = document.getElementById('legend');
+LEGEND.forEach(c => {
+  const item = document.createElement('div');
+  item.className = 'legend-item';
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.className = 'legend-cb';
+  cb.checked = true;
+  cb.addEventListener('change', (e) => {
+    e.stopPropagation();
+    if (cb.checked) {
+      hiddenCommunities.delete(c.cid);
+      item.classList.remove('dimmed');
+    } else {
+      hiddenCommunities.add(c.cid);
+      item.classList.add('dimmed');
+    }
+    const updates = RAW_NODES
+      .filter(n => n.community === c.cid)
+      .map(n => ({ id: n.id, hidden: !cb.checked }));
+    nodesDS.update(updates);
+    updateSelectAllState();
+  });
+  item.innerHTML = `<div class="legend-dot" style="background:${c.color}"></div>
+    <span class="legend-label">${c.label}</span>
+    <span class="legend-count">${c.count}</span>`;
+  item.prepend(cb);
+  item.onclick = (e) => {
+    if (e.target === cb) return;
+    cb.checked = !cb.checked;
+    cb.dispatchEvent(new Event('change'));
+  };
+  legendEl.appendChild(item);
+});
+</script>
+<script>
+// Render hyperedges as shaded regions
+const hyperedges = [];
+// afterDrawing passes ctx already transformed to network coordinate space.
+// Draw node positions raw — no manual pan/zoom/DPR math needed.
+
+// Andrew's monotone chain. Returns the hull in counter-clockwise order, which
+// is what the perimeter must be traced in. Collinear and duplicate points
+// collapse to the extremes, so degenerate member sets render as a segment
+// rather than a zero-area crossed path.
+function convexHull(pts) {
+    const p = pts.slice().sort((a, b) => (a.x - b.x) || (a.y - b.y));
+    if (p.length < 3) return p;
+    const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    const build = seq => {
+        const out = [];
+        for (const q of seq) {
+            while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], q) <= 0) out.pop();
+            out.push(q);
+        }
+        out.pop();
+        return out;
+    };
+    const hull = build(p).concat(build(p.slice().reverse()));
+    return hull.length >= 3 ? hull : p;
+}
+network.on('afterDrawing', function(ctx) {
+    hyperedges.forEach(h => {
+        const positions = h.nodes
+            .map(nid => network.getPositions([nid])[nid])
+            .filter(p => p !== undefined);
+        if (positions.length < 2) return;
+        ctx.save();
+        ctx.globalAlpha = 0.12;
+        ctx.fillStyle = '#6366f1';
+        ctx.strokeStyle = '#6366f1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        // Centroid and expanded hull in network coordinates.
+        // The perimeter must follow hull order, not h.nodes order: tracing the
+        // raw member order self-intersects whenever the layout does not happen
+        // to place members in angular order, filling as crossed wedges.
+        const cx = positions.reduce((s, p) => s + p.x, 0) / positions.length;
+        const cy = positions.reduce((s, p) => s + p.y, 0) / positions.length;
+        const hull = convexHull(positions);
+        const expanded = hull.map(p => ({
+            x: cx + (p.x - cx) * 1.15,
+            y: cy + (p.y - cy) * 1.15
+        }));
+        ctx.moveTo(expanded[0].x, expanded[0].y);
+        expanded.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 0.4;
+        ctx.stroke();
+        // Label
+        ctx.globalAlpha = 0.8;
+        ctx.fillStyle = '#4f46e5';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(h.label, cx, cy - 5);
+        ctx.restore();
+    });
+});
+</script>
+</body>
+</html>

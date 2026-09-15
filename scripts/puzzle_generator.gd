@@ -46,6 +46,12 @@ static func get_puzzle_difficulty(level: int, mode: String, grid_size_override: 
 		"target_count": max(3, grid_size - 1),
 		"min_word_length": 3,
 		"max_word_length": grid_size if grid_size <= 4 else grid_size - 1,
+		"allowed_directions": DIRECTIONS,
+		"board_shape": "rectangle",
+		"cell_geometry": "square",
+		"topology": "square-8",
+		"path_turns": 0,
+		"glyph_rotation_probability": 0.0,
 		"reverse_word_probability": 0.2 if mode == "easy" else (0.55 if mode == "challenging" else 0.35),
 		"diagonal_probability": 0.2 if mode == "easy" else (0.65 if mode == "challenging" else 0.4),
 		"overlap_pressure": 0.25 if mode == "easy" else (0.75 if mode == "challenging" else 0.5),
@@ -78,12 +84,21 @@ static func _empty_grid(size: int) -> Array:
 		grid.append(row)
 	return grid
 
-static func _can_place(grid: Array, word: String, row: int, col: int, direction: Vector2i) -> bool:
+static func _is_legal_cell(shape: String, row: int, col: int, size: int) -> bool:
+	if row < 0 or row >= size or col < 0 or col >= size:
+		return false
+	if shape == "diamond":
+		return absf(row - (size - 1) / 2.0) + absf(col - (size - 1) / 2.0) <= size / 1.35
+	if shape == "triangle":
+		return col >= floori((size - 1 - row) / 2.0) and col <= ceili((size - 1 + row) / 2.0)
+	return true
+
+static func _can_place(grid: Array, word: String, row: int, col: int, direction: Vector2i, shape: String = "rectangle") -> bool:
 	var size: int = grid.size()
 	for i in range(word.length()):
 		var r: int = row + i * direction.y
 		var c: int = col + i * direction.x
-		if r < 0 or r >= size or c < 0 or c >= size:
+		if not _is_legal_cell(shape, r, c, size):
 			return false
 		var cell: String = grid[r][c]
 		if cell != "" and cell != word[i]:
@@ -117,10 +132,13 @@ static func _placement_preference_score(score: int, direction: Vector2i, word_le
 static func _place_word(grid: Array, word: String, rng: RandomNumberGenerator, difficulty: Dictionary) -> Variant:
 	var candidates := []
 	var size: int = grid.size()
-	for direction in DIRECTIONS:
+	for configured_direction in difficulty.get("allowed_directions", DIRECTIONS):
+		var direction: Vector2i = configured_direction if configured_direction is Vector2i else Vector2i(int(configured_direction[0]), int(configured_direction[1]))
+		if not DIRECTIONS.has(direction):
+			continue
 		for row in range(size):
 			for col in range(size):
-				if _can_place(grid, word, row, col, direction):
+				if _can_place(grid, word, row, col, direction, str(difficulty.get("board_shape", "rectangle"))):
 					candidates.append({
 						"row": row, "col": col, "direction": direction,
 						"score": _overlap_score(grid, word, row, col, direction),
@@ -139,11 +157,11 @@ static func _place_word(grid: Array, word: String, rng: RandomNumberGenerator, d
 		grid[selected["row"] + i * direction.y][selected["col"] + i * direction.x] = word[i]
 	return { "row": selected["row"], "col": selected["col"], "dc": direction.x, "dr": direction.y }
 
-static func _fill_grid(grid: Array, words: Array, rng: RandomNumberGenerator) -> void:
+static func _fill_grid(grid: Array, words: Array, rng: RandomNumberGenerator, shape: String = "rectangle") -> void:
 	var size: int = grid.size()
 	for row in range(size):
 		for col in range(size):
-			if grid[row][col] == "":
+			if grid[row][col] == "" and _is_legal_cell(shape, row, col, size):
 				grid[row][col] = get_random_fill_letter(words, rng)
 
 static func score_puzzle_quality(placements: Dictionary, bonus_word_count: int, bonus_goal_count: int, difficulty: Dictionary) -> Dictionary:
@@ -274,7 +292,7 @@ static func generate_puzzle(target_words: Array, bonus_words: Array, category: S
 				placements[word] = placement
 				placed_bonus_words.append(word)
 
-		_fill_grid(grid, requested_targets, rng)
+		_fill_grid(grid, requested_targets, rng, str(difficulty.get("board_shape", "rectangle")))
 		var placed_cells: Dictionary = _placed_cell_set(placements)
 		ContentSafety.sanitize_accidental_denied_strings(grid, placements, func(r, c): return placed_cells.has("%d,%d" % [r, c]), rng)
 		# The one thing sanitize can't fix without corrupting a legitimate
@@ -304,6 +322,7 @@ static func _build_result(candidate: Dictionary, requested_targets: Array, diffi
 		"grid": candidate["grid"], "target_words": requested_targets, "bonus_words": candidate["bonus_words"],
 		"placements": candidate["placements"], "category": category, "grid_size": difficulty["grid_size"],
 		"attempt_count": attempt_count, "quality_score": candidate["score"],
+		"board": _build_board(candidate["grid"], candidate["placements"], str(difficulty.get("board_shape", "rectangle")), str(difficulty.get("cell_geometry", "square"))),
 	}
 	if candidate["score"] < QUALITY_THRESHOLD:
 		result["fallback_reason"] = "quality threshold not met within retry bound; used best-scoring valid board"
@@ -311,6 +330,8 @@ static func _build_result(candidate: Dictionary, requested_targets: Array, diffi
 
 ## Deliberately grows the board rather than ever dropping a promised target.
 static func _emergency_fallback(requested_targets: Array, bonus_candidates: Array, difficulty: Dictionary, category: String, mode: String, rng: RandomNumberGenerator) -> Dictionary:
+	if str(difficulty.get("board_shape", "rectangle")) != "rectangle":
+		return _shaped_fallback(requested_targets, difficulty, category, rng)
 	var grid_size: int = difficulty["grid_size"]
 	var fallback_bonus_cap: int = get_bonus_goal_count(mode, grid_size, grid_size * grid_size, bonus_candidates.size())
 	if difficulty.has("grid_size_cap"):
@@ -355,4 +376,97 @@ static func _emergency_fallback(requested_targets: Array, bonus_candidates: Arra
 		"placements": placements, "category": category, "grid_size": fallback_grid_size,
 		"attempt_count": MAX_GENERATION_ATTEMPTS, "fallback_reason": "random placement retries exhausted",
 		"quality_score": 0.0,
+		"board": _build_board(grid, placements, "rectangle", str(difficulty.get("cell_geometry", "square"))),
 	}
+
+## Mirrors the original's canonical Board contract; campaign defaults remain
+## square cells on a rectangular surface. Masked boards are opt-in content.
+static func _shaped_fallback(targets: Array, difficulty: Dictionary, category: String, rng: RandomNumberGenerator) -> Dictionary:
+	var shape := str(difficulty["board_shape"])
+	var size := int(difficulty["grid_size"])
+	var words := targets.duplicate()
+	words.sort_custom(func(a, b): return a.length() > b.length())
+	# Widest rows first guarantee straight legal paths without dropping targets.
+	while true:
+		var rows: Array = []
+		for row in range(size):
+			var columns: Array = []
+			for col in range(size):
+				if _is_legal_cell(shape, row, col, size):
+					columns.append(col)
+			rows.append({"row": row, "columns": columns})
+		rows.sort_custom(func(a, b): return a["columns"].size() > b["columns"].size())
+		var fits := words.size() <= rows.size()
+		if fits:
+			for index in range(words.size()):
+				if words[index].length() > rows[index]["columns"].size():
+					fits = false
+		if not fits:
+			size += 1
+			continue
+		var grid := _empty_grid(size)
+		var placements := {}
+		for index in range(words.size()):
+			var word: String = words[index]
+			var row: int = rows[index]["row"]
+			var col: int = rows[index]["columns"][0]
+			for offset in range(word.length()):
+				grid[row][col + offset] = word[offset]
+			placements[word] = {"row": row, "col": col, "dr": 0, "dc": 1}
+		_fill_grid(grid, targets, rng, shape)
+		var occupied := _placed_cell_set(placements)
+		ContentSafety.sanitize_accidental_denied_strings(grid, placements, func(r, c): return occupied.has("%d,%d" % [r, c]), rng)
+		var adjusted := difficulty.duplicate(true)
+		adjusted["grid_size"] = size
+		var result := _build_result({"grid": grid, "placements": placements, "bonus_words": [], "score": 0.0}, targets, adjusted, category, MAX_GENERATION_ATTEMPTS)
+		result["fallback_reason"] = "shape-preserving guaranteed target placement"
+		return result
+	return {}
+
+static func _build_board(grid: Array, placements: Dictionary, shape: String, geometry: String) -> Dictionary:
+	var cells: Array = []
+	var size := grid.size()
+	for row in range(size):
+		for col in range(size):
+			if not _is_legal_cell(shape, row, col, size):
+				continue
+			var neighbors: Array[String] = []
+			for direction in DIRECTIONS:
+				if _is_legal_cell(shape, row + direction.y, col + direction.x, size):
+					neighbors.append("cell-%d-%d" % [row + direction.y, col + direction.x])
+			neighbors.sort()
+			cells.append({"id": "cell-%d-%d" % [row, col], "row": row, "column": col, "glyph": grid[row][col], "orientation": 0, "geometry": geometry, "neighbor_ids": neighbors})
+	var word_paths: Array = []
+	for word in placements:
+		var p: Dictionary = placements[word]
+		var cell_ids: Array[String] = []
+		for index in range(word.length()):
+			cell_ids.append("cell-%d-%d" % [p["row"] + index * p["dr"], p["col"] + index * p["dc"]])
+		word_paths.append({"word": word, "cell_ids": cell_ids})
+	return {"version": 1, "shape": shape, "size": size, "topology": "square-8", "cells": cells, "word_paths": word_paths}
+
+## Independent audit includes matching the promised letters, not just bounds.
+static func validate_puzzle_invariants(result: Dictionary, difficulty: Dictionary) -> Array[String]:
+	var violations: Array[String] = []
+	var seen := {}
+	var grid: Array = result["grid"]
+	for word in result["target_words"]:
+		if seen.has(word):
+			violations.append("duplicate-target")
+		seen[word] = true
+		if not _is_placeable_word(word):
+			violations.append("target-illegal-characters")
+		if not result["placements"].has(word):
+			violations.append("missing-target")
+			continue
+		var p: Dictionary = result["placements"][word]
+		for index in range(word.length()):
+			var row: int = p["row"] + index * p["dr"]
+			var col: int = p["col"] + index * p["dc"]
+			if not _is_legal_cell(str(result["board"]["shape"]), row, col, int(result["grid_size"])):
+				violations.append("target-out-of-bounds")
+			elif grid[row][col] != word[index]:
+				violations.append("target-letter-mismatch")
+	if not result.has("fallback_reason") and result["grid_size"] != difficulty["grid_size"]:
+		violations.append("board-size-mismatch")
+	return violations

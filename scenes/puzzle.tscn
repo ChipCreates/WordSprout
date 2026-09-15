@@ -42,6 +42,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Category"
 
+[node name="StageProgressLabel" type="Label" parent="Margin/Scroll/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+text = "1 game remaining until Level 2 · Game 1 of 1"
+
 [node name="SeedsLabel" type="Label" parent="Margin/Scroll/VBox"]
 layout_mode = 2
 modulate = Color(1, 0.85, 0.4, 1)
@@ -51,6 +57,17 @@ text = "🌰 0 Seeds   🌿 0 Remedy"
 layout_mode = 2
 modulate = Color(1, 1, 1, 0.75)
 text = "Find the words!"
+
+[node name="MasteryLabel" type="Label" parent="Margin/Scroll/VBox"]
+layout_mode = 2
+visible = false
+theme_override_colors/font_color = Color(0.96, 0.86, 0.5, 1)
+text = "Mastery  ☆☆☆☆☆  (0%)"
+
+[node name="MasteryClaimButton" type="Button" parent="Margin/Scroll/VBox"]
+layout_mode = 2
+visible = false
+text = "Claim mastery reward · +50 Seeds"
 
 [node name="HBox" type="BoxContainer" parent="Margin/Scroll/VBox"]
 layout_mode = 2
@@ -66,10 +83,10 @@ theme_override_constants/separation = 8
 
 [node name="SidebarMargin" type="MarginContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar"]
 layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
 [node name="SidebarBody" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin"]
 layout_mode = 2
@@ -107,31 +124,3 @@ text = "Next Level ▶"
 [node name="HintButton" type="Button" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
 layout_mode = 2
 text = "Hint"
-
-[node name="FieldKitCard" type="PanelContainer" parent="Margin/Scroll/VBox/HBox"]
-layout_mode = 2
-custom_minimum_size = Vector2(220, 0)
-
-[node name="FieldKit" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/FieldKitCard"]
-layout_mode = 2
-
-[node name="FieldKitMargin" type="MarginContainer" parent="Margin/Scroll/VBox/HBox/FieldKitCard/FieldKit"]
-layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 18
-
-[node name="FieldKitBody" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/FieldKitCard/FieldKit/FieldKitMargin"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="FieldKitHeader" type="Label" parent="Margin/Scroll/VBox/HBox/FieldKitCard/FieldKit/FieldKitMargin/FieldKitBody"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.86, 0.5, 1)
-theme_override_font_sizes/font_size = 18
-text = "Field Notes:"
-
-[node name="FieldNotesList" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/FieldKitCard/FieldKit/FieldKitMargin/FieldKitBody"]
-layout_mode = 2
-theme_override_constants/separation = 4

@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/coachmark_layer.gd" id="1_layer"]
+[ext_resource type="Shader" path="res://shaders/coachmark_spotlight.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_spotlight"]
+shader = ExtResource("2_shader")
+shader_parameter/hole_rect = Vector4(0, 0, 0, 0)
+shader_parameter/viewport_size = Vector2(1, 1)
+shader_parameter/corner_radius = 14.0
+shader_parameter/dim_alpha = 0.35
+shader_parameter/ring_strength = 0.6
+
+[node name="CoachmarkLayer" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_layer")
+
+[node name="Spotlight" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("ShaderMaterial_spotlight")
+color = Color(1, 1, 1, 1)
+
+[node name="RefreshTimer" type="Timer" parent="."]
+wait_time = 0.5
+autostart = true

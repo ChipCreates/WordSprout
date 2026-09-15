@@ -1,10 +1,9 @@
 extends Control
 
 ## Dedicated Field Kit screen: the 3 active Field Notes with progress and a
-## Claim button once completed. (puzzle_view.gd also shows a small live
-## readout in its sidebar with auto-claim, since there's no way to reach
-## this screen mid-puzzle without leaving Play -- this screen is the "real"
-## place to claim deliberately, matching the original's dedicated tab.)
+## Claim button once completed. The persistent ContextSidebar
+## (context_sidebar.gd) shows the same list and can also claim -- matching
+## the original's own FieldNotesPanel, which renders in both places too.
 
 @onready var note_list: VBoxContainer = $Margin/VBox/NoteList
 @onready var status_label: Label = $Margin/VBox/StatusLabel

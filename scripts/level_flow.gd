@@ -6,7 +6,7 @@ extends RefCounted
 ## `revealAndSolveWord` "all target words found" branch, plus
 ## queueFrontierPromotion/queueMilestone/queueRegionRewards). Mirrors
 ## garden_manager.gd's role for the garden: the pure domain modules
-## (BotanistRanks, Milestones, Regions, PlantAffliction via GardenManager)
+## (PlayerProgression, Milestones, Regions, PlantAffliction via GardenManager)
 ## stay data/logic-only; this is the one place that sequences them together
 ## and mutates GameState.data for a level completion.
 
@@ -36,23 +36,31 @@ static func dismiss_presentation_event(event: Dictionary) -> void:
 ## `bonus_words_this_level_count`: how many bonus words were found in THIS
 ## puzzle (resets each level -- track it in the puzzle screen).
 ## `reward_multiplier`: 2 if the Nitrogen Booster powerup is active, else 1.
-## Returns {"seeds_earned": int, "is_frontier": bool}.
-static func complete_level(playing_level: int, category: String, hint_used_this_level: bool, bonus_words_this_level_count: int, reward_multiplier: int = 1, rng: RandomNumberGenerator = null) -> Dictionary:
+## `game_index` is optional so existing callers remain single-game compatible.
+## Returns {"seeds_earned": int, "is_frontier": bool, "stage_complete": bool}.
+static func complete_level(playing_level: int, category: String, hint_used_this_level: bool, bonus_words_this_level_count: int, reward_multiplier: int = 1, rng: RandomNumberGenerator = null, game_index: int = 0) -> Dictionary:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
 
 	var old_frontier: int = int(GameState.data["highest_unlocked_level"])
-	var is_frontier: bool = playing_level == old_frontier
+	var stage: Dictionary = Stages.get_stage(playing_level)
+	var prior_progress := GameState.get_stage_progress(playing_level)
+	var was_game_completed: bool = prior_progress["games_completed"].has(game_index)
+	var progress := GameState.record_game_completed(playing_level, game_index, bonus_words_this_level_count, hint_used_this_level)
+	var stage_complete: bool = Stages.all_required_games_completed(stage, progress["games_completed"])
+	var is_frontier: bool = playing_level == old_frontier and stage_complete
 
 	var completed_levels: Array = GameState.data["completed_levels"]
 	var is_replay: bool = completed_levels.has(playing_level)
-	if not is_replay:
+	if not is_replay and stage_complete:
 		completed_levels = completed_levels.duplicate()
 		completed_levels.append(playing_level)
 		GameState.data["completed_levels"] = completed_levels
 
-	GameState.data["highest_unlocked_level"] = max(old_frontier, playing_level + 1)
+	if stage_complete:
+		GameState.data["highest_unlocked_level"] = max(old_frontier, playing_level + 1)
+	GameState.data["total_puzzle_completions"] = int(GameState.data["total_puzzle_completions"]) + 1
 	GameState.record_field_note_event({ "kind": "puzzle_completed", "is_frontier": is_frontier, "hint_used": hint_used_this_level, "category": category })
 	if not hint_used_this_level:
 		GameState.data["levels_completed_without_hint"] = int(GameState.data["levels_completed_without_hint"]) + 1
@@ -64,23 +72,26 @@ static func complete_level(playing_level: int, category: String, hint_used_this_
 
 	GardenManager.advance_puzzle_completion_afflictions(rng)
 
-	var reward: int = Economy.REWARDS["REPLAY_COMPLETE_SEEDS"] if is_replay else Economy.REWARDS["LEVEL_COMPLETE_SEEDS"]
+	var reward: int = 0
+	if stage_complete:
+		reward = Economy.REWARDS["REPLAY_COMPLETE_SEEDS"] if is_replay else Economy.REWARDS["LEVEL_COMPLETE_SEEDS"]
 	var seeds_earned: int = reward * reward_multiplier
 	GameState.data["seeds"] = int(GameState.data["seeds"]) + seeds_earned
 
 	if is_frontier:
-		_queue_frontier_promotion(old_frontier, playing_level)
 		_queue_milestone(playing_level)
 		_queue_region_rewards(playing_level)
 
-	return { "seeds_earned": seeds_earned, "is_frontier": is_frontier }
+	return { "seeds_earned": seeds_earned, "is_frontier": is_frontier, "stage_complete": stage_complete, "game_already_completed": was_game_completed }
 
-static func _queue_frontier_promotion(old_frontier: int, completed_level: int) -> void:
-	var promotion: Variant = BotanistRanks.get_botanist_promotion(old_frontier, completed_level + 1)
+## Queues the XP-driven rank promotion after the current completion has
+## awarded XP. The presentation kind stays unchanged for UI compatibility.
+static func queue_xp_promotion(old_xp: int, new_xp: int) -> void:
+	var promotion: Variant = PlayerProgression.get_promotion(old_xp, new_xp)
 	if promotion == null:
 		return
 	for existing in promotion_queue:
-		if existing["level"] == promotion["level"]:
+		if str(existing.get("to", {}).get("title", "")) == str(promotion["to"].get("title", "")):
 			return
 	promotion_queue.append(promotion)
 

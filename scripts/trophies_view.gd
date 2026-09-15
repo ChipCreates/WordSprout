@@ -1,57 +1,217 @@
 extends Control
 
-## Trophy case: every achievement with its unlock status and progress
-## toward it, grouped legacy-first then by family. Uses the already-migrated
-## achievement icon art where a filename is defined.
+## Trophy case restyled to match the original WordSprout's AchievementsView.tsx:
+## an overall progress summary, All/Unlocked/Locked filters, and a grid of
+## banner cards reusing the same botanical-banner-frame-circle.png frame the
+## achievement popover uses (see achievement_toast.gd).
 
-@onready var achievement_list: VBoxContainer = $Margin/ScrollContainer/AchievementList
+const FRAME_TEXTURE := preload("res://assets/achievements/botanical-banner-frame-circle.png")
+
+@onready var count_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/StatsColumn/CountLabel
+@onready var percent_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/StatsColumn/PercentLabel
+@onready var overall_progress: ProgressBar = $Margin/VBox/SummaryPanel/SummaryColumn/OverallProgress
+@onready var all_button: Button = $Margin/VBox/SummaryPanel/SummaryColumn/FilterRow/AllButton
+@onready var unlocked_button: Button = $Margin/VBox/SummaryPanel/SummaryColumn/FilterRow/UnlockedButton
+@onready var locked_button: Button = $Margin/VBox/SummaryPanel/SummaryColumn/FilterRow/LockedButton
+@onready var achievement_grid: HFlowContainer = $Margin/VBox/ScrollContainer/AchievementGrid
+
+const CARD_WIDTH := 380.0
+
+var _filter := "all"
 
 func _ready() -> void:
+	var group := ButtonGroup.new()
+	for button in [all_button, unlocked_button, locked_button]:
+		button.button_group = group
+		var style_normal := StorybookStyle.pill_button(false)
+		var style_selected := StorybookStyle.pill_button(true)
+		button.add_theme_stylebox_override("normal", style_normal)
+		button.add_theme_stylebox_override("hover", style_normal)
+		button.add_theme_stylebox_override("pressed", style_selected)
+	all_button.pressed.connect(func(): _set_filter("all"))
+	unlocked_button.pressed.connect(func(): _set_filter("unlocked"))
+	locked_button.pressed.connect(func(): _set_filter("locked"))
+	$Margin/VBox/SummaryPanel.add_theme_stylebox_override("panel", StorybookStyle.summary_panel())
+	_rebuild()
+
+func _set_filter(filter: String) -> void:
+	_filter = filter
 	_rebuild()
 
 func _rebuild() -> void:
-	for child in achievement_list.get_children():
+	for child in achievement_grid.get_children():
 		child.queue_free()
 
 	var stats := GameState.build_achievement_stats()
 	var unlocked: Array = GameState.data.get("unlocked_achievements", [])
+	var achievements: Array = Achievements.get_achievements()
 
-	for achievement in Achievements.get_achievements():
+	var unlocked_count := 0
+	for achievement in achievements:
+		if unlocked.has(achievement["id"]):
+			unlocked_count += 1
+	var total := achievements.size()
+	count_label.text = "%d / %d" % [unlocked_count, total]
+	var percent: int = int(round(100.0 * unlocked_count / float(maxi(total, 1))))
+	percent_label.text = "UNLOCKED (%d%%)" % percent
+	overall_progress.value = percent
+	all_button.text = "All (%d)" % total
+	unlocked_button.text = "Unlocked (%d)" % unlocked_count
+	locked_button.text = "Locked (%d)" % (total - unlocked_count)
+
+	for achievement in achievements:
+		var is_unlocked: bool = unlocked.has(achievement["id"])
+		if _filter == "unlocked" and not is_unlocked:
+			continue
+		if _filter == "locked" and is_unlocked:
+			continue
 		var progress: float = achievement["get_progress"].call(stats)
 		var max_progress: float = achievement["max_progress"]
-		var is_unlocked: bool = unlocked.has(achievement["id"])
+		achievement_grid.add_child(_build_card(achievement, is_unlocked, progress, max_progress))
 
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
+func _build_card(achievement: Dictionary, is_unlocked: bool, progress: float, max_progress: float) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(CARD_WIDTH, 0)
+	card.add_theme_stylebox_override("panel", StorybookStyle.card())
+	card.modulate = Color(1, 1, 1, 1) if is_unlocked else Color(1, 1, 1, 0.7)
 
-		if achievement.has("image"):
-			var texture_rect := TextureRect.new()
-			texture_rect.custom_minimum_size = Vector2(48, 48)
-			texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			var texture: Texture2D = load("res://assets/achievements/%s" % achievement["image"])
-			if texture != null:
-				texture_rect.texture = texture
-			if not is_unlocked:
-				texture_rect.modulate = Color(1, 1, 1, 0.35)
-			row.add_child(texture_rect)
+	var outer_margin := MarginContainer.new()
+	for side in ["left", "top", "right", "bottom"]:
+		outer_margin.add_theme_constant_override("margin_%s" % side, 18)
+	card.add_child(outer_margin)
 
-		var info := VBoxContainer.new()
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	outer_margin.add_child(column)
 
-		var name_label := Label.new()
-		name_label.text = ("🏆 " if is_unlocked else "🔒 ") + achievement["name"]
+	column.add_child(_build_banner(achievement, is_unlocked))
+
+	var description := Label.new()
+	var locked_copy: String = str(achievement.get("actionable_copy", ""))
+	description.text = locked_copy if (not is_unlocked and locked_copy != "") else str(achievement["description"])
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	description.modulate = Color(1, 1, 1, 0.8)
+	description.add_theme_font_size_override("font_size", 13)
+	column.add_child(description)
+
+	var tier: String = str(achievement.get("tier", ""))
+	if tier != "":
+		var tier_color := StorybookStyle.tier_color(tier)
+		var badge := PanelContainer.new()
+		badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		badge.add_theme_stylebox_override("panel", StorybookStyle.pill_badge(tier_color if is_unlocked else Color(0.6, 0.6, 0.6)))
+		var tier_label := Label.new()
+		tier_label.text = tier.to_upper()
+		tier_label.add_theme_font_size_override("font_size", 11)
+		tier_label.add_theme_color_override("font_color", tier_color if is_unlocked else Color(0.75, 0.75, 0.75))
+		badge.add_child(tier_label)
+		column.add_child(badge)
+
+	var progress_row := HBoxContainer.new()
+	var progress_word := Label.new()
+	progress_word.text = "Completed" if is_unlocked else "Progress"
+	progress_word.add_theme_font_size_override("font_size", 12)
+	progress_word.modulate = Color(1, 1, 1, 0.65)
+	progress_word.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	progress_row.add_child(progress_word)
+	var progress_value := Label.new()
+	progress_value.text = "%d/%d" % [int(minf(progress, max_progress)), int(max_progress)]
+	progress_value.add_theme_font_size_override("font_size", 12)
+	progress_row.add_child(progress_value)
+	column.add_child(progress_row)
+
+	var progress_bar := ProgressBar.new()
+	progress_bar.custom_minimum_size = Vector2(0, 6)
+	progress_bar.show_percentage = false
+	progress_bar.max_value = maxf(max_progress, 1.0)
+	progress_bar.value = minf(progress, max_progress)
+	column.add_child(progress_bar)
+
+	return card
+
+func _build_banner(achievement: Dictionary, is_unlocked: bool) -> Control:
+	var banner := Control.new()
+	banner.custom_minimum_size = Vector2(0, 110)
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var frame := TextureRect.new()
+	frame.texture = FRAME_TEXTURE
+	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	frame.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.modulate = Color(1, 1, 1, 1) if is_unlocked else Color(0.55, 0.55, 0.55, 0.75)
+	banner.add_child(frame)
+
+	var badge_rect := Rect2(0.058, 0.165, 0.3, 0.6)
+	var image_name: String = str(achievement.get("image", ""))
+	if image_name != "":
+		var badge := TextureRect.new()
+		badge.texture = load("res://assets/achievements/%s" % image_name)
+		badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		badge.anchor_left = badge_rect.position.x
+		badge.anchor_top = badge_rect.position.y
+		badge.anchor_right = badge_rect.position.x + badge_rect.size.x
+		badge.anchor_bottom = badge_rect.position.y + badge_rect.size.y
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if not is_unlocked:
-			name_label.modulate = Color(1, 1, 1, 0.55)
-		info.add_child(name_label)
+			badge.modulate = Color(0.5, 0.5, 0.5, 0.7)
+		banner.add_child(badge)
+	else:
+		var emoji := Label.new()
+		emoji.text = str(achievement.get("icon", "🏆"))
+		emoji.add_theme_font_size_override("font_size", 32)
+		emoji.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		emoji.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		emoji.anchor_left = badge_rect.position.x
+		emoji.anchor_top = badge_rect.position.y
+		emoji.anchor_right = badge_rect.position.x + badge_rect.size.x
+		emoji.anchor_bottom = badge_rect.position.y + badge_rect.size.y
+		emoji.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if not is_unlocked:
+			emoji.modulate = Color(0.6, 0.6, 0.6, 0.8)
+		banner.add_child(emoji)
 
-		var desc_label := Label.new()
-		desc_label.text = "%s (%d/%d)" % [achievement["description"], min(progress, max_progress), max_progress]
-		desc_label.modulate = Color(1, 1, 1, 0.6)
-		info.add_child(desc_label)
+	var title := Label.new()
+	title.text = str(achievement["name"])
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_font_size_override("font_size", 13)
+	title.add_theme_color_override("font_color", Color(0.62, 0.85, 0.48, 1) if is_unlocked else Color(0.85, 0.85, 0.85, 1))
+	title.anchor_left = 0.34
+	title.anchor_right = 0.97
+	title.anchor_top = 0.12
+	title.anchor_bottom = 0.82
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.add_child(title)
 
-		row.add_child(info)
-		var card := PanelContainer.new()
-		card.add_theme_constant_override("shadow_size", 4)
-		card.add_child(row)
-		achievement_list.add_child(card)
+	var status := PanelContainer.new()
+	var status_style := StyleBoxFlat.new()
+	status_style.bg_color = Color(0.055, 0.16, 0.105, 0.96)
+	status_style.corner_radius_top_left = 999
+	status_style.corner_radius_top_right = 999
+	status_style.corner_radius_bottom_right = 999
+	status_style.corner_radius_bottom_left = 999
+	status_style.content_margin_left = 4.0
+	status_style.content_margin_top = 4.0
+	status_style.content_margin_right = 4.0
+	status_style.content_margin_bottom = 4.0
+	status.add_theme_stylebox_override("panel", status_style)
+	status.anchor_left = 0.87
+	status.anchor_right = 0.98
+	status.anchor_top = 0.08
+	status.anchor_bottom = 0.32
+	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var status_label := Label.new()
+	status_label.text = "✓" if is_unlocked else "🔒"
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	status_label.add_theme_font_size_override("font_size", 14)
+	status_label.add_theme_color_override("font_color", Color(0.4, 0.9, 0.5, 1) if is_unlocked else Color(0.7, 0.7, 0.7, 1))
+	status.add_child(status_label)
+	banner.add_child(status)
+
+	return banner

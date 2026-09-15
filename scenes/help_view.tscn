@@ -1,0 +1,120 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help_view.gd" id="1_help"]
+
+[node name="HelpView" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_help")
+
+[node name="HelpCard" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Margin" type="MarginContainer" parent="HelpCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 28
+
+[node name="Scroll" type="ScrollContainer" parent="HelpCard/Margin"]
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="HelpCard/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="Heading" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.86, 0.5, 1)
+theme_override_font_sizes/font_size = 28
+text = "About & How to Play"
+
+[node name="Intro" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+autowrap_mode = 2
+modulate = Color(1, 1, 1, 0.8)
+text = "Trace hidden words, gather Seeds, and turn every solved puzzle into a thriving botanical collection."
+
+[node name="BasicsHeading" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.85, 0.48, 1)
+theme_override_font_sizes/font_size = 22
+text = "Find every target word"
+
+[node name="Basics1" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+autowrap_mode = 2
+text = "Press or tap the first letter, then drag in a straight line to the last letter. Words can run horizontally, vertically, diagonally, forward, or backward. Release to submit your selection."
+
+[node name="Basics2" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+autowrap_mode = 2
+text = "The word list tracks the required words. Each board also hides a small, optional set of Bonus Sprouts. They do not finish the level, but every valid extra word awards Seeds."
+
+[node name="ProgressionHeading" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.85, 0.48, 1)
+theme_override_font_sizes/font_size = 22
+text = "Grow through the journey"
+
+[node name="Progression1" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+autowrap_mode = 2
+text = "Completing a level opens the next stop on the trail. Use Levels to replay any unlocked puzzle. Difficulty changes board density and vocabulary."
+
+[node name="Progression2" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+autowrap_mode = 2
+text = "Your highest unlocked level determines your Botanist rank, from Seedling Scout to Cosmic Conservator, with a new portrait at each milestone. Your current rank is always visible in the sidebar."
+
+[node name="FieldKitHeading" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.85, 0.48, 1)
+theme_override_font_sizes/font_size = 22
+text = "Use the Field Kit"
+
+[node name="FieldKit1" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+autowrap_mode = 2
+text = "Your first letter hint each level is free. Other tools spend charges earned or purchased with Seeds. Field Notes award one-time Seed bonuses when their discovery conditions are met."
+
+[node name="GardenHeading" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.85, 0.48, 1)
+theme_override_font_sizes/font_size = 22
+text = "Cultivate your garden"
+
+[node name="Garden1" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+autowrap_mode = 2
+text = "Spend Seeds to acquire plants, then return to water them when they are ready. A neglected plant can fall sick -- this only advances while you're actively playing, and never past \"critical.\" Cure it with a Garden Remedy charge, earned by finding a gardening-related bonus word in any puzzle."
+
+[node name="TrophiesHeading" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.85, 0.48, 1)
+theme_override_font_sizes/font_size = 22
+text = "Record discoveries"
+
+[node name="Trophies1" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+autowrap_mode = 2
+text = "Achievements recognize puzzle streaks, diagonal and reverse finds, Bonus Sprouts, category exploration, power-up use, and garden milestones. Open Trophies to see your nearest goals and completed badges."
+
+[node name="CreditsHeading" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.85, 0.48, 1)
+theme_override_font_sizes/font_size = 22
+text = "About Word Sprout"
+
+[node name="Credits1" type="Label" parent="HelpCard/Margin/Scroll/Column"]
+layout_mode = 2
+autowrap_mode = 2
+modulate = Color(1, 1, 1, 0.8)
+text = "Word Sprout is a calm word-search game about curiosity, collection, and steady growth."

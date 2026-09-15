@@ -11,6 +11,7 @@ extends Node2D
 @export var flow_direction := Vector2.DOWN
 @export var drift_world := Vector2(48.0, 0.0)
 @export var sway_world := Vector2(5.0, 0.0)
+@export var water_tint := Color(0.10, 0.17, 0.21)
 @export_range(0.0, 1.0) var phase := 0.0:
 	set(value):
 		phase = value
@@ -50,6 +51,7 @@ func _sync_geometry() -> void:
 	effect_material.set_shader_parameter("flow_direction", flow_direction)
 	effect_material.set_shader_parameter("drift_world", drift_world)
 	effect_material.set_shader_parameter("sway_world", sway_world)
+	effect_material.set_shader_parameter("water_tint", Vector3(water_tint.r, water_tint.g, water_tint.b))
 	if surface.polygon == _last_polygon and surface.texture == _last_texture:
 		return
 	_last_polygon = surface.polygon

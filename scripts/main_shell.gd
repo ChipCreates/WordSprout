@@ -12,8 +12,8 @@ extends Control
 ## >= STORE_AND_TROPHIES_UNLOCK_LEVEL (5). Field Kit and Play/Levels are
 ## always reachable.
 ##
-## Settings is a secondary utility view; About/Store remain future utility
-## views.
+## Settings and Help are header-only utility views (matching the original's
+## top-nav icons), not part of the bottom tab bar.
 
 const TAB_SCENES := {
 	"play": "res://scenes/puzzle.tscn",
@@ -36,22 +36,33 @@ const TAB_LABELS := {
 	"play": "Play", "levels": "Levels", "garden": "Garden",
 	"trophies": "Trophies", "field_kit": "Field Kit",
 }
+const SIDEBAR_MIN_WIDTH := 1000.0
+const HEADER_REFRESH_INTERVAL := 0.3
 
-@onready var content_container: Control = $VBox/Content
-@onready var nav_bar: HBoxContainer = $VBox/NavSurface/NavBar
-@onready var lock_status_label: Label = $VBox/LockStatusLabel
-@onready var coachmark_banner: PanelContainer = $VBox/CoachmarkBanner
-@onready var coachmark_title: Label = $VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow/CoachmarkText/CoachmarkTitle
-@onready var coachmark_body: Label = $VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow/CoachmarkText/CoachmarkBody
-@onready var coachmark_dismiss: Button = $VBox/CoachmarkBanner/CoachmarkMargin/CoachmarkRow/CoachmarkDismiss
+@onready var sidebar = $Shell/Sidebar
+@onready var content_container: Control = $Shell/VBox/Content
+@onready var nav_bar: HBoxContainer = $Shell/VBox/NavSurface/NavBar
+@onready var lock_status_label: Label = $Shell/VBox/LockStatusLabel
+@onready var seed_pill: PanelContainer = $Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SeedPill
+@onready var seed_count_label: Label = $Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SeedPill/SeedPillMargin/SeedRow/SeedCountLabel
+@onready var header_settings_button: TextureButton = $Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SettingsButton
+@onready var header_help_button: TextureButton = $Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/HelpButton
+@onready var refresh_timer: Timer = $RefreshTimer
+@onready var header: PanelContainer = $Shell/VBox/Header
+@onready var header_row: HBoxContainer = $Shell/VBox/Header/HeaderMargin/HeaderRow
+@onready var nav_surface: PanelContainer = $Shell/VBox/NavSurface
+@onready var brand_copy: VBoxContainer = $Shell/VBox/Header/HeaderMargin/HeaderRow/BrandCopy
+var desktop_nav: CenterContainer
 
 var tab_instances: Dictionary = {}
 var nav_buttons: Dictionary = {}
 var active_tab: String = "play"
 var settings_view: Control
-var settings_button: Button
+var help_view: Control
 
 func _ready() -> void:
+	seed_pill.add_to_group("onboarding_anchor_seeds")
+	seed_pill.add_to_group("onboarding_anchor_store")
 	if OS.has_feature("mobile"):
 		_configure_mobile_display()
 		get_window().size_changed.connect(_configure_mobile_display)
@@ -67,44 +78,120 @@ func _ready() -> void:
 		button.toggle_mode = true
 		button.tooltip_text = "Open the %s tab." % TAB_LABELS[tab_id]
 		button.pressed.connect(_select_tab.bind(tab_id))
+		if tab_id == "garden":
+			button.add_to_group("onboarding_anchor_garden")
 		nav_bar.add_child(button)
 		nav_buttons[tab_id] = button
 
 	settings_view = load("res://scenes/settings_view.tscn").instantiate()
 	settings_view.visible = false
 	content_container.add_child(settings_view)
-	settings_button = NAV_BUTTON.new()
-	settings_button.column = 4
-	settings_button.caption = "Settings"
-	settings_button.toggle_mode = true
-	settings_button.tooltip_text = "Open accessibility and audio settings."
-	settings_button.pressed.connect(_select_settings)
-	nav_bar.add_child(settings_button)
+	header_settings_button.pressed.connect(_select_settings)
+
+	help_view = load("res://scenes/help_view.tscn").instantiate()
+	help_view.visible = false
+	content_container.add_child(help_view)
+	header_help_button.pressed.connect(_select_help)
+
+	sidebar.set_play_instance(tab_instances["play"])
 
 	tab_instances["levels"].level_selected.connect(_on_level_selected)
 	for tab_id in ["levels", "garden", "trophies", "field_kit"]:
 		tab_instances[tab_id].visibility_changed.connect(_make_rebuild_callback(tab_id))
 
-	coachmark_dismiss.pressed.connect(_on_coachmark_dismissed)
+	refresh_timer.timeout.connect(_refresh_header)
 
 	_update_gating()
 	_select_tab("play")
-	_refresh_coachmark()
+	_refresh_header()
+	_build_desktop_header()
 	get_viewport().size_changed.connect(_resize_shell_for_viewport)
 	_resize_shell_for_viewport()
 
 func _resize_shell_for_viewport() -> void:
 	var width := get_viewport_rect().size.x
 	var mobile := width < 900.0
-	$VBox/Header/HeaderMargin/HeaderRow/BrandCopy.visible = not mobile
+	header_row.get_node("Logo").custom_minimum_size.x = 120 if width < 480 else 196
+	# Icon glyph size stays independent of the button's (larger) tap target,
+	# matching the nav buttons' art size at each breakpoint (68 desktop) --
+	# and the seed pill matches that same icon height, not the tap-target box.
+	var action_icon_size := 68.0 if width >= 1100 else (40.0 if width >= 480 else 28.0)
+	seed_pill.visible = width >= 480
+	seed_pill.custom_minimum_size = Vector2(0, action_icon_size) if width >= 480 else Vector2.ZERO
+	header_settings_button.custom_minimum_size = Vector2(84, 84) if width >= 1100 else Vector2(52, 52) if width >= 480 else Vector2(36, 36)
+	header_help_button.custom_minimum_size = Vector2(84, 84) if width >= 1100 else Vector2(52, 52) if width >= 480 else Vector2(36, 36)
+	header_settings_button.get_node("Stack/Icon").custom_minimum_size = Vector2.ONE * action_icon_size
+	header_help_button.get_node("Stack/Icon").custom_minimum_size = Vector2.ONE * action_icon_size
+	brand_copy.hide()
+	var desktop := width >= 1100.0
+	if desktop and header.get_parent() != self:
+		header.reparent(self)
+		header.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		header.offset_bottom = 104
+		$Shell.offset_top = 104
+	elif not desktop and header.get_parent() == self:
+		header.reparent($Shell/VBox)
+		$Shell/VBox.move_child(header, 0)
+		$Shell.offset_top = 0
+	if desktop and nav_bar.get_parent() != desktop_nav:
+		nav_bar.reparent(desktop_nav)
+	elif not desktop and nav_bar.get_parent() != nav_surface:
+		nav_bar.reparent(nav_surface)
+	desktop_nav.visible = desktop
+	nav_surface.visible = not desktop
 	nav_bar.add_theme_constant_override("separation", 0 if mobile else 8)
-	var nav_style: StyleBoxFlat = $VBox/NavSurface.get_theme_stylebox("panel").duplicate()
+	var nav_style: StyleBoxFlat = nav_surface.get_theme_stylebox("panel").duplicate()
 	nav_style.content_margin_left = 6 if mobile else 14
 	nav_style.content_margin_right = 6 if mobile else 14
-	$VBox/NavSurface.add_theme_stylebox_override("panel", nav_style)
+	nav_surface.add_theme_stylebox_override("panel", nav_style)
 	var cell_width := clampf(floorf((width - 24.0) / 6.0), 44.0, 64.0)
-	for button in nav_buttons.values() + [settings_button]:
+	for button in nav_buttons.values():
 		button.set_mobile_layout(mobile, cell_width)
+		if desktop:
+			button.custom_minimum_size = Vector2(104, 84)
+			button.art.custom_minimum_size = Vector2(68, 68)
+			button.caption_label.add_theme_font_size_override("font_size", 15)
+	if desktop:
+		header_row.get_node("Logo").custom_minimum_size = Vector2(250, 84)
+		seed_pill.custom_minimum_size = Vector2(116, action_icon_size)
+		header_settings_button.custom_minimum_size = Vector2(104, 84)
+		header_help_button.custom_minimum_size = Vector2(104, 84)
+		seed_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sidebar.visible = desktop
+	sidebar.custom_minimum_size.x = 360 if width >= 1500 else 310
+
+func _build_desktop_header() -> void:
+	var forest := TextureRect.new()
+	forest.name = "ForestBackdrop"
+	forest.texture = preload("res://assets/backgrounds/playing-landscape.webp")
+	forest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	forest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	forest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	forest.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	forest.modulate = Color(0.7, 0.7, 0.7, 1)
+	forest.z_index = -1
+	add_child(forest)
+	desktop_nav = CenterContainer.new()
+	desktop_nav.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_row.add_child(desktop_nav)
+	header_row.move_child(desktop_nav, 2)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.102, 0.141, 0.129, 0.76)
+	style.border_color = Color("3d554b")
+	style.border_width_bottom = 1
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
+	header.add_theme_stylebox_override("panel", style)
+	var side_style := style.duplicate()
+	side_style.bg_color = Color(0.102, 0.141, 0.129, 0.76)
+	side_style.border_width_right = 1
+	sidebar.add_theme_stylebox_override("panel", side_style)
+	var help_button := Button.new()
+	help_button.text = "?   About & How to Play"
+	help_button.pressed.connect(_select_help)
+	sidebar.get_node("Margin/Column").add_child(help_button)
 
 func _configure_mobile_display() -> void:
 	var physical_size := Vector2(DisplayServer.window_get_size())
@@ -116,26 +203,12 @@ func _configure_mobile_display() -> void:
 	if window.content_scale_size != logical_size:
 		window.content_scale_size = logical_size
 
-func _refresh_coachmark() -> void:
-	if active_tab != "play":
-		coachmark_banner.visible = false
-		return
-	var levels_completed: int = GameState.data["completed_levels"].size()
-	var step: Variant = Onboarding.next_step(levels_completed, GameState.data["onboarding_seen"])
-	if step == null:
-		coachmark_banner.visible = false
-		return
-	coachmark_title.text = step["title"]
-	coachmark_body.text = step["body"]
-	coachmark_banner.visible = true
-
-func _on_coachmark_dismissed() -> void:
-	var levels_completed: int = GameState.data["completed_levels"].size()
-	var step: Variant = Onboarding.next_step(levels_completed, GameState.data["onboarding_seen"])
-	if step == null:
-		return
-	GameState.data["onboarding_seen"] = Onboarding.dismiss_step(GameState.data["onboarding_seen"], step["id"])
-	_refresh_coachmark()
+func _refresh_header() -> void:
+	seed_count_label.text = "%d Seeds" % int(GameState.data.get("seeds", 0))
+	sidebar.refresh_profile()
+	sidebar.refresh_field_notes()
+	if active_tab == "play":
+		sidebar.refresh_toolkit()
 
 func _make_rebuild_callback(tab_id: String) -> Callable:
 	return func():
@@ -158,7 +231,7 @@ func _select_tab(tab_id: String) -> void:
 	lock_status_label.text = ""
 	lock_status_label.hide()
 	settings_view.visible = false
-	settings_button.button_pressed = false
+	help_view.visible = false
 	if tab_id != active_tab:
 		AudioManager.play_event("navigation")
 
@@ -166,16 +239,28 @@ func _select_tab(tab_id: String) -> void:
 		tab_instances[id].visible = (id == tab_id)
 		nav_buttons[id].button_pressed = (id == tab_id)
 	active_tab = tab_id
-	_refresh_coachmark()
+	sidebar.set_active_tab(tab_id)
 
 func _select_settings() -> void:
 	for id in TAB_ORDER:
 		tab_instances[id].visible = false
 		nav_buttons[id].button_pressed = false
 	settings_view.visible = true
-	settings_button.button_pressed = true
+	help_view.visible = false
 	lock_status_label.text = ""
 	lock_status_label.hide()
+	sidebar.set_active_tab("")
+	AudioManager.play_event("navigation")
+
+func _select_help() -> void:
+	for id in TAB_ORDER:
+		tab_instances[id].visible = false
+		nav_buttons[id].button_pressed = false
+	settings_view.visible = false
+	help_view.visible = true
+	lock_status_label.text = ""
+	lock_status_label.hide()
+	sidebar.set_active_tab("")
 	AudioManager.play_event("navigation")
 
 func _on_level_selected(level: int) -> void:

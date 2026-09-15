@@ -30,10 +30,19 @@ static func register_blooms(tiers: Array) -> void:
 		return
 	GameState.data["plants_bloomed"] = int(GameState.data.get("plants_bloomed", 0)) + tiers.size()
 	var tier_ids: Array = GameState.data.get("bloomed_rarity_tier_ids", [])
+	var granted_ids: Array = GameState.data.get("xp_granted_discovery_ids", [])
 	for tier in tiers:
 		if not tier_ids.has(tier):
 			tier_ids.append(tier)
+			# One-time XP grant for reaching a rarity tier for the first
+			# time -- a discovery, not passive ownership, so it's granted
+			# once ever and never again for the same tier.
+			var discovery_id := "rarity-tier:%s" % tier
+			if not granted_ids.has(discovery_id):
+				granted_ids.append(discovery_id)
+				GameState.data["xp"] = int(GameState.data.get("xp", 0)) + int(PlayerProgression.XP_SOURCES.get("new_rarity_tier", 50))
 	GameState.data["bloomed_rarity_tier_ids"] = tier_ids
+	GameState.data["xp_granted_discovery_ids"] = granted_ids
 
 ## `bloom`: {"plant_id", "plant_name", "tier", "bounty"}.
 static func record_plant_bloom(bloom: Dictionary) -> void:

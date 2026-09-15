@@ -21,7 +21,7 @@ func _ready() -> void:
 			_check(is_equal_approx(effect.phase, 0.25), "native tracks must drive each painted effect's phase")
 			var material := effect.get_node("Surface").material as ShaderMaterial
 			_check(is_equal_approx(float(material.get_shader_parameter("phase")), 0.25), "scrubbing must update the effect material immediately")
-	_check(kinds == [125, 54, 27], "authored motion must cover all traced waterfall, vine and cloud regions")
+	_check(kinds == [129, 54, 27], "authored motion must cover all traced waterfall, vine and cloud regions")
 	levels.camera.position = Vector2(JourneyPanorama.SIZE.x * 0.5, 384)
 	levels._refresh_backgrounds()
 	manager.update_view(levels._region_backgrounds, false, true)

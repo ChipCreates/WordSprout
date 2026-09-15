@@ -1,0 +1,998 @@
+{
+  "assets/backgrounds/levels/panorama/manifest.json": {
+    "mtime": 1789386621.764212,
+    "seen": 1789409626.667562,
+    "ast_hash": "c4a3635cec51c2407f9072c917fa8f35",
+    "semantic_hash": "c4a3635cec51c2407f9072c917fa8f35"
+  },
+  "assets/backgrounds/parallax/placement-bounds.json": {
+    "mtime": 1789393871.3675926,
+    "seen": 1789409626.6675663,
+    "ast_hash": "0bd99e861297517579fe83620ae548e0",
+    "semantic_hash": "0bd99e861297517579fe83620ae548e0"
+  },
+  "assets/backgrounds/parallax/resolution-manifest.json": {
+    "mtime": 1789393929.70409,
+    "seen": 1789409626.6675682,
+    "ast_hash": "64037834566b64b67acace10a3c87aa8",
+    "semantic_hash": "64037834566b64b67acace10a3c87aa8"
+  },
+  "assets/backgrounds/puzzles/art-prompts.json": {
+    "mtime": 1789398953.2560492,
+    "seen": 1789409626.6675692,
+    "ast_hash": "5c03579fd8a8677f7aa73fd8e79e3ad7",
+    "semantic_hash": "5c03579fd8a8677f7aa73fd8e79e3ad7"
+  },
+  "assets/tiles/art-manifest.json": {
+    "mtime": 1789398721.5810387,
+    "seen": 1789409626.66757,
+    "ast_hash": "66acefd2d0bda13ab9de1e56b93e6816",
+    "semantic_hash": "66acefd2d0bda13ab9de1e56b93e6816"
+  },
+  "data/categories/action_adventure.json": {
+    "mtime": 1789233520.6573744,
+    "seen": 1789409626.6675713,
+    "ast_hash": "a11d3ead372b4e3b5e9a5b4e37c3317b",
+    "semantic_hash": "a11d3ead372b4e3b5e9a5b4e37c3317b"
+  },
+  "data/categories/anatomy.json": {
+    "mtime": 1789233520.6643455,
+    "seen": 1789409626.6675723,
+    "ast_hash": "4f47191aa83b33829d339a577e089e85",
+    "semantic_hash": "4f47191aa83b33829d339a577e089e85"
+  },
+  "data/categories/animals.json": {
+    "mtime": 1789233520.673726,
+    "seen": 1789409626.667573,
+    "ast_hash": "28ec904269d7c0f9a37a0a8ec6c2edf7",
+    "semantic_hash": "28ec904269d7c0f9a37a0a8ec6c2edf7"
+  },
+  "data/categories/anime_manga.json": {
+    "mtime": 1789233520.6810384,
+    "seen": 1789409626.6675735,
+    "ast_hash": "a5f85508d65a0bca6190941fcc3f758a",
+    "semantic_hash": "a5f85508d65a0bca6190941fcc3f758a"
+  },
+  "data/categories/archaeology.json": {
+    "mtime": 1789233520.6883693,
+    "seen": 1789409626.6675742,
+    "ast_hash": "8757c258dfa7082f459daf27d08b803c",
+    "semantic_hash": "8757c258dfa7082f459daf27d08b803c"
+  },
+  "data/categories/architecture.json": {
+    "mtime": 1789233520.6976824,
+    "seen": 1789409626.6675754,
+    "ast_hash": "e4c1d7a00ec35a900e26f630e67adb2a",
+    "semantic_hash": "e4c1d7a00ec35a900e26f630e67adb2a"
+  },
+  "data/categories/astrology_zodiac.json": {
+    "mtime": 1789233520.706066,
+    "seen": 1789409626.667576,
+    "ast_hash": "dfec4b078127fec45f41027c08753664",
+    "semantic_hash": "dfec4b078127fec45f41027c08753664"
+  },
+  "data/categories/baby_animals.json": {
+    "mtime": 1789233520.71437,
+    "seen": 1789409626.667577,
+    "ast_hash": "544472fd8cdfd4afe04c5a84979236a7",
+    "semantic_hash": "544472fd8cdfd4afe04c5a84979236a7"
+  },
+  "data/categories/baking.json": {
+    "mtime": 1789233520.7237487,
+    "seen": 1789409626.6675777,
+    "ast_hash": "d81c472cd3177027dc386039a32447e2",
+    "semantic_hash": "d81c472cd3177027dc386039a32447e2"
+  },
+  "data/categories/bathroom.json": {
+    "mtime": 1789233520.733198,
+    "seen": 1789409626.6675787,
+    "ast_hash": "a975cf4254c00a4ab5b089d55e938c03",
+    "semantic_hash": "a975cf4254c00a4ab5b089d55e938c03"
+  },
+  "data/categories/beach_summer.json": {
+    "mtime": 1789233520.743082,
+    "seen": 1789409626.6675794,
+    "ast_hash": "187d991d3b0d01ea4792a8ef8333b618",
+    "semantic_hash": "187d991d3b0d01ea4792a8ef8333b618"
+  },
+  "data/categories/bedroom.json": {
+    "mtime": 1789233520.7509303,
+    "seen": 1789409626.6675804,
+    "ast_hash": "067f17d4a1facdb0d2625ef2a1096ae7",
+    "semantic_hash": "067f17d4a1facdb0d2625ef2a1096ae7"
+  },
+  "data/categories/birds.json": {
+    "mtime": 1789233520.7580862,
+    "seen": 1789409626.667581,
+    "ast_hash": "5e06b8ed426a55d4b7806162cb1f4e81",
+    "semantic_hash": "5e06b8ed426a55d4b7806162cb1f4e81"
+  },
+  "data/categories/board_games.json": {
+    "mtime": 1789233520.7653868,
+    "seen": 1789409626.6675823,
+    "ast_hash": "9701555e806f3ad6efcf1cd9e4a6bb32",
+    "semantic_hash": "9701555e806f3ad6efcf1cd9e4a6bb32"
+  },
+  "data/categories/body_parts.json": {
+    "mtime": 1789233520.765763,
+    "seen": 1789409626.667583,
+    "ast_hash": "4e99fd622fa49d8d65710dccf73ea50c",
+    "semantic_hash": "4e99fd622fa49d8d65710dccf73ea50c"
+  },
+  "data/categories/breakfast.json": {
+    "mtime": 1789233520.7744715,
+    "seen": 1789409626.667584,
+    "ast_hash": "67c5db4fb7907250e06e0bffb508a5a7",
+    "semantic_hash": "67c5db4fb7907250e06e0bffb508a5a7"
+  },
+  "data/categories/bugs.json": {
+    "mtime": 1789233520.7820358,
+    "seen": 1789409626.6675851,
+    "ast_hash": "c350b42ec91dee272e74221d7709dbd9",
+    "semantic_hash": "c350b42ec91dee272e74221d7709dbd9"
+  },
+  "data/categories/business.json": {
+    "mtime": 1789233520.7907698,
+    "seen": 1789409626.667586,
+    "ast_hash": "f3a041d3be73cdaebbe1cff4f1c121cc",
+    "semantic_hash": "f3a041d3be73cdaebbe1cff4f1c121cc"
+  },
+  "data/categories/calendar.json": {
+    "mtime": 1789233520.798701,
+    "seen": 1789409626.6675868,
+    "ast_hash": "368f1de2a2e11acfad6f79294de86c95",
+    "semantic_hash": "368f1de2a2e11acfad6f79294de86c95"
+  },
+  "data/categories/camping.json": {
+    "mtime": 1789233520.807121,
+    "seen": 1789409626.6675875,
+    "ast_hash": "03eab7e92244fe663292725953f6facc",
+    "semantic_hash": "03eab7e92244fe663292725953f6facc"
+  },
+  "data/categories/card_games.json": {
+    "mtime": 1789233520.8143673,
+    "seen": 1789409626.6675882,
+    "ast_hash": "f184439a0ee2762b7ce94b4e3ea0ec22",
+    "semantic_hash": "f184439a0ee2762b7ce94b4e3ea0ec22"
+  },
+  "data/categories/chemistry.json": {
+    "mtime": 1789233520.8153648,
+    "seen": 1789409626.6675892,
+    "ast_hash": "c04412ef446728dd21c2959453e3ff05",
+    "semantic_hash": "c04412ef446728dd21c2959453e3ff05"
+  },
+  "data/categories/circus.json": {
+    "mtime": 1789233520.8276505,
+    "seen": 1789409626.66759,
+    "ast_hash": "8457690104eba8f5b5b914b44f252586",
+    "semantic_hash": "8457690104eba8f5b5b914b44f252586"
+  },
+  "data/categories/cities.json": {
+    "mtime": 1789233520.8316338,
+    "seen": 1789409626.6675906,
+    "ast_hash": "5b68923ed5e106ff2d9f2ad9b4351fa8",
+    "semantic_hash": "5b68923ed5e106ff2d9f2ad9b4351fa8"
+  },
+  "data/categories/clothing.json": {
+    "mtime": 1789233520.8403547,
+    "seen": 1789409626.6675913,
+    "ast_hash": "7a639f5b810ac2bb150a922a057e5f4f",
+    "semantic_hash": "7a639f5b810ac2bb150a922a057e5f4f"
+  },
+  "data/categories/colors.json": {
+    "mtime": 1789233520.8476834,
+    "seen": 1789409626.6675923,
+    "ast_hash": "e889f83ec7d5889b144a5207df91f775",
+    "semantic_hash": "e889f83ec7d5889b144a5207df91f775"
+  },
+  "data/categories/comedy.json": {
+    "mtime": 1789233520.8492777,
+    "seen": 1789409626.6675932,
+    "ast_hash": "58a436eaf16fe8ee32234045411e93a8",
+    "semantic_hash": "58a436eaf16fe8ee32234045411e93a8"
+  },
+  "data/categories/computer_science.json": {
+    "mtime": 1789233520.857017,
+    "seen": 1789409626.667594,
+    "ast_hash": "e5987a5deac0a96f000c8d00fd7de8b7",
+    "semantic_hash": "e5987a5deac0a96f000c8d00fd7de8b7"
+  },
+  "data/categories/computers.json": {
+    "mtime": 1789233520.867179,
+    "seen": 1789409626.6675947,
+    "ast_hash": "606ed4029e9e249c2629e5a7cd065f1f",
+    "semantic_hash": "606ed4029e9e249c2629e5a7cd065f1f"
+  },
+  "data/categories/cooking_techniques.json": {
+    "mtime": 1789233520.8751543,
+    "seen": 1789409626.6675956,
+    "ast_hash": "6aa772096036b22be196d7c3287414c8",
+    "semantic_hash": "6aa772096036b22be196d7c3287414c8"
+  },
+  "data/categories/corporate_life.json": {
+    "mtime": 1789233520.8827064,
+    "seen": 1789409626.6675963,
+    "ast_hash": "484f6ec3922d4c93cbc995f01304895a",
+    "semantic_hash": "484f6ec3922d4c93cbc995f01304895a"
+  },
+  "data/categories/countries.json": {
+    "mtime": 1789233520.8907034,
+    "seen": 1789409626.667597,
+    "ast_hash": "9775ca6bf6f5c9494c80913c396866e5",
+    "semantic_hash": "9775ca6bf6f5c9494c80913c396866e5"
+  },
+  "data/categories/county_fair.json": {
+    "mtime": 1789233520.898737,
+    "seen": 1789409626.6675978,
+    "ast_hash": "3476877aaea1cf55c410c6d5fe2f7e3a",
+    "semantic_hash": "3476877aaea1cf55c410c6d5fe2f7e3a"
+  },
+  "data/categories/crime_noir.json": {
+    "mtime": 1789233520.9050155,
+    "seen": 1789409626.6675985,
+    "ast_hash": "d4eda735daae1959dafbfad50755dd86",
+    "semantic_hash": "d4eda735daae1959dafbfad50755dd86"
+  },
+  "data/categories/cryptic_adjectives.json": {
+    "mtime": 1789233520.9070299,
+    "seen": 1789409626.6675994,
+    "ast_hash": "3e989512c417a5f2369853e8460b436c",
+    "semantic_hash": "3e989512c417a5f2369853e8460b436c"
+  },
+  "data/categories/cryptography.json": {
+    "mtime": 1789233520.9153068,
+    "seen": 1789409626.6676002,
+    "ast_hash": "79f52972a03f84d65c04ed17e8f26298",
+    "semantic_hash": "79f52972a03f84d65c04ed17e8f26298"
+  },
+  "data/categories/dance_styles.json": {
+    "mtime": 1789233520.9241903,
+    "seen": 1789409626.6676009,
+    "ast_hash": "e304a808746316864de6f0d485eac7d1",
+    "semantic_hash": "e304a808746316864de6f0d485eac7d1"
+  },
+  "data/categories/desserts.json": {
+    "mtime": 1789233520.9320853,
+    "seen": 1789409626.6676016,
+    "ast_hash": "2740246f2ad5a443cc726d4b423d23f0",
+    "semantic_hash": "2740246f2ad5a443cc726d4b423d23f0"
+  },
+  "data/categories/drinks.json": {
+    "mtime": 1789233520.9407625,
+    "seen": 1789409626.6676028,
+    "ast_hash": "b06f6234dae225daad24bd0c8f134600",
+    "semantic_hash": "b06f6234dae225daad24bd0c8f134600"
+  },
+  "data/categories/economics_finance.json": {
+    "mtime": 1789233520.9487824,
+    "seen": 1789409626.667604,
+    "ast_hash": "282b0b11bd5b02642b60b456fcccef56",
+    "semantic_hash": "282b0b11bd5b02642b60b456fcccef56"
+  },
+  "data/categories/emotions.json": {
+    "mtime": 1789233520.9588556,
+    "seen": 1789409626.6676047,
+    "ast_hash": "a3bcc50ae76920d771887206a7d43296",
+    "semantic_hash": "a3bcc50ae76920d771887206a7d43296"
+  },
+  "data/categories/etymology_word_roots.json": {
+    "mtime": 1789233520.966549,
+    "seen": 1789409626.6676054,
+    "ast_hash": "8993cd9480a93692a2f805410c9270a9",
+    "semantic_hash": "8993cd9480a93692a2f805410c9270a9"
+  },
+  "data/categories/fairy_tales.json": {
+    "mtime": 1789233520.9738133,
+    "seen": 1789409626.6676066,
+    "ast_hash": "46f680e507944967e77d39a8776d03bf",
+    "semantic_hash": "46f680e507944967e77d39a8776d03bf"
+  },
+  "data/categories/family.json": {
+    "mtime": 1789233520.9823933,
+    "seen": 1789409626.667607,
+    "ast_hash": "e658777c338e3de345f9f441a7493ab8",
+    "semantic_hash": "e658777c338e3de345f9f441a7493ab8"
+  },
+  "data/categories/fantasy.json": {
+    "mtime": 1789233520.9933908,
+    "seen": 1789409626.6676078,
+    "ast_hash": "1a7ce0b34bc122ab297b39fbe6dc2f67",
+    "semantic_hash": "1a7ce0b34bc122ab297b39fbe6dc2f67"
+  },
+  "data/categories/farm_animals.json": {
+    "mtime": 1789233520.9996693,
+    "seen": 1789409626.6676085,
+    "ast_hash": "0d2b5d63be1e7a3b7ed03b8258b875d8",
+    "semantic_hash": "0d2b5d63be1e7a3b7ed03b8258b875d8"
+  },
+  "data/categories/farm_life.json": {
+    "mtime": 1789233521.0071084,
+    "seen": 1789409626.6676097,
+    "ast_hash": "859f19d24ecec17d0dce9902669dae3d",
+    "semantic_hash": "859f19d24ecec17d0dce9902669dae3d"
+  },
+  "data/categories/food.json": {
+    "mtime": 1789233521.015413,
+    "seen": 1789409626.6676102,
+    "ast_hash": "d8d0c02d1011a53c61c096af5a59507b",
+    "semantic_hash": "d8d0c02d1011a53c61c096af5a59507b"
+  },
+  "data/categories/forensics.json": {
+    "mtime": 1789233521.0234537,
+    "seen": 1789409626.6676111,
+    "ast_hash": "57c58c7f19ffc591cc19c0dfd7e70173",
+    "semantic_hash": "57c58c7f19ffc591cc19c0dfd7e70173"
+  },
+  "data/categories/fruits.json": {
+    "mtime": 1789233521.0234537,
+    "seen": 1789409626.6676118,
+    "ast_hash": "e62cac56c771911279104d5548151552",
+    "semantic_hash": "e62cac56c771911279104d5548151552"
+  },
+  "data/categories/gardening.json": {
+    "mtime": 1789233521.0327313,
+    "seen": 1789409626.6676128,
+    "ast_hash": "6102792c5e931abadbeac0b281dccab4",
+    "semantic_hash": "6102792c5e931abadbeac0b281dccab4"
+  },
+  "data/categories/geology_minerals.json": {
+    "mtime": 1789233521.0327313,
+    "seen": 1789409626.6676133,
+    "ast_hash": "5809d79178adc8dc1e15186fdac28311",
+    "semantic_hash": "5809d79178adc8dc1e15186fdac28311"
+  },
+  "data/categories/grammar_linguistics.json": {
+    "mtime": 1789233521.040061,
+    "seen": 1789409626.6676142,
+    "ast_hash": "2bc942975451553fcc35fa978b6005d7",
+    "semantic_hash": "2bc942975451553fcc35fa978b6005d7"
+  },
+  "data/categories/heraldry.json": {
+    "mtime": 1789233521.0483167,
+    "seen": 1789409626.6676147,
+    "ast_hash": "684289d9295fba09d0594f6d1ba1d615",
+    "semantic_hash": "684289d9295fba09d0594f6d1ba1d615"
+  },
+  "data/categories/history.json": {
+    "mtime": 1789233521.0561526,
+    "seen": 1789409626.6676157,
+    "ast_hash": "41dd28243301229313313f363a13d182",
+    "semantic_hash": "41dd28243301229313313f363a13d182"
+  },
+  "data/categories/holidays.json": {
+    "mtime": 1789233521.0569346,
+    "seen": 1789409626.6676166,
+    "ast_hash": "8fdba8971b989c71a051dbc237d42451",
+    "semantic_hash": "8fdba8971b989c71a051dbc237d42451"
+  },
+  "data/categories/horror_themes.json": {
+    "mtime": 1789233521.0649664,
+    "seen": 1789409626.6676176,
+    "ast_hash": "045adff8cd1ca7ec1f9b0df86e9f6319",
+    "semantic_hash": "045adff8cd1ca7ec1f9b0df86e9f6319"
+  },
+  "data/categories/household.json": {
+    "mtime": 1789233521.073267,
+    "seen": 1789409626.6676183,
+    "ast_hash": "166bfde90c290b8b5ea07a13b84cb663",
+    "semantic_hash": "166bfde90c290b8b5ea07a13b84cb663"
+  },
+  "data/categories/insects.json": {
+    "mtime": 1789233521.0822701,
+    "seen": 1789409626.667619,
+    "ast_hash": "68b03f5b17b094b28b683bea2fee7b28",
+    "semantic_hash": "68b03f5b17b094b28b683bea2fee7b28"
+  },
+  "data/categories/kitchen_items.json": {
+    "mtime": 1789233521.0884583,
+    "seen": 1789409626.6676202,
+    "ast_hash": "d3c8913da4f163e8316dddb705c12035",
+    "semantic_hash": "d3c8913da4f163e8316dddb705c12035"
+  },
+  "data/categories/knights_castles.json": {
+    "mtime": 1789233521.098347,
+    "seen": 1789409626.667621,
+    "ast_hash": "ba3a831a40916b5c289a2f2f3835d32e",
+    "semantic_hash": "ba3a831a40916b5c289a2f2f3835d32e"
+  },
+  "data/categories/lakes.json": {
+    "mtime": 1789233521.098347,
+    "seen": 1789409626.6676216,
+    "ast_hash": "8a11847db364f9dd8984918ae885a350",
+    "semantic_hash": "8a11847db364f9dd8984918ae885a350"
+  },
+  "data/categories/legal_terms.json": {
+    "mtime": 1789233521.1066508,
+    "seen": 1789409626.6676223,
+    "ast_hash": "562719133e56d1da32978d07ada80e1b",
+    "semantic_hash": "562719133e56d1da32978d07ada80e1b"
+  },
+  "data/categories/literary_devices.json": {
+    "mtime": 1789233521.1148217,
+    "seen": 1789409626.6676233,
+    "ast_hash": "7e5f6278b73851454a924eb24e5b11ca",
+    "semantic_hash": "7e5f6278b73851454a924eb24e5b11ca"
+  },
+  "data/categories/medical_terminology.json": {
+    "mtime": 1789233521.1245086,
+    "seen": 1789409626.667624,
+    "ast_hash": "28bc6385ba5480af9c2f79bb42f6d67e",
+    "semantic_hash": "28bc6385ba5480af9c2f79bb42f6d67e"
+  },
+  "data/categories/movies_tv.json": {
+    "mtime": 1789233521.13211,
+    "seen": 1789409626.667625,
+    "ast_hash": "ea593e75019ee73395083432346fc17a",
+    "semantic_hash": "ea593e75019ee73395083432346fc17a"
+  },
+  "data/categories/music_theory.json": {
+    "mtime": 1789233521.1401174,
+    "seen": 1789409626.6676254,
+    "ast_hash": "16a5ea810a3e8d44956e94fce00fe24c",
+    "semantic_hash": "16a5ea810a3e8d44956e94fce00fe24c"
+  },
+  "data/categories/musical_genres.json": {
+    "mtime": 1789233521.1466537,
+    "seen": 1789409626.6676264,
+    "ast_hash": "6d3bf37106710a52583cb429cd39f84b",
+    "semantic_hash": "6d3bf37106710a52583cb429cd39f84b"
+  },
+  "data/categories/musical_instruments.json": {
+    "mtime": 1789233521.156652,
+    "seen": 1789409626.6676273,
+    "ast_hash": "8553158e9ed1cb349b7aeb5f29a6b6c0",
+    "semantic_hash": "8553158e9ed1cb349b7aeb5f29a6b6c0"
+  },
+  "data/categories/musicals.json": {
+    "mtime": 1789233521.156652,
+    "seen": 1789409626.667628,
+    "ast_hash": "fc71f3fe013c31fa15e0327f3fe38b0d",
+    "semantic_hash": "fc71f3fe013c31fa15e0327f3fe38b0d"
+  },
+  "data/categories/mycology.json": {
+    "mtime": 1789233521.1634572,
+    "seen": 1789409626.6676288,
+    "ast_hash": "7884068804482facc78d39b0db2f61f3",
+    "semantic_hash": "7884068804482facc78d39b0db2f61f3"
+  },
+  "data/categories/mystery_thriller.json": {
+    "mtime": 1789233521.1716757,
+    "seen": 1789409626.6676297,
+    "ast_hash": "6946d7e8050e3bb861e8da574f7d7189",
+    "semantic_hash": "6946d7e8050e3bb861e8da574f7d7189"
+  },
+  "data/categories/mythical_creatures.json": {
+    "mtime": 1789233521.173398,
+    "seen": 1789409626.6676307,
+    "ast_hash": "0d5a46d869e73f63faacd9de6e3387c4",
+    "semantic_hash": "0d5a46d869e73f63faacd9de6e3387c4"
+  },
+  "data/categories/mythology.json": {
+    "mtime": 1789233521.181502,
+    "seen": 1789409626.6676316,
+    "ast_hash": "892a2656c9c5de6f525553a8f39b462d",
+    "semantic_hash": "892a2656c9c5de6f525553a8f39b462d"
+  },
+  "data/categories/nature.json": {
+    "mtime": 1789233521.1901753,
+    "seen": 1789409626.667632,
+    "ast_hash": "de1cf172144456c83739112b8dc00111",
+    "semantic_hash": "de1cf172144456c83739112b8dc00111"
+  },
+  "data/categories/nautical_terms.json": {
+    "mtime": 1789233521.206973,
+    "seen": 1789409626.667633,
+    "ast_hash": "dffc96ba509d4c9c7827f0d664d1d0fc",
+    "semantic_hash": "dffc96ba509d4c9c7827f0d664d1d0fc"
+  },
+  "data/categories/numbers.json": {
+    "mtime": 1789233521.2132933,
+    "seen": 1789409626.667634,
+    "ast_hash": "40294e97e56b842396ea20369e1aff87",
+    "semantic_hash": "40294e97e56b842396ea20369e1aff87"
+  },
+  "data/categories/occupations.json": {
+    "mtime": 1789233521.2161877,
+    "seen": 1789409626.6676347,
+    "ast_hash": "bebdcb030b4bb2e6d54792fa884e6107",
+    "semantic_hash": "bebdcb030b4bb2e6d54792fa884e6107"
+  },
+  "data/categories/ocean_life.json": {
+    "mtime": 1789233521.2236004,
+    "seen": 1789409626.6676357,
+    "ast_hash": "36b4568e5a0496a60932e76f7e82c0e9",
+    "semantic_hash": "36b4568e5a0496a60932e76f7e82c0e9"
+  },
+  "data/categories/paleontology.json": {
+    "mtime": 1789233521.231988,
+    "seen": 1789409626.6676364,
+    "ast_hash": "bd0ae9253fb92e5ce145cfb1e9193b65",
+    "semantic_hash": "bd0ae9253fb92e5ce145cfb1e9193b65"
+  },
+  "data/categories/pets.json": {
+    "mtime": 1789233521.23931,
+    "seen": 1789409626.6676373,
+    "ast_hash": "cac1a4604ca903dcbd5f59375c12ac3c",
+    "semantic_hash": "cac1a4604ca903dcbd5f59375c12ac3c"
+  },
+  "data/categories/philosophy.json": {
+    "mtime": 1789233521.2476604,
+    "seen": 1789409626.6676388,
+    "ast_hash": "b9dd2767117965f5250592246e3b9ec6",
+    "semantic_hash": "b9dd2767117965f5250592246e3b9ec6"
+  },
+  "data/categories/photography.json": {
+    "mtime": 1789233521.2560008,
+    "seen": 1789409626.6676395,
+    "ast_hash": "da0218b0358a63c7c6eb31a6862a756c",
+    "semantic_hash": "da0218b0358a63c7c6eb31a6862a756c"
+  },
+  "data/categories/physics.json": {
+    "mtime": 1789233521.2575963,
+    "seen": 1789409626.6676402,
+    "ast_hash": "55134be8620b1566c24660ee90f51bc1",
+    "semantic_hash": "55134be8620b1566c24660ee90f51bc1"
+  },
+  "data/categories/picnic.json": {
+    "mtime": 1789233521.265269,
+    "seen": 1789409626.6676414,
+    "ast_hash": "129208d72a94437628fee89f56ab8b7a",
+    "semantic_hash": "129208d72a94437628fee89f56ab8b7a"
+  },
+  "data/categories/pirates.json": {
+    "mtime": 1789233521.273614,
+    "seen": 1789409626.667642,
+    "ast_hash": "af52e7691c494dd7fbbde5aa2835c038",
+    "semantic_hash": "af52e7691c494dd7fbbde5aa2835c038"
+  },
+  "data/categories/playground.json": {
+    "mtime": 1789233521.279982,
+    "seen": 1789409626.6676428,
+    "ast_hash": "d77cafa3d6fdd03bcc61c1d042c4a840",
+    "semantic_hash": "d77cafa3d6fdd03bcc61c1d042c4a840"
+  },
+  "data/categories/psychology.json": {
+    "mtime": 1789233521.2819874,
+    "seen": 1789409626.6676435,
+    "ast_hash": "a36423da599208141f9bc70362ef90f5",
+    "semantic_hash": "a36423da599208141f9bc70362ef90f5"
+  },
+  "data/categories/renfest.json": {
+    "mtime": 1789233521.2902782,
+    "seen": 1789409626.6676445,
+    "ast_hash": "a407255e9dede7a035e884a3e782aefe",
+    "semantic_hash": "a407255e9dede7a035e884a3e782aefe"
+  },
+  "data/categories/romance.json": {
+    "mtime": 1789233521.2986274,
+    "seen": 1789409626.6676452,
+    "ast_hash": "bb72e91a9f07d76807781de1b7184b05",
+    "semantic_hash": "bb72e91a9f07d76807781de1b7184b05"
+  },
+  "data/categories/school_subjects.json": {
+    "mtime": 1789233521.3059833,
+    "seen": 1789409626.6676462,
+    "ast_hash": "81b2ee0dbd6242926b39d0c9d68189f0",
+    "semantic_hash": "81b2ee0dbd6242926b39d0c9d68189f0"
+  },
+  "data/categories/school_supplies.json": {
+    "mtime": 1789233521.3069794,
+    "seen": 1789409626.667647,
+    "ast_hash": "297b126a2572adee24ebb72d3cc6ff77",
+    "semantic_hash": "297b126a2572adee24ebb72d3cc6ff77"
+  },
+  "data/categories/sci_fi.json": {
+    "mtime": 1789233521.3152986,
+    "seen": 1789409626.6676478,
+    "ast_hash": "f74b5d2b69a8482a59c121e30d5cee21",
+    "semantic_hash": "f74b5d2b69a8482a59c121e30d5cee21"
+  },
+  "data/categories/seasons.json": {
+    "mtime": 1789233521.3238482,
+    "seen": 1789409626.6676486,
+    "ast_hash": "12daa7cd0aa8b845b59963fe1c5690e4",
+    "semantic_hash": "12daa7cd0aa8b845b59963fe1c5690e4"
+  },
+  "data/categories/shapes.json": {
+    "mtime": 1789233521.3299003,
+    "seen": 1789409626.6676493,
+    "ast_hash": "03338f342f8bb678d1076bbc143dd7eb",
+    "semantic_hash": "03338f342f8bb678d1076bbc143dd7eb"
+  },
+  "data/categories/space_astronomy.json": {
+    "mtime": 1789233521.332309,
+    "seen": 1789409626.6676502,
+    "ast_hash": "0f9a3352738690ce06786b4ad756a7a2",
+    "semantic_hash": "0f9a3352738690ce06786b4ad756a7a2"
+  },
+  "data/categories/sports.json": {
+    "mtime": 1789233521.340298,
+    "seen": 1789409626.6676512,
+    "ast_hash": "b7c590a50434772960ca572542662428",
+    "semantic_hash": "b7c590a50434772960ca572542662428"
+  },
+  "data/categories/superheroes.json": {
+    "mtime": 1789233521.3486514,
+    "seen": 1789409626.667652,
+    "ast_hash": "1e4b661fd0cbb670f77723aedface1a7",
+    "semantic_hash": "1e4b661fd0cbb670f77723aedface1a7"
+  },
+  "data/categories/the_zoo.json": {
+    "mtime": 1789233521.3560517,
+    "seen": 1789409626.6676526,
+    "ast_hash": "186d03694af42b304a712302331152fc",
+    "semantic_hash": "186d03694af42b304a712302331152fc"
+  },
+  "data/categories/tools.json": {
+    "mtime": 1789233521.3569975,
+    "seen": 1789409626.6676533,
+    "ast_hash": "c500abd2935245bf21bcd1a43bd22d38",
+    "semantic_hash": "c500abd2935245bf21bcd1a43bd22d38"
+  },
+  "data/categories/toys.json": {
+    "mtime": 1789233521.3649826,
+    "seen": 1789409626.6676545,
+    "ast_hash": "d0b880479a975f3bdc61f1db388f0ef7",
+    "semantic_hash": "d0b880479a975f3bdc61f1db388f0ef7"
+  },
+  "data/categories/trades.json": {
+    "mtime": 1789233521.3733644,
+    "seen": 1789409626.6676552,
+    "ast_hash": "248a2e4b2114b2505b21b187f58057f3",
+    "semantic_hash": "248a2e4b2114b2505b21b187f58057f3"
+  },
+  "data/categories/transportation.json": {
+    "mtime": 1789233521.3800423,
+    "seen": 1789409626.667656,
+    "ast_hash": "c0f628482dcee04b6fca2930dcc68662",
+    "semantic_hash": "c0f628482dcee04b6fca2930dcc68662"
+  },
+  "data/categories/types_of_government.json": {
+    "mtime": 1789233521.3819687,
+    "seen": 1789409626.6676567,
+    "ast_hash": "8837120e321767a2c43f527f659150c6",
+    "semantic_hash": "8837120e321767a2c43f527f659150c6"
+  },
+  "data/categories/vehicles.json": {
+    "mtime": 1789233521.3900352,
+    "seen": 1789409626.6676576,
+    "ast_hash": "e447351efdbb18b3f356634641b21412",
+    "semantic_hash": "e447351efdbb18b3f356634641b21412"
+  },
+  "data/categories/video_games.json": {
+    "mtime": 1789233521.400995,
+    "seen": 1789409626.6676586,
+    "ast_hash": "5d2261d7dac98e72decffe73aacf2b46",
+    "semantic_hash": "5d2261d7dac98e72decffe73aacf2b46"
+  },
+  "data/categories/war_films.json": {
+    "mtime": 1789233521.4065032,
+    "seen": 1789409626.6676593,
+    "ast_hash": "fd078bcf50d06e761c82bf7418f832fb",
+    "semantic_hash": "fd078bcf50d06e761c82bf7418f832fb"
+  },
+  "data/categories/weather.json": {
+    "mtime": 1789233521.4149675,
+    "seen": 1789409626.66766,
+    "ast_hash": "99d294a7cb0a8cfd1776806eba11c4a8",
+    "semantic_hash": "99d294a7cb0a8cfd1776806eba11c4a8"
+  },
+  "data/categories/weaving_textiles.json": {
+    "mtime": 1789233521.423681,
+    "seen": 1789409626.6676607,
+    "ast_hash": "2b73cdf92b4bae7df1bc9b2025e347e8",
+    "semantic_hash": "2b73cdf92b4bae7df1bc9b2025e347e8"
+  },
+  "data/categories/weddings.json": {
+    "mtime": 1789233521.4316072,
+    "seen": 1789409626.6676617,
+    "ast_hash": "4d4fc071ad8b62ebaf32139ae96f75bf",
+    "semantic_hash": "4d4fc071ad8b62ebaf32139ae96f75bf"
+  },
+  "data/categories/western.json": {
+    "mtime": 1789233521.438405,
+    "seen": 1789409626.6676624,
+    "ast_hash": "d5aa9a7e3bcdd6fb6f960e2640a6ba47",
+    "semantic_hash": "d5aa9a7e3bcdd6fb6f960e2640a6ba47"
+  },
+  "data/categories/world_events.json": {
+    "mtime": 1789233521.4397986,
+    "seen": 1789409626.667663,
+    "ast_hash": "af2f6fd6bb090f4806b5ea3e5c382810",
+    "semantic_hash": "af2f6fd6bb090f4806b5ea3e5c382810"
+  },
+  "data/categories/zoo_animals.json": {
+    "mtime": 1789233521.4482472,
+    "seen": 1789409626.6676638,
+    "ast_hash": "5936550ce8afb24ecb246e80cbbfb8e1",
+    "semantic_hash": "5936550ce8afb24ecb246e80cbbfb8e1"
+  },
+  "data/region_category_bias.json": {
+    "mtime": 1789234346.4362445,
+    "seen": 1789409626.6676645,
+    "ast_hash": "5f7145c2d011e2409b5efd302fede31d",
+    "semantic_hash": "5f7145c2d011e2409b5efd302fede31d"
+  },
+  "data/stages.json": {
+    "mtime": 1789407916.8320966,
+    "seen": 1789409626.6676655,
+    "ast_hash": "8a80554c91d9fca8acb82f023de02f11",
+    "semantic_hash": "8a80554c91d9fca8acb82f023de02f11"
+  },
+  "docs/art-reviews/remove_daisy_checkerboard.py": {
+    "mtime": 1789312326.0337903,
+    "seen": 1789409626.6676664,
+    "ast_hash": "3d2ca3f97902450f41b7fa4c0d6f3acd",
+    "semantic_hash": "3d2ca3f97902450f41b7fa4c0d6f3acd"
+  },
+  "tools/build_journey_motion.cjs": {
+    "mtime": 1789395280.1382184,
+    "seen": 1789409626.6676672,
+    "ast_hash": "1a0320208e9a28fab45f9275be2d7db0",
+    "semantic_hash": "1a0320208e9a28fab45f9275be2d7db0"
+  },
+  "tools/build_parallax_assets.cjs": {
+    "mtime": 1789391492.2724226,
+    "seen": 1789409626.6676683,
+    "ast_hash": "7c555b1b7c8c629a38ee3aac295b35b4",
+    "semantic_hash": "7c555b1b7c8c629a38ee3aac295b35b4"
+  },
+  "tools/build_parallax_previews.cjs": {
+    "mtime": 1789391589.007259,
+    "seen": 1789409626.667669,
+    "ast_hash": "a7aa04b4233a65bdb3136af24ee67a50",
+    "semantic_hash": "a7aa04b4233a65bdb3136af24ee67a50"
+  },
+  "tools/build_puzzle_backgrounds.py": {
+    "mtime": 1789398893.4638314,
+    "seen": 1789409626.6676698,
+    "ast_hash": "6689862b44cda44508629a739d08bc4a",
+    "semantic_hash": "6689862b44cda44508629a739d08bc4a"
+  },
+  "tools/build_rock_variants.cjs": {
+    "mtime": 1789390434.770839,
+    "seen": 1789409626.6676705,
+    "ast_hash": "33e847d7bc786d330df0ff99868274a3",
+    "semantic_hash": "33e847d7bc786d330df0ff99868274a3"
+  },
+  "tools/build_tile_atlases.py": {
+    "mtime": 1789398845.5422637,
+    "seen": 1789409626.6676712,
+    "ast_hash": "f3983369658be91480b477ed2879e4dc",
+    "semantic_hash": "f3983369658be91480b477ed2879e4dc"
+  },
+  "tools/connected-bank-generation.json": {
+    "mtime": 1789394049.9090803,
+    "seen": 1789409626.6676724,
+    "ast_hash": "f488be6ec1e4c90a0099de2afacb9c9e",
+    "semantic_hash": "f488be6ec1e4c90a0099de2afacb9c9e"
+  },
+  "tools/finish_parallax_placement.cjs": {
+    "mtime": 1789390924.7932954,
+    "seen": 1789409626.667673,
+    "ast_hash": "639f262ff44aa7fba0d39926eb5866f9",
+    "semantic_hash": "639f262ff44aa7fba0d39926eb5866f9"
+  },
+  "tools/install_panorama.py": {
+    "mtime": 1789386567.9688468,
+    "seen": 1789409626.6676738,
+    "ast_hash": "3b709abc648f7ecaba7e9e76619b71c7",
+    "semantic_hash": "3b709abc648f7ecaba7e9e76619b71c7"
+  },
+  "tools/install_scenario_parallax.cjs": {
+    "mtime": 1789391346.9224396,
+    "seen": 1789409626.6676745,
+    "ast_hash": "23990d28b8b573ddf6a2ade63e71c8cb",
+    "semantic_hash": "23990d28b8b573ddf6a2ade63e71c8cb"
+  },
+  "tools/journey-motion-regions.json": {
+    "mtime": 1789395175.062433,
+    "seen": 1789409626.6676755,
+    "ast_hash": "266e9bdeec4f5603980137be0e5e0d03",
+    "semantic_hash": "266e9bdeec4f5603980137be0e5e0d03"
+  },
+  "tools/parallax-generated.json": {
+    "mtime": 1789388201.2257009,
+    "seen": 1789409626.6676762,
+    "ast_hash": "0b2db3891df9445f135b4047acab8d1b",
+    "semantic_hash": "0b2db3891df9445f135b4047acab8d1b"
+  },
+  "tools/scenario-parallax-assets.json": {
+    "mtime": 1789391525.18222,
+    "seen": 1789409626.6676772,
+    "ast_hash": "6677d1d0aa71734f53113c6680003182",
+    "semantic_hash": "6677d1d0aa71734f53113c6680003182"
+  },
+  "tools/scenario-parallax-prompts.json": {
+    "mtime": 1789391105.8922782,
+    "seen": 1789409626.6676779,
+    "ast_hash": "9f025b6e64245e1c6fa4b210e73a136b",
+    "semantic_hash": "9f025b6e64245e1c6fa4b210e73a136b"
+  },
+  "tools/scenario_upload.cjs": {
+    "mtime": 1789391001.6208632,
+    "seen": 1789409626.6676788,
+    "ast_hash": "05ef8891077c82335c292dc1399132d9",
+    "semantic_hash": "05ef8891077c82335c292dc1399132d9"
+  },
+  "assets/sounds/background-music/lotus-meditation.mp3": {
+    "mtime": 1789231690.8216603,
+    "seen": 1789409626.6676795,
+    "ast_hash": "34f573349a570a53111b1bb082a7fecd",
+    "semantic_hash": "34f573349a570a53111b1bb082a7fecd"
+  },
+  "assets/sounds/background-music/music_level-complete.ogg": {
+    "mtime": 1789231690.8827069,
+    "seen": 1789409626.6676805,
+    "ast_hash": "86a9b7ac9a441c34e5c1bbff83902e3f",
+    "semantic_hash": "86a9b7ac9a441c34e5c1bbff83902e3f"
+  },
+  "assets/sounds/background-music/music_major-bloom.ogg": {
+    "mtime": 1789231690.890697,
+    "seen": 1789409626.6676812,
+    "ast_hash": "2b5397b10e5fe2b2da7e8c28d29491ff",
+    "semantic_hash": "2b5397b10e5fe2b2da7e8c28d29491ff"
+  },
+  "assets/sounds/background-music/music_region-complete.ogg": {
+    "mtime": 1789231690.8977668,
+    "seen": 1789409626.667682,
+    "ast_hash": "8aa542f36995f5583225e0234527430f",
+    "semantic_hash": "8aa542f36995f5583225e0234527430f"
+  },
+  "assets/sounds/background-music/quiet-quest.mp3": {
+    "mtime": 1789231690.9011173,
+    "seen": 1789409626.667683,
+    "ast_hash": "5a261394e5b198900dafdf887ab6b4ea",
+    "semantic_hash": "5a261394e5b198900dafdf887ab6b4ea"
+  },
+  "assets/sounds/background-music/word-search-zen.mp3": {
+    "mtime": 1789231690.908027,
+    "seen": 1789409626.6676836,
+    "ast_hash": "860c89493623ed8a5c8dd8e7f42a48dc",
+    "semantic_hash": "860c89493623ed8a5c8dd8e7f42a48dc"
+  },
+  "assets/sounds/sound-effects/acheivement.mp3": {
+    "mtime": 1789231690.9416943,
+    "seen": 1789409626.6676846,
+    "ast_hash": "4da7725f0c2a459d594986c8f42c8f01",
+    "semantic_hash": "4da7725f0c2a459d594986c8f42c8f01"
+  },
+  "assets/sounds/sound-effects/award.mp3": {
+    "mtime": 1789231690.9496489,
+    "seen": 1789409626.6676853,
+    "ast_hash": "7c6cda79baf6802a21576fcdcfd13dc9",
+    "semantic_hash": "7c6cda79baf6802a21576fcdcfd13dc9"
+  },
+  "assets/sounds/sound-effects/cheering.mp3": {
+    "mtime": 1789231690.9572845,
+    "seen": 1789409626.6676862,
+    "ast_hash": "19cf50e4df70958fe16b138131c86ffc",
+    "semantic_hash": "19cf50e4df70958fe16b138131c86ffc"
+  },
+  "assets/sounds/sound-effects/click.mp3": {
+    "mtime": 1789231690.9582882,
+    "seen": 1789409626.667687,
+    "ast_hash": "4fe41973f28bcc9616b54e0af1038561",
+    "semantic_hash": "4fe41973f28bcc9616b54e0af1038561"
+  },
+  "assets/sounds/sound-effects/sfx_garden_bloom.ogg": {
+    "mtime": 1789231690.9662077,
+    "seen": 1789409626.6676877,
+    "ast_hash": "505071e78e7f60cfc23f1568f66c3f54",
+    "semantic_hash": "505071e78e7f60cfc23f1568f66c3f54"
+  },
+  "assets/sounds/sound-effects/sfx_garden_fertilizing.ogg": {
+    "mtime": 1789231690.972868,
+    "seen": 1789409626.6676886,
+    "ast_hash": "7c7366258dc8a04d01c4eb9dbe171aa8",
+    "semantic_hash": "7c7366258dc8a04d01c4eb9dbe171aa8"
+  },
+  "assets/sounds/sound-effects/sfx_garden_growth-stage.ogg": {
+    "mtime": 1789231690.9749632,
+    "seen": 1789409626.6676896,
+    "ast_hash": "2854b380994e82f51086628f6bab560c",
+    "semantic_hash": "2854b380994e82f51086628f6bab560c"
+  },
+  "assets/sounds/sound-effects/sfx_garden_remedy-applied.ogg": {
+    "mtime": 1789231690.9831662,
+    "seen": 1789409626.6676903,
+    "ast_hash": "c9ad33bd52bdfdfc6c70152dfd0e145e",
+    "semantic_hash": "c9ad33bd52bdfdfc6c70152dfd0e145e"
+  },
+  "assets/sounds/sound-effects/sfx_garden_watering.ogg": {
+    "mtime": 1789231690.9831662,
+    "seen": 1789409626.667691,
+    "ast_hash": "3bf71ccd0630cc579fdd2a2dbf4594b5",
+    "semantic_hash": "3bf71ccd0630cc579fdd2a2dbf4594b5"
+  },
+  "assets/sounds/sound-effects/sfx_interaction_invalid.ogg": {
+    "mtime": 1789231690.9914782,
+    "seen": 1789409626.6676917,
+    "ast_hash": "d35c6c662fa42c7d401833b322dbb1fd",
+    "semantic_hash": "d35c6c662fa42c7d401833b322dbb1fd"
+  },
+  "assets/sounds/sound-effects/sfx_interaction_navigation.ogg": {
+    "mtime": 1789231690.9979148,
+    "seen": 1789409626.667693,
+    "ast_hash": "537e96027a02cbedf6c4cdc0545bb668",
+    "semantic_hash": "537e96027a02cbedf6c4cdc0545bb668"
+  },
+  "assets/sounds/sound-effects/sfx_interaction_purchase.ogg": {
+    "mtime": 1789231690.999937,
+    "seen": 1789409626.6676936,
+    "ast_hash": "1818b4ab9b0d068cd6ab296a15e0e92c",
+    "semantic_hash": "1818b4ab9b0d068cd6ab296a15e0e92c"
+  },
+  "assets/sounds/sound-effects/sfx_interaction_tap.ogg": {
+    "mtime": 1789231691.0081074,
+    "seen": 1789409626.6676943,
+    "ast_hash": "6e90e96fb4e93b5f9ba7023b6a6b25ad",
+    "semantic_hash": "6e90e96fb4e93b5f9ba7023b6a6b25ad"
+  },
+  "assets/sounds/sound-effects/sfx_progress_achievement-unlocked.ogg": {
+    "mtime": 1789231691.0165942,
+    "seen": 1789409626.667695,
+    "ast_hash": "f58ade633d3cc81f22c223173494ce73",
+    "semantic_hash": "f58ade633d3cc81f22c223173494ce73"
+  },
+  "assets/sounds/sound-effects/sfx_progress_level-complete.ogg": {
+    "mtime": 1789231691.0172029,
+    "seen": 1789409626.6676962,
+    "ast_hash": "366708fa93c757f538361cdf23169d66",
+    "semantic_hash": "366708fa93c757f538361cdf23169d66"
+  },
+  "assets/sounds/sound-effects/sfx_progress_rank-up.ogg": {
+    "mtime": 1789231691.0245087,
+    "seen": 1789409626.667697,
+    "ast_hash": "734a09e62f7eafee88914423fa69ea1d",
+    "semantic_hash": "734a09e62f7eafee88914423fa69ea1d"
+  },
+  "assets/sounds/sound-effects/sfx_progress_region-complete.ogg": {
+    "mtime": 1789231691.0339317,
+    "seen": 1789409626.6676977,
+    "ast_hash": "c21695f04e7c2f66d2f91be43cfbcce5",
+    "semantic_hash": "c21695f04e7c2f66d2f91be43cfbcce5"
+  },
+  "assets/sounds/sound-effects/sfx_puzzle_bonus-found.ogg": {
+    "mtime": 1789231691.0426683,
+    "seen": 1789409626.6676984,
+    "ast_hash": "801409e5c8ad178fddafa02de68edbc7",
+    "semantic_hash": "801409e5c8ad178fddafa02de68edbc7"
+  },
+  "assets/sounds/sound-effects/sfx_puzzle_duplicate.ogg": {
+    "mtime": 1789231691.0501459,
+    "seen": 1789409626.667699,
+    "ast_hash": "4ea27f6dcd94956f89fea1c60f58390f",
+    "semantic_hash": "4ea27f6dcd94956f89fea1c60f58390f"
+  },
+  "assets/sounds/sound-effects/sfx_puzzle_hint-used.ogg": {
+    "mtime": 1789231691.057298,
+    "seen": 1789409626.6677003,
+    "ast_hash": "acd04b2983fa22c60a135198c1c4e997",
+    "semantic_hash": "acd04b2983fa22c60a135198c1c4e997"
+  },
+  "assets/sounds/sound-effects/sfx_puzzle_selection-start.ogg": {
+    "mtime": 1789231691.0657554,
+    "seen": 1789409626.667701,
+    "ast_hash": "54769ebfcc37d34c1420a83e86714742",
+    "semantic_hash": "54769ebfcc37d34c1420a83e86714742"
+  },
+  "assets/sounds/sound-effects/sfx_puzzle_shuffle.ogg": {
+    "mtime": 1789231691.066547,
+    "seen": 1789409626.6677017,
+    "ast_hash": "3bd8c96026f426bef7fecfd63cfd74cb",
+    "semantic_hash": "3bd8c96026f426bef7fecfd63cfd74cb"
+  },
+  "assets/sounds/sound-effects/sfx_puzzle_target-found.ogg": {
+    "mtime": 1789231691.0777106,
+    "seen": 1789409626.6677024,
+    "ast_hash": "16bd8f3393a160954e6153436800102b",
+    "semantic_hash": "16bd8f3393a160954e6153436800102b"
+  },
+  "assets/sounds/sound-effects/swipe.mp3": {
+    "mtime": 1789231691.083048,
+    "seen": 1789409626.6677034,
+    "ast_hash": "7228dab1ad0de04c3992a86108c2d995",
+    "semantic_hash": "7228dab1ad0de04c3992a86108c2d995"
+  }
+}

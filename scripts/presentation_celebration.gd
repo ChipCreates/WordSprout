@@ -43,6 +43,7 @@ func _badge_for_kind(kind: String) -> String:
 		"region-transition": return "◈"
 		"achievement": return "🏆"
 		"rare-word": return "✧"
+		"xp-award": return "🌟"
 		"reward-summary": return "🌰"
 	return "✦"
 
@@ -51,12 +52,15 @@ func _accent_for_kind(kind: String) -> Color:
 		"rank-promotion", "achievement": return Color("#f4c95d")
 		"region-transition", "milestone": return Color("#56b4e9")
 		"rare-word": return Color("#cc79a7")
+		"xp-award": return Color("#8ecae6")
 		"reward-summary": return Color("#e69f00")
 	return Color("#74c365")
 
 func _copy_for_event(event: Dictionary) -> Dictionary:
 	match str(event.get("kind", "")):
 		"level-complete":
+			if not bool(event.get("stage_complete", true)):
+				return {"title": "Game %d of %d complete" % [int(event.get("game_index", 0)) + 1, int(event.get("game_count", 3))], "detail": "Level %d continues" % int(event.get("level", 0))}
 			return {"title": "Level %d complete" % int(event.get("level", 0)), "detail": "+%d Seeds" % int(event.get("seeds_earned", 0))}
 		"rank-promotion":
 			var promotion: Dictionary = event.get("promotion", {})
@@ -74,6 +78,8 @@ func _copy_for_event(event: Dictionary) -> Dictionary:
 			return {"title": "Achievement unlocked", "detail": str(achievement.get("name", "New discovery"))}
 		"rare-word":
 			return {"title": "Rare word discovered", "detail": "%s · Bonus sprout" % str(event.get("word", "New word"))}
+		"xp-award":
+			return {"title": "+%d XP" % int(event.get("xp_earned", 0)), "detail": "%d XP total" % int(event.get("total_xp", 0))}
 		"reward-summary":
 			var bonus_words := int(event.get("bonus_words", 0))
 			var detail := "+%d Seeds" % int(event.get("seeds_earned", 0))

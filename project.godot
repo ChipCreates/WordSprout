@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="WordSprout"
-run/main_scene="res://scenes/main_shell.tscn"
+run/main_scene="res://scenes/splash.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/branding/app-icon.png"
 

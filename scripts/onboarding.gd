@@ -9,11 +9,13 @@ extends RefCounted
 ## introduces a feature and the moment it becomes reachable are the same
 ## moment.
 ##
-## Godot has no DOM/CSS anchor-selector equivalent -- coachmarks here are a
-## simple dismissible banner, not anchored to a specific live UI element
-## the way the original's OnboardingCoachmark.tsx is. The step sequencing
-## and level-gating (the actual mechanic) are faithful; the anchored-pointer
-## presentation is simplified.
+## Godot has no DOM/CSS anchor-selector equivalent, so each step is anchored
+## to a live node via Godot groups instead: "onboarding_anchor_<id>" (id with
+## "-" replaced by "_"), tagged onto the relevant control wherever it's built
+## (see puzzle_view.gd for "play-basics"/"bonus", main_shell.gd for "seeds"/
+## "store"/"garden"). scripts/coachmark_layer.gd resolves these the same way
+## the original's useActiveStep resolves anchorSelector -- first eligible
+## step whose anchor currently exists and is visible.
 
 const ONBOARDING_VERSION := 1
 const STEP_IDS: Array[String] = ["play-basics", "seeds", "bonus", "garden", "store"]

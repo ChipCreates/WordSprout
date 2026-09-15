@@ -5794,7 +5794,7 @@ metadata/edge_anchor = "left"
 [node name="MotionControls" type="Node" parent="ForegroundCanopy/branch_01_4" unique_id=725977525]
 editor_description = "The cycle phase drives this sprite's motion. Edit amplitude here and duration/keys on AnimationPlayer."
 script = ExtResource("4_dskvw")
-sway_world = 3.5
+sway_world = 8.0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="ForegroundCanopy/branch_01_4/MotionControls" unique_id=98159778]
 libraries/ = SubResource("AnimationLibrary_fub68")
@@ -5912,7 +5912,7 @@ metadata/edge_anchor = "right"
 [node name="MotionControls" type="Node" parent="ForegroundCanopy/branch_03_4" unique_id=486865360]
 editor_description = "The cycle phase drives this sprite's motion. Edit amplitude here and duration/keys on AnimationPlayer."
 script = ExtResource("4_dskvw")
-sway_world = 3.5
+sway_world = 8.0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="ForegroundCanopy/branch_03_4/MotionControls" unique_id=1871704322]
 libraries/ = SubResource("AnimationLibrary_vo1cx")
@@ -6148,7 +6148,7 @@ metadata/edge_anchor = "right"
 [node name="MotionControls" type="Node" parent="ForegroundCanopy/branch_08_4" unique_id=1056939427]
 editor_description = "The cycle phase drives this sprite's motion. Edit amplitude here and duration/keys on AnimationPlayer."
 script = ExtResource("4_dskvw")
-sway_world = 3.5
+sway_world = 8.0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="ForegroundCanopy/branch_08_4/MotionControls" unique_id=520582037]
 libraries/ = SubResource("AnimationLibrary_d3nyb")
@@ -6264,7 +6264,7 @@ metadata/edge_anchor = "left"
 [node name="MotionControls" type="Node" parent="ForegroundCanopy/branch_10_4" unique_id=1514457616]
 editor_description = "The cycle phase drives this sprite's motion. Edit amplitude here and duration/keys on AnimationPlayer."
 script = ExtResource("4_dskvw")
-sway_world = 3.5
+sway_world = 8.0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="ForegroundCanopy/branch_10_4/MotionControls" unique_id=1925316136]
 libraries/ = SubResource("AnimationLibrary_1b8i4")
@@ -6626,7 +6626,7 @@ metadata/edge_anchor = "left"
 [node name="MotionControls" type="Node" parent="ForegroundCanopy/branch_22_4" unique_id=1739944293]
 editor_description = "The cycle phase drives this sprite's motion. Edit amplitude here and duration/keys on AnimationPlayer."
 script = ExtResource("4_dskvw")
-sway_world = 3.5
+sway_world = 8.0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="ForegroundCanopy/branch_22_4/MotionControls" unique_id=482496835]
 libraries/ = SubResource("AnimationLibrary_akdmc")
@@ -6744,7 +6744,7 @@ metadata/edge_anchor = "right"
 [node name="MotionControls" type="Node" parent="ForegroundCanopy/branch_24_4" unique_id=406477178]
 editor_description = "The cycle phase drives this sprite's motion. Edit amplitude here and duration/keys on AnimationPlayer."
 script = ExtResource("4_dskvw")
-sway_world = 3.5
+sway_world = 8.0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="ForegroundCanopy/branch_24_4/MotionControls" unique_id=1765175596]
 libraries/ = SubResource("AnimationLibrary_r6t77")
@@ -6860,7 +6860,7 @@ metadata/edge_anchor = "right"
 [node name="MotionControls" type="Node" parent="ForegroundCanopy/branch_26_4" unique_id=153893147]
 editor_description = "The cycle phase drives this sprite's motion. Edit amplitude here and duration/keys on AnimationPlayer."
 script = ExtResource("4_dskvw")
-sway_world = 3.5
+sway_world = 8.0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="ForegroundCanopy/branch_26_4/MotionControls" unique_id=1723713178]
 libraries/ = SubResource("AnimationLibrary_uoos2")

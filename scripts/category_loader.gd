@@ -120,14 +120,20 @@ static func get_puzzle_words(request: Dictionary) -> Dictionary:
 		exclude[w] = true
 	var max_length: int = request["max_length"]
 	var candidates: Array = category["words"].filter(func(w): return w.length() <= max_length)
+	if candidates.size() < int(request.get("minimum_count", 1)):
+		var fallback_length: int = maxi(max_length, int(request.get("max_length_fallback", max_length)))
+		candidates = category["words"].filter(func(w): return w.length() <= fallback_length)
 	var fresh: Array = candidates.filter(func(w): return not exclude.has(w))
 	var count: int = request["count"]
-	var word_pool: Array = fresh if fresh.size() >= count else candidates
 	var rng: RandomNumberGenerator = request.get("rng", null)
 	if rng == null:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
-	var shuffled := _fisher_yates_shuffle(word_pool, rng)
+	var shuffled := _fisher_yates_shuffle(fresh, rng)
+	if shuffled.size() < count:
+		# Exhaust unseen words first; a small category may need repeats to
+		# fill the board, but should never discard all available fresh words.
+		shuffled.append_array(_fisher_yates_shuffle(candidates.filter(func(w): return exclude.has(w)), rng))
 	return { "category": category["name"], "words": shuffled.slice(0, count) }
 
 static func _ensure_dictionary_loaded() -> void:

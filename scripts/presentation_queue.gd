@@ -32,6 +32,7 @@ const KIND_ORDER := {
 	"milestone": 1,
 	"achievement": 2,
 	"rare-word": 2,
+	"xp-award": 3,
 	"reward-summary": 3,
 }
 

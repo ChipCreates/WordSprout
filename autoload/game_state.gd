@@ -19,6 +19,16 @@ var data: Dictionary = {}
 func _ready() -> void:
 	load_data()
 
+## Gameplay never calls save_data() directly on every mutation (that would be a
+## write per keystroke); LevelFlow.complete_level() saves at the one highest-
+## value checkpoint. This is the safety net for everything else (garden
+## actions, settings, purchases) so quitting -- including a mobile app being
+## backgrounded, which never fires WM_CLOSE_REQUEST -- doesn't silently drop
+## unsaved progress.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		save_data()
+
 static func default_data() -> Dictionary:
 	return {
 		"schema_version": SCHEMA_VERSION,
@@ -58,6 +68,12 @@ static func default_data() -> Dictionary:
 
 		# Powerups (src/powerups.ts)
 		"powerup_inventory": Powerups.default_inventory(),
+
+		# Player progression (XP/Rank/Mastery redesign) -- additive fields so
+		# old saves backfill them safely via _merge_with_defaults() below.
+		"xp": 0,
+		"xp_granted_discovery_ids": [], # one-time discovery grants already awarded, mirrors unlocked_achievements
+		"stage_progress": {}, # Dictionary[String level_id -> {games_completed, best_time_ms, bonus_words_found, hint_free_games, claimed_rewards}]
 
 		# Preferences
 		"difficulty_mode": "standard",
@@ -157,6 +173,49 @@ func check_for_new_achievements() -> Array:
 ## this just keeps field_notes_state up to date as a side effect.
 func record_field_note_event(event: Dictionary) -> void:
 	data["field_notes_state"] = FieldNotes.apply_field_note_event(data["field_notes_state"], event)
+
+## Returns the persisted progress record for one level, creating the additive
+## StageProgress shape when an older save has no entry yet.
+func get_stage_progress(level: int) -> Dictionary:
+	var all_progress: Dictionary = data.get("stage_progress", {})
+	var key := str(level)
+	var progress: Variant = all_progress.get(key, {})
+	if not progress is Dictionary:
+		progress = {}
+	# JSON stores numbers as floats; normalize indices before membership checks.
+	var completed: Array = []
+	for value in progress.get("games_completed", []):
+		if value is int or value is float:
+			var index := int(value)
+			if index >= 0 and not completed.has(index):
+				completed.append(index)
+	var normalized := {
+		"games_completed": completed,
+		"best_time_ms": int(progress.get("best_time_ms", -1)),
+		"bonus_words_found": int(progress.get("bonus_words_found", 0)),
+		"hint_free_games": int(progress.get("hint_free_games", 0)),
+		"claimed_rewards": Array(progress.get("claimed_rewards", [])).duplicate(),
+	}
+	return normalized
+
+## Records one completed game idempotently and updates the stage-level mastery
+## counters. Returns the normalized record after the mutation.
+func record_game_completed(level: int, game_index: int, bonus_words: int = 0, hint_used: bool = false, best_time_ms: int = -1) -> Dictionary:
+	var progress := get_stage_progress(level)
+	var games_completed: Array = progress["games_completed"]
+	var was_completed := games_completed.has(game_index)
+	if not was_completed:
+		games_completed.append(game_index)
+	progress["games_completed"] = games_completed
+	progress["bonus_words_found"] = int(progress["bonus_words_found"]) + maxi(0, bonus_words)
+	if not hint_used and not was_completed:
+		progress["hint_free_games"] = int(progress["hint_free_games"]) + 1
+	if best_time_ms >= 0 and (int(progress["best_time_ms"]) < 0 or best_time_ms < int(progress["best_time_ms"])):
+		progress["best_time_ms"] = best_time_ms
+	var all_progress: Dictionary = data.get("stage_progress", {}).duplicate(true)
+	all_progress[str(level)] = progress
+	data["stage_progress"] = all_progress
+	return progress
 
 ## Returns the reward seed amount if the note was newly claimed, or -1 if
 ## it couldn't be claimed (not completed, or already claimed).

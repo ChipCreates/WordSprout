@@ -98,7 +98,27 @@ static func apply_region_difficulty_bias(base: Dictionary, bias: Dictionary) -> 
 static func get_region_puzzle_difficulty(level: int, mode: String, region_id: String = "", grid_size_override: int = -1) -> Dictionary:
 	var resolved_region_id: String = region_id if region_id != "" else region_id_for_level(level)
 	var base: Dictionary = PuzzleGenerator.get_puzzle_difficulty(level, mode, grid_size_override)
-	return apply_region_difficulty_bias(base, REGION_DIFFICULTY_BIAS.get(resolved_region_id, {}))
+	var result := apply_region_difficulty_bias(base, REGION_DIFFICULTY_BIAS.get(resolved_region_id, {}))
+	# Smooth per-level growth rather than waiting for a grid-size milestone.
+	var growth := 1.0 - exp(-float(maxi(0, level - 1)) / 35.0)
+	for key in ["diagonal_probability", "reverse_word_probability", "overlap_pressure", "distractor_density"]:
+		result[key] = lerpf(float(result[key]), 0.95, growth)
+	if level >= 3:
+		# Non-rectangle shapes are introduced gradually as new *possibilities*
+		# -- once unlocked they stay in the pool alongside rectangle and
+		# earlier shapes, and each puzzle picks randomly among them, rather
+		# than deterministically cycling by level parity (which could only
+		# ever land on diamond or triangle, never rectangle, from here on).
+		var shape_pool := ["rectangle", "diamond"]
+		if level >= 6:
+			shape_pool.append("triangle")
+		var shape_rng := RandomNumberGenerator.new()
+		var chosen_shape: String = shape_pool[shape_rng.randi_range(0, shape_pool.size() - 1)]
+		result["board_shape"] = chosen_shape
+		if chosen_shape != "rectangle":
+			# Shapes have fewer cells: retain room for at least three real targets.
+			result["grid_size"] = maxi(7, int(result["grid_size"]))
+	return result
 
 # ---------------------------------------------------------------------------
 # Part 2: category bias -- the favored-category lists live in

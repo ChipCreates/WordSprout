@@ -5,9 +5,9 @@ extends Control
 const LEVEL_COMPLETE_SCENE := preload("res://scenes/presentation/level_complete_celebration.tscn")
 const PROMOTION_SCENE := preload("res://scenes/presentation/botanist_promotion.tscn")
 const REGION_SCENE := preload("res://scenes/presentation/region_transition_celebration.tscn")
-const ACHIEVEMENT_SCENE := preload("res://scenes/presentation/achievement_celebration.tscn")
 const RARE_WORD_SCENE := preload("res://scenes/presentation/rare_word_celebration.tscn")
 const REWARD_SUMMARY_SCENE := preload("res://scenes/presentation/reward_summary.tscn")
+const ACHIEVEMENT_TOAST_SCENE := preload("res://scenes/presentation/achievement_toast.tscn")
 
 var _pending_achievements: Array = []
 var _pending_rare_words: Array = []
@@ -46,15 +46,19 @@ func _run_sequence(events: Array) -> void:
 	for event in events:
 		await _present_event(event)
 	_sequence_active = false
+	PresentationBus.emit_event("presentation_sequence_finished")
 	if not _pending_achievements.is_empty():
 		var remaining := _pending_achievements.duplicate(true)
 		_pending_achievements.clear()
 		_run_sequence(PresentationQueue.build_presentation_queue(remaining))
 
 func _present_event(event: Dictionary) -> void:
-	var card: Control = _scene_for_event(str(event.get("kind", ""))).instantiate()
-	$Center.add_child(card)
 	var kind := str(event.get("kind", ""))
+	var card: Control = _scene_for_event(kind).instantiate()
+	if kind == "achievement":
+		$CornerAnchor.add_child(card)
+	else:
+		$Center.add_child(card)
 	match kind:
 		"level-complete":
 			AudioManager.play_event("level-complete")
@@ -75,7 +79,12 @@ func _present_event(event: Dictionary) -> void:
 		"reward-summary":
 			if int(event.get("bonus_words", 0)) > 0:
 				AudioManager.play_event("bonus-found")
-	card.present(event, 2.8 if kind == "level-complete" else 2.4)
+	var duration := 2.4
+	if kind == "level-complete":
+		duration = 2.8
+	elif kind == "achievement":
+		duration = 6.0
+	card.present(event, duration)
 	await card.finished
 	LevelFlow.dismiss_presentation_event(event)
 	card.queue_free()
@@ -89,7 +98,7 @@ func _scene_for_event(kind: String) -> PackedScene:
 		"milestone", "region-transition":
 			return REGION_SCENE
 		"achievement":
-			return ACHIEVEMENT_SCENE
+			return ACHIEVEMENT_TOAST_SCENE
 		"rare-word":
 			return RARE_WORD_SCENE
 		"reward-summary":

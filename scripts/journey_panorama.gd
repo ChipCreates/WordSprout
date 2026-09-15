@@ -5,6 +5,16 @@ const SIZE := Vector2(7306.0 / 6.0, 768.0)
 const PANEL_COUNT := 26
 const LEVELS_PER_LOOP := 130
 const REGION_INDEX := [0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+# Subtle per-region colour for animated water overlays only -- the painted
+# panorama itself stays untinted so adjoining slices remain pixel-registered.
+const REGION_WATER_TINTS := [
+	Color(0.10, 0.20, 0.14), # Glowing Grove -- mossy green
+	Color(0.08, 0.17, 0.22), # Sunlit Falls -- cool sunlit teal
+	Color(0.14, 0.12, 0.24), # Crystal Conservatory -- violet glass
+	Color(0.06, 0.16, 0.15), # Mosswood Hollows -- deep hollow teal
+	Color(0.12, 0.16, 0.22), # Cloudreach Summit -- pale alpine blue
+	Color(0.16, 0.14, 0.08), # Verdant Beyond -- warm gold
+]
 # The first 100 levels retain the established six campaign regions.
 const LEVEL_COUNTS := [10, 10, 5, 5, 4, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 2, 10, 10, 10, 5, 5, 5, 5, 5, 5]
 # This panel descends behind a cliff; place stones on the visible landings.

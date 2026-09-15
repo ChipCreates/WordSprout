@@ -21,8 +21,12 @@ func _ready() -> void:
 	for child in get_children():
 		child.visible = false
 		_slices.append(child as Node2D)
+		var region: int = JourneyPanorama.REGION_INDEX[posmod(int(child.name.trim_prefix("Slice")) - 1, JourneyPanorama.PANEL_COUNT)]
+		var tint: Color = JourneyPanorama.REGION_WATER_TINTS[region]
 		for effect in child.get_children():
 			(effect.get_node("AnimationPlayer") as AnimationPlayer).pause()
+			if effect is JourneyPaintedMotion and effect.effect_kind == 0:
+				effect.water_tint = tint
 
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint() and live_preview:

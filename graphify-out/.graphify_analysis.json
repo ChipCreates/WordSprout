@@ -1,0 +1,181 @@
+{
+  "communities": {
+    "0": [
+      "tools_build_parallax_assets",
+      "tools_build_parallax_assets_branch",
+      "tools_build_parallax_assets_clouds",
+      "tools_build_parallax_assets_execfilesync",
+      "tools_build_parallax_assets_fern",
+      "tools_build_parallax_assets_frame",
+      "tools_build_parallax_assets_fs",
+      "tools_build_parallax_assets_jobs",
+      "tools_build_parallax_assets_manifest",
+      "tools_build_parallax_assets_manifestpath",
+      "tools_build_parallax_assets_maple",
+      "tools_build_parallax_assets_native",
+      "tools_build_parallax_assets_output",
+      "tools_build_parallax_assets_path",
+      "tools_build_parallax_assets_root"
+    ],
+    "1": [
+      "tools_build_journey_motion",
+      "tools_build_journey_motion_cycle",
+      "tools_build_journey_motion_dir",
+      "tools_build_journey_motion_fmt",
+      "tools_build_journey_motion_fs",
+      "tools_build_journey_motion_nodes",
+      "tools_build_journey_motion_packed",
+      "tools_build_journey_motion_path",
+      "tools_build_journey_motion_resources",
+      "tools_build_journey_motion_root",
+      "tools_build_journey_motion_size",
+      "tools_build_journey_motion_survey",
+      "tools_build_journey_motion_vector"
+    ],
+    "2": [
+      "tools_finish_parallax_placement",
+      "tools_finish_parallax_placement_bounds",
+      "tools_finish_parallax_placement_execfilesync",
+      "tools_finish_parallax_placement_fs",
+      "tools_finish_parallax_placement_index",
+      "tools_finish_parallax_placement_magick",
+      "tools_finish_parallax_placement_record",
+      "tools_finish_parallax_placement_records",
+      "tools_finish_parallax_placement_tiers"
+    ],
+    "3": [
+      "tools_install_scenario_parallax",
+      "tools_install_scenario_parallax_bounds",
+      "tools_install_scenario_parallax_cp",
+      "tools_install_scenario_parallax_fs",
+      "tools_install_scenario_parallax_jobs",
+      "tools_install_scenario_parallax_magick",
+      "tools_install_scenario_parallax_records"
+    ],
+    "4": [
+      "tools_build_rock_variants",
+      "tools_build_rock_variants_execfilesync",
+      "tools_build_rock_variants_fs",
+      "tools_build_rock_variants_magick",
+      "tools_build_rock_variants_records"
+    ],
+    "5": [
+      "tools_build_parallax_assets_clean",
+      "tools_build_parallax_assets_dimensions",
+      "tools_build_parallax_assets_magick",
+      "tools_build_parallax_assets_tiers"
+    ],
+    "6": [
+      "tools_build_tile_atlases",
+      "tools_build_tile_atlases_bands",
+      "tools_build_tile_atlases_pack",
+      "tools_build_tile_atlases_rationale_1"
+    ],
+    "7": [
+      "tools_scenario_upload",
+      "tools_scenario_upload_cp",
+      "tools_scenario_upload_fs",
+      "tools_scenario_upload_plan"
+    ],
+    "8": [
+      "docs_art_reviews_remove_daisy_checkerboard",
+      "docs_art_reviews_remove_daisy_checkerboard_rationale_1"
+    ],
+    "9": [
+      "tools_build_parallax_previews",
+      "tools_build_parallax_previews_execfilesync"
+    ],
+    "10": [
+      "tools_build_puzzle_backgrounds",
+      "tools_build_puzzle_backgrounds_rationale_1"
+    ],
+    "11": [
+      "tools_install_panorama",
+      "tools_install_panorama_rationale_1"
+    ]
+  },
+  "cohesion": {
+    "0": 0.13333333333333333,
+    "1": 0.1794871794871795,
+    "2": 0.2222222222222222,
+    "3": 0.2857142857142857,
+    "4": 0.4,
+    "5": 0.6666666666666666,
+    "6": 0.6666666666666666,
+    "7": 0.5,
+    "8": 1.0,
+    "9": 1.0,
+    "10": 1.0,
+    "11": 1.0
+  },
+  "gods": [
+    {
+      "id": "tools_build_parallax_assets_magick",
+      "label": "magick()",
+      "degree": 4
+    },
+    {
+      "id": "tools_build_journey_motion_fmt",
+      "label": "fmt()",
+      "degree": 3
+    },
+    {
+      "id": "tools_build_parallax_assets_clean",
+      "label": "clean()",
+      "degree": 3
+    },
+    {
+      "id": "tools_build_parallax_assets_dimensions",
+      "label": "dimensions()",
+      "degree": 3
+    },
+    {
+      "id": "tools_build_journey_motion_packed",
+      "label": "packed()",
+      "degree": 2
+    },
+    {
+      "id": "tools_build_journey_motion_vector",
+      "label": "vector()",
+      "degree": 2
+    },
+    {
+      "id": "tools_build_parallax_assets_tiers",
+      "label": "tiers()",
+      "degree": 2
+    },
+    {
+      "id": "tools_build_tile_atlases_bands",
+      "label": "bands()",
+      "degree": 2
+    },
+    {
+      "id": "tools_build_tile_atlases_pack",
+      "label": "pack()",
+      "degree": 2
+    },
+    {
+      "id": "tools_build_parallax_assets_branch",
+      "label": "branch",
+      "degree": 1
+    }
+  ],
+  "surprises": [],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `magick()` connect `magick` to `build_parallax_assets.cjs`?",
+      "why": "High betweenness centrality (0.000) - this node is a cross-community bridge."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `branch`, `clouds`, `{execFileSync}` to the rest of the system?",
+      "why": "41 weakly-connected nodes found - possible documentation gaps or missing edges."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `build_parallax_assets.cjs` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected."
+    }
+  ]
+}
