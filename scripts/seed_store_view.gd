@@ -42,59 +42,119 @@ func _add_section(title: String, description: String) -> void:
 	_active_grid.add_theme_constant_override("v_separation", 14)
 	catalog.add_child(_active_grid)
 
-func _card(title: String, description: String, cost: int, action_text: String, action: Callable, owned: bool = false, image_path: String = "") -> PanelContainer:
+func _card(title: String, description: String, cost: int, action_text: String, action: Callable, owned: bool = false, image_path: String = "", badge_text: String = "", secondary_text: String = "", bounty: int = -1) -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(360, 166)
-	panel.add_theme_stylebox_override("panel", StorybookStyle.card())
-	var row := HBoxContainer.new()
-	row.name = "Row"
-	row.add_theme_constant_override("separation", 14)
-	panel.add_child(row)
+	panel.custom_minimum_size = Vector2(360, 248)
+	var card_style := StyleBoxFlat.new()
+	card_style.bg_color = Color(0.035, 0.16, 0.12, 0.94)
+	card_style.border_color = Color("8b702b")
+	card_style.set_border_width_all(1)
+	card_style.set_corner_radius_all(22)
+	card_style.content_margin_left = 18
+	card_style.content_margin_top = 18
+	card_style.content_margin_right = 18
+	card_style.content_margin_bottom = 18
+	panel.add_theme_stylebox_override("panel", card_style)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	panel.add_child(column)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 16)
+	column.add_child(top)
 	if image_path != "":
+		var image_panel := PanelContainer.new()
+		image_panel.custom_minimum_size = Vector2(108, 108)
+		var image_style := StyleBoxFlat.new()
+		image_style.bg_color = Color(0.02, 0.23, 0.15, 0.9)
+		image_style.border_color = Color(0.0, 0.75, 0.4, 0.5)
+		image_style.set_border_width_all(1)
+		image_style.set_corner_radius_all(18)
+		image_panel.add_theme_stylebox_override("panel", image_style)
 		var image := TextureRect.new()
-		image.custom_minimum_size = Vector2(88, 88)
 		image.texture = load(image_path) as Texture2D
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		image.tooltip_text = title
-		row.add_child(image)
+		image_panel.add_child(image)
+		top.add_child(image_panel)
 	var copy := VBoxContainer.new()
 	copy.name = "Copy"
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(copy)
 	var title_label := Label.new()
 	title_label.text = title
-	title_label.add_theme_font_size_override("font_size", 17)
+	title_label.add_theme_font_size_override("font_size", 20)
+	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	copy.add_child(title_label)
+	if secondary_text != "":
+		var secondary := Label.new()
+		secondary.text = secondary_text
+		secondary.add_theme_color_override("font_color", Color("a7d4b2"))
+		secondary.add_theme_font_size_override("font_size", 15)
+		copy.add_child(secondary)
 	var description_label := Label.new()
 	description_label.text = description
 	description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description_label.modulate = Color(1, 1, 1, 0.7)
+	description_label.add_theme_font_size_override("font_size", 15)
 	copy.add_child(description_label)
+	if badge_text != "":
+		var spacer := Control.new()
+		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(spacer)
+		var badge := Label.new()
+		badge.text = badge_text
+		badge.add_theme_color_override("font_color", Color("98d49e"))
+		badge.add_theme_stylebox_override("normal", _pill_style(Color(0.02, 0.33, 0.2, 0.9), Color(0.0, 0.75, 0.4, 0.7)))
+		top.add_child(badge)
+	var footer := HBoxContainer.new()
+	footer.name = "Footer"
+	footer.add_theme_constant_override("separation", 10)
+	column.add_child(footer)
+	var cost_copy := VBoxContainer.new()
+	cost_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var cost_label := Label.new()
 	cost_label.text = "Free" if cost == 0 else "🌱 %d Seeds" % cost
 	cost_label.add_theme_color_override("font_color", Color("98b99b"))
-	copy.add_child(cost_label)
-	row.add_child(copy)
+	cost_label.add_theme_font_size_override("font_size", 19)
+	cost_copy.add_child(cost_label)
+	if bounty >= 0:
+		var bounty_label := Label.new()
+		bounty_label.text = "Bloom Bounty: +%d Seeds" % bounty
+		bounty_label.modulate = Color(1, 1, 1, 0.72)
+		cost_copy.add_child(bounty_label)
+	footer.add_child(cost_copy)
 	var button := Button.new()
-	button.text = "Owned" if owned else action_text
+	button.text = "IN CONSERVATORY 🌱" if owned else action_text
 	button.disabled = owned or int(GameState.data.get("seeds", 0)) < cost
 	button.pressed.connect(action)
-	row.add_child(button)
+	button.add_theme_stylebox_override("normal", _pill_style(Color(0.06, 0.34, 0.23, 0.95), Color("8bc99d")))
+	button.add_theme_stylebox_override("disabled", _pill_style(Color(0.06, 0.34, 0.23, 0.95), Color("8bc99d")))
+	footer.add_child(button)
 	_active_grid.add_child(panel)
 	return panel
+
+func _pill_style(fill: Color, outline: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = outline
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(999)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
+	return style
 
 func _add_plant_card(plant: Dictionary) -> void:
 	var owned: bool = Array(GameState.data.get("owned_plants", [])).has(plant["id"])
 	var economy := Economy.get_plant_economy(plant)
-	_card("%s  %s" % [plant["icon"], plant["name"]], "%s · %s" % [plant["species"], plant["description"]], int(economy["purchase_cost"]), "Buy Seed", _buy_plant.bind(str(plant["id"]), int(economy["purchase_cost"])), owned, PlantsCatalog.get_stage_image(100, str(plant["id"])))
+	_card(str(plant["name"]), str(plant["description"]), int(economy["purchase_cost"]), "Buy Seed", _buy_plant.bind(str(plant["id"]), int(economy["purchase_cost"])), owned, PlantsCatalog.get_stage_image(100, str(plant["id"])), str(plant["tier"]), str(plant["species"]), int(economy["bloom_bounty"]))
 
 func _add_powerup_card(powerup_id: String) -> void:
 	var definition: Dictionary = Powerups.POWERUP_DEFINITIONS[powerup_id]
 	var inventory := Powerups.normalize_inventory(GameState.data.get("powerup_inventory"))
-	var card := _card("%s  %s" % [definition["short_label"], definition["title"]], str(definition["description"]), int(definition["cost"]), "Buy Charge", _buy_powerup.bind(powerup_id), false, str(definition["image"]))
-	var count := Label.new()
-	count.text = "Current charges: %d" % int(inventory.get(powerup_id, 0))
-	card.get_node("Row/Copy").add_child(count)
+	_card("%s  %s" % [definition["short_label"], definition["title"]], str(definition["description"]), int(definition["cost"]), "Buy Charge", _buy_powerup.bind(powerup_id), false, str(definition["image"]), "", "Current charges: %d" % int(inventory.get(powerup_id, 0)))
 
 func _add_cosmetic_card(cosmetic_id: String, title: String, description: String) -> void:
 	var definition: Dictionary = Economy.COSMETIC_DEFINITIONS[cosmetic_id]
