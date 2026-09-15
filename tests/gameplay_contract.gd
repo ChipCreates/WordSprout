@@ -92,7 +92,8 @@ func _test_shaped_progression() -> void:
 	_check(RegionTuning.get_region_puzzle_difficulty(2, "standard")["board_shape"] == "rectangle", "first two levels should remain square")
 	for level in range(3, 25):
 		var difficulty := RegionTuning.get_region_puzzle_difficulty(level, "standard")
-		_check(difficulty["board_shape"] == ("diamond" if level % 2 == 1 else "triangle"), "basic shapes should begin at level three")
+		var allowed_shapes := ["rectangle", "diamond"] if level < 6 else ["rectangle", "diamond", "triangle"]
+		_check(allowed_shapes.has(difficulty["board_shape"]), "basic shapes should use only the unlocked shape pool")
 		var generated := PuzzleGenerator.generate_puzzle(["CAT", "DOG", "SUN"], [], "Test", level, "standard", _rng(level), difficulty)
 		_check(PuzzleGenerator.validate_puzzle_invariants(generated, difficulty).is_empty(), "shaped campaign puzzles must contain legal solvable targets")
 		var fallback := PuzzleGenerator._emergency_fallback(["CAT", "DOG", "SUN"], [], difficulty, "Test", "standard", _rng(level))

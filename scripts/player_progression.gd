@@ -75,7 +75,7 @@ static func get_rank_progress(xp: int) -> float:
 		return 1.0
 	var span: int = max_xp - int(rank["min_xp"]) + 1
 	var safe_xp: int = maxi(0, xp)
-	return clampf(float(safe_xp - int(rank["min_xp"]) + 1) / float(span), 0.0, 1.0)
+	return clampf(float(safe_xp - int(rank["min_xp"])) / float(span), 0.0, 1.0)
 
 ## Detects a rank-up between two XP totals, for a "rank-promotion"
 ## presentation event -- null if the rank didn't change. Returned shape
