@@ -78,7 +78,7 @@ func refresh_toolkit() -> void:
 		var button: Button = _toolkit_buttons[powerup_id]
 		var count: int = int(inventory.get(powerup_id, 0))
 		var definition: Dictionary = Powerups.POWERUP_DEFINITIONS[powerup_id]
-		var is_hint := powerup_id == "single-letter-sprout"
+		var is_hint: bool = powerup_id == "single-letter-sprout"
 		var action_copy := "Free" if is_hint else ("Use ×%d" % count if count > 0 else "Buy %d" % int(definition["cost"]))
 		button.get_node("ArtColumn/Caption").text = "%s\n%s" % [definition["short_label"], action_copy]
 		button.tooltip_text = "%s. Click to %s." % [definition["description"], "use the free hint" if is_hint else ("activate a charge" if count > 0 else "purchase and activate one charge")]
