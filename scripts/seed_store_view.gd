@@ -38,6 +38,7 @@ func _add_section(title: String, description: String) -> void:
 	catalog.add_child(copy)
 	_active_grid = GridContainer.new()
 	_active_grid.columns = 2
+	_active_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_active_grid.add_theme_constant_override("h_separation", 14)
 	_active_grid.add_theme_constant_override("v_separation", 14)
 	catalog.add_child(_active_grid)
@@ -45,6 +46,7 @@ func _add_section(title: String, description: String) -> void:
 func _card(title: String, description: String, cost: int, action_text: String, action: Callable, owned: bool = false, image_path: String = "", badge_text: String = "", secondary_text: String = "", bounty: int = -1) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(360, 248)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var card_style := StyleBoxFlat.new()
 	card_style.bg_color = Color(0.035, 0.16, 0.12, 0.94)
 	card_style.border_color = Color("8b702b")
