@@ -106,6 +106,12 @@ static func _merge_with_defaults(loaded: Dictionary) -> Dictionary:
 	var merged := default_data()
 	for key in loaded:
 		merged[key] = loaded[key]
+	var xp_value: Variant = merged.get("xp", 0)
+	merged["xp"] = maxi(0, int(xp_value)) if xp_value is int or xp_value is float else 0
+	var discovery_ids: Variant = merged.get("xp_granted_discovery_ids", [])
+	merged["xp_granted_discovery_ids"] = discovery_ids.duplicate() if discovery_ids is Array else []
+	var stage_progress: Variant = merged.get("stage_progress", {})
+	merged["stage_progress"] = stage_progress.duplicate(true) if stage_progress is Dictionary else {}
 	return merged
 
 func load_data() -> void:
@@ -124,7 +130,14 @@ func save_data() -> void:
 	if file == null:
 		push_error("GameState: could not open %s for writing" % SAVE_PATH)
 		return
+	# Reapply the progression shape before serializing so a malformed or
+	# partially migrated in-memory value cannot poison the next save.
+	data = _merge_with_defaults(data)
 	file.store_string(JSON.stringify(data))
+	var write_error := file.get_error()
+	file.close()
+	if write_error != OK:
+		push_error("GameState: could not write %s" % SAVE_PATH)
 
 func reset_to_defaults() -> void:
 	data = default_data()

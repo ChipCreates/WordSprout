@@ -309,6 +309,10 @@ func _test_progression_schema_contract() -> void:
 	var merged := GameState._merge_with_defaults({"xp": 250})
 	_check(merged["xp"] == 250, "an old save's xp should survive the backfill merge")
 	_check(merged["stage_progress"] is Dictionary and merged["stage_progress"].is_empty(), "an old save missing stage_progress should backfill to an empty dictionary")
+	var malformed := GameState._merge_with_defaults({"xp": "not-a-number", "xp_granted_discovery_ids": "not-an-array", "stage_progress": []})
+	_check(malformed["xp"] == 0, "malformed xp should backfill to zero")
+	_check(malformed["xp_granted_discovery_ids"] is Array and malformed["xp_granted_discovery_ids"].is_empty(), "malformed discovery grants should backfill to an empty array")
+	_check(malformed["stage_progress"] is Dictionary and malformed["stage_progress"].is_empty(), "malformed stage progress should backfill to an empty dictionary")
 
 func _test_progression_modules_contract() -> void:
 	# Prove the pure progression modules and their persistence seam, matching the

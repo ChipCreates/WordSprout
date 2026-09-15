@@ -44,7 +44,7 @@ The Godot editor process hung completely (every single MCP toolkit call timed ou
 
 ## Picking up after WP10
 
-The multi-game flow, rank migration, progression UI, and first content pilot are now landed. Remaining work is optional content expansion, runtime XP pacing validation, save hardening, and release preparation.
+The multi-game flow, rank migration, progression UI, first content pilot, and progression save hardening are now landed. Remaining work is optional content expansion, runtime XP pacing validation, and release preparation.
 
 Completed in WP8/WP9:
 
@@ -55,6 +55,7 @@ Completed in WP8/WP9:
 - Level 23 provides the authored multi-game pilot used by the contract tests.
 - Levels 10, 25, 35, 45, 60, and 80 provide one authored two-game pilot per campaign region; synthesized games still fill each region’s required-game floor.
 - The sidebar and Play tab surface the live XP/rank and stage/mastery state without changing level-map navigation.
+- Progression save fields are type-normalized on load and before writes; write failures are surfaced instead of being silently ignored.
 
 ## Open design question after WP10
 
