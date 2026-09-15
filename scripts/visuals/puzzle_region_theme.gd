@@ -11,8 +11,9 @@ const PALETTES := {
 	"verdant-beyond": ["#3b3026", "#e4bd7b", "#685037", "#fff1d1", "#f6cc81", 10],
 }
 
-static func for_level(level: int) -> VisualTheme:
-	var id := str(Regions.region_for_level(level).id)
+static func for_level(level: int, theme_key: String = "") -> VisualTheme:
+	var region_id := str(Regions.region_for_level(level).id)
+	var id: String = theme_key if PALETTES.has(theme_key) else region_id
 	var colors: Array = PALETTES[id]
 	var theme := VisualTheme.new()
 	theme.key = id

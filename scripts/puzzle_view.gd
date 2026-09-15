@@ -247,7 +247,7 @@ func _generate() -> void:
 	var region: Dictionary = Regions.get_region_by_id(region_id)
 	AudioManager.play_region_ambience(str(region.get("ambient_theme_key", region_id)))
 	var difficulty := RegionTuning.get_region_puzzle_difficulty(playing_level, MODE, region_id)
-	difficulty = RegionTuning.apply_region_difficulty_bias(difficulty, game.get("difficulty_override", {}))
+	difficulty = Stages.apply_game_tuning(difficulty, game)
 	var screen_width := size.x if size.x > 0.0 else get_viewport_rect().size.x
 	if screen_width < 900.0:
 		difficulty = PuzzleViewportPolicy.limit_difficulty(difficulty, screen_width - 36.0)
@@ -287,7 +287,7 @@ func _generate() -> void:
 		categories_seen.append(result["category"])
 		GameState.data["categories_seen"] = categories_seen
 
-	visual_theme = PuzzleRegionTheme.for_level(playing_level)
+	visual_theme = PuzzleRegionTheme.for_level(playing_level, str(game.get("visual_theme_key", "")))
 	_apply_region_surfaces()
 	_apply_background_for_viewport()
 

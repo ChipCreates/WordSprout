@@ -72,3 +72,18 @@ static func next_required_game_index(stage: Dictionary, games_completed: Array) 
 		if bool(stage["games"][index].get("required", true)) and not games_completed.has(index):
 			return index
 	return 0
+
+## Applies an authored game's difficulty override and optional modifier in a
+## deterministic order. Modifiers may be a direct RegionTuning-style bias or
+## {"difficulty_bias": Dictionary} for future semantic modifier metadata.
+static func apply_game_tuning(base: Dictionary, game: Dictionary) -> Dictionary:
+	var result: Dictionary = base.duplicate(true)
+	var difficulty_override: Variant = game.get("difficulty_override", {})
+	if difficulty_override is Dictionary and not difficulty_override.is_empty():
+		result = RegionTuning.apply_region_difficulty_bias(result, difficulty_override)
+	var modifier: Variant = game.get("modifier", null)
+	if modifier is Dictionary:
+		var modifier_bias: Variant = modifier.get("difficulty_bias", modifier)
+		if modifier_bias is Dictionary and not modifier_bias.is_empty():
+			result = RegionTuning.apply_region_difficulty_bias(result, modifier_bias)
+	return result

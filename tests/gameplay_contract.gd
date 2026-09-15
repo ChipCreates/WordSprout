@@ -346,6 +346,13 @@ func _test_progression_modules_contract() -> void:
 	_check(pilot_stage["games"].size() == 20, "pilot stage should preserve authored games and meet the progression floor")
 	_check(pilot_stage["games"][0]["word_source"]["category_name"] == "Nature", "pilot game one should use its authored category")
 	_check(pilot_stage["games"][1]["xp_multiplier"] == 1.25, "pilot game two should use its authored XP modifier")
+	var base_tuning := RegionTuning.get_region_puzzle_difficulty(23, "standard")
+	var tuned_game := {"difficulty_override": {"grid_size_delta": 1}, "modifier": {"difficulty_bias": {"diagonal_probability_delta": 0.1}}}
+	var tuned := Stages.apply_game_tuning(base_tuning, tuned_game)
+	_check(tuned["grid_size"] == base_tuning["grid_size"] + 1, "authored difficulty overrides should apply to the active game")
+	_check(float(tuned["diagonal_probability"]) > float(base_tuning["diagonal_probability"]), "authored modifier difficulty bias should apply after the game override")
+	var themed := PuzzleRegionTheme.for_level(23, "sunlit-falls")
+	_check(themed.key == "sunlit-falls", "authored visual theme keys should override the region theme")
 	var progress := GameState.default_data()
 	GameState.data = progress
 	var first_game := GameState.record_game_completed(23, 0, 2, false)

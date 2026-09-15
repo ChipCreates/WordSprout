@@ -3,9 +3,9 @@ extends RefCounted
 
 ## Per-stage completion-depth scoring, independent of both content
 ## progression (Stages) and player progression (PlayerProgression).
-## Deliberately unwired -- nothing calls this yet. Rewards are claimed, not
-## auto-granted, mirroring FieldNotes' completed/claimed split rather than
-## Regions' auto-grant-on-completion pattern.
+## The puzzle screen uses this module for authored multi-game stages. Rewards
+## are claimed, not auto-granted, mirroring FieldNotes' completed/claimed split
+## rather than Regions' auto-grant-on-completion pattern.
 
 const MASTERY_THRESHOLDS := {
 	"one_star": 0.25,
