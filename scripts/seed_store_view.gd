@@ -7,15 +7,18 @@ signal back_requested
 @onready var status_label: Label = $Margin/VBox/StatusLabel
 @onready var catalog: VBoxContainer = $Margin/VBox/Scroll/Catalog
 var _active_grid: GridContainer
+var _grids: Array[GridContainer] = []
 
 func _ready() -> void:
 	$Margin/VBox/Header/BackButton.pressed.connect(func(): back_requested.emit())
+	catalog.resized.connect(_refresh_grid_columns)
 	_rebuild()
 
 func _rebuild() -> void:
 	balance_label.text = "%d SEEDS" % int(GameState.data.get("seeds", 0))
 	for child in catalog.get_children():
 		child.queue_free()
+	_grids.clear()
 	_add_section("Botanical Seeds", "Acquire new species for the conservatory.")
 	for plant in PlantsCatalog.PLANTS:
 		_add_plant_card(plant)
@@ -41,7 +44,19 @@ func _add_section(title: String, description: String) -> void:
 	_active_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_active_grid.add_theme_constant_override("h_separation", 14)
 	_active_grid.add_theme_constant_override("v_separation", 14)
+	_grids.append(_active_grid)
 	catalog.add_child(_active_grid)
+	_refresh_grid_columns()
+
+func _refresh_grid_columns() -> void:
+	var available_width := catalog.size.x
+	if available_width <= 0.0:
+		return
+	var card_width := 360.0
+	var gap := 14.0
+	var columns := clampi(int(floor((available_width + gap) / (card_width + gap))), 1, 4)
+	for grid in _grids:
+		grid.columns = columns
 
 func _card(title: String, description: String, cost: int, action_text: String, action: Callable, owned: bool = false, image_path: String = "", badge_text: String = "", secondary_text: String = "", bounty: int = -1) -> PanelContainer:
 	var panel := PanelContainer.new()
