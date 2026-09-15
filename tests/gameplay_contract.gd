@@ -301,8 +301,7 @@ func _test_accessibility_contract() -> void:
 
 func _test_progression_schema_contract() -> void:
 	# Additive fields laid down ahead of the XP/Rank/Mastery redesign --
-	# locks in the schema now so PlayerProgression/Stages/Mastery (unwired
-	# still) have a stable, tested foundation to build on.
+	# keep the persisted progression schema stable as those systems evolve.
 	var defaults := GameState.default_data()
 	_check(defaults.get("xp", -1) == 0, "xp should default to zero")
 	_check(defaults.get("xp_granted_discovery_ids") is Array and defaults["xp_granted_discovery_ids"].is_empty(), "xp_granted_discovery_ids should default to an empty array")
@@ -319,11 +318,16 @@ func _test_progression_modules_contract() -> void:
 	var modified := PlayerProgression.calculate_xp({"bonus_words": 5, "no_hint": true, "seed_discoveries": 3}, 1.25)
 	_check(modified == 225, "a 1.25 challenge modifier should scale the same breakdown to 225 XP, got %d" % modified)
 	_check(PlayerProgression.get_rank(0)["title"] == "Seedling", "zero xp should be the first rank")
+	_check(PlayerProgression.get_rank(499)["title"] == "Seedling", "rank boundary should keep 499 XP in Seedling")
+	_check(PlayerProgression.get_rank(500)["title"] == "Sprout", "rank boundary should promote at 500 XP")
+	_check(PlayerProgression.get_rank(1500)["title"] == "Sapling", "rank boundary should promote at 1500 XP")
 	_check(PlayerProgression.get_rank(50000)["title"] == "Master Gardener", "very high xp should resolve to the terminal rank")
 	_check(PlayerProgression.get_rank_progress(50000) == 1.0, "the terminal rank should always report full progress")
+	_check(PlayerProgression.get_rank_progress(-10) == 0.0, "negative XP should clamp rank progress to zero")
 	_check(PlayerProgression.get_promotion(0, 0) == null, "no xp change should never report a promotion")
 	var promotion: Variant = PlayerProgression.get_promotion(0, 500)
 	_check(promotion != null and promotion["to"]["title"] == "Sprout", "crossing a rank boundary should report a promotion")
+	_check(PlayerProgression.get_promotion(500, 1499) == null, "remaining inside a rank should not report a promotion")
 	LevelFlow.promotion_queue.clear()
 	LevelFlow.queue_xp_promotion(0, 500)
 	_check(LevelFlow.promotion_queue.size() == 1 and LevelFlow.promotion_queue[0]["to"]["title"] == "Sprout", "XP rank promotion should use the shared presentation queue")

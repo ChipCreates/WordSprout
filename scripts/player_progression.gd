@@ -3,12 +3,9 @@ extends RefCounted
 
 ## Player-level XP/Rank progression -- part of the progression redesign
 ## (Stage/XP/Mastery separation). Used by gameplay and the sidebar; stage
-## content remains independently data-driven.
-## yet. Shaped as a drop-in sibling of BotanistRanks (same function names,
-## same return shapes minus a "level" field -- XP promotions aren't tied to
-## a level number the way the old level-driven rank was) so that retiring
-## BotanistRanks later is a mechanical swap, not a rewrite. See the
-## progression redesign proposal for the full design rationale.
+## content remains independently data-driven. XP promotions are intentionally
+## independent of campaign level and are surfaced through the shared
+## presentation queue.
 ##
 ## XP answers "how experienced is this player?", not "how far through the
 ## campaign are they?" -- every source below is an action or a discovery,

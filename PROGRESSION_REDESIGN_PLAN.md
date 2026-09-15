@@ -35,7 +35,7 @@ This is a research-and-design deliverable, not a build plan on its own — it an
 ## 4. Where the proposal conflicts with, or exposes gaps in, the current architecture
 
 1. **`playing_level: int` as a flat, atomic unit is load-bearing in five places** (`puzzle_view.gd`, `level_flow.gd`, `region_tuning.gd`, `category_loader.gd` requests, `journey_panorama.gd`'s dense `1..N` assumption, `levels_view.gd`'s one-button-per-level model). None of these have a seam for "this level has 2+ games" today — see §5 for how to add one non-destructively.
-2. **`BotanistRanks` is being retired, not run in parallel (decided).** It currently owns the "rank" concept, the `"rank-promotion"` presentation-event kind, the avatar sprite (only 10 `avatar_index` frames exist in `botanist-guardians-sprite.png`), and is read directly by `context_sidebar.gd`'s profile block and by `level_flow.gd`'s `_queue_frontier_promotion`. Retiring it means touching those three call sites once the new system is proven — see §5b and the sequence table for how this is staged so it doesn't destabilize the sidebar work just finished.
+2. **`BotanistRanks` was retired, not run in parallel (decided).** It owned the old level-driven rank concept, the `"rank-promotion"` presentation-event kind, and the avatar sprite mapping. The live consumers now use `PlayerProgression`; see §5b and the sequence table for the completed migration.
 3. **`GameState.save_data()` is never called during actual gameplay** — only from `reset_to_defaults()`. Every gameplay mutation (seeds, completed_levels, achievements, everything) currently only lives in memory until... nothing, ever, in the normal play loop. Any new persistent XP/Mastery fields inherit this exact gap. This is a pre-existing bug independent of this proposal, and fixing it once benefits both old and new systems.
 4. **Two save-schema fields are already dead**: `total_puzzle_completions` and `powerups_used` are declared and read by `build_achievement_stats()` but never incremented anywhere. Powerup *activation* itself doesn't exist yet in this build (confirmed in an earlier session's audit — only Hint works). Don't design XP formulas that depend on these until they're actually wired.
 5. **`RewardIntensity` is fully designed, data-driven, and completely unused.** This is exactly the kind of "bolt on new data without finishing the last data-driven idea" the goal statement warns against. The new system should be the one that finally gives it a consumer.
@@ -109,14 +109,14 @@ static func get_rank_progress(xp: int) -> float
 static func get_promotion(old_xp: int, new_xp: int) -> Variant   # mirrors BotanistRanks.get_botanist_promotion exactly
 ```
 
-Deliberately shaped as a drop-in sibling of `BotanistRanks` (same function names, same return shapes) so it's trivial to review side by side and, when the time comes, a mechanical swap rather than a rewrite.
+It was deliberately shaped as a drop-in sibling of `BotanistRanks` so the migration could be reviewed as a mechanical swap rather than a rewrite. The migration is now complete.
 
-**Decision: retire `BotanistRanks`.** `PlayerProgression.get_rank`/`get_rank_progress`/`get_promotion` fully replace it once wired. Concretely, retiring it touches exactly three call sites, staged as their own late work package (WP9) rather than done as foundational work:
-- `context_sidebar.gd`'s profile block: swap `BotanistRanks.get_botanist_rank(level)`/`get_rank_progress(level)` for `PlayerProgression.get_rank(xp)`/`get_rank_progress(xp)`.
-- `level_flow.gd::_queue_frontier_promotion`: swap `BotanistRanks.get_botanist_promotion(old_frontier, completed_level + 1)` for `PlayerProgression.get_promotion(old_xp, new_xp)`, called *after* that completion's XP has been calculated and added (ordering matters — the promotion check needs the post-award XP total).
-- `PlayerProgression.get_promotion()` returns the same `{"from": Dictionary, "to": Dictionary}` shape `BotanistRanks.get_botanist_promotion` does, so the existing `"rank-promotion"` presentation event and `presentation_celebration.gd`'s `event["promotion"]["to"]["title"]` read need **no changes at all** — only the producer changes, not the event contract.
+**Decision: retire `BotanistRanks` — completed in WP9.** `PlayerProgression.get_rank`/`get_rank_progress`/`get_promotion` now fully replace it:
+- `context_sidebar.gd` now reads `PlayerProgression.get_rank(xp)`/`get_rank_progress(xp)`.
+- `puzzle_view.gd` calls `LevelFlow.queue_xp_promotion(old_xp, new_xp)` after the active game's XP has been calculated and added.
+- `PlayerProgression.get_promotion()` retains the shared `{"from": Dictionary, "to": Dictionary}` presentation event shape.
 - Avatar art: only 10 `avatar_index` frames exist today. The example ladder (Seedling → Sprout → Sapling → Gardener → Botanist → Naturalist → Master Gardener) is 7 — `PlayerProgression.RANKS` should stay free to pick whatever count reads best; until new art exists, map `avatar_index = clampi(rank_index, 0, 9)` as a stopgap and flag new avatar art as a follow-on content task, not an architecture blocker.
-- `botanist_ranks.gd` itself: leave the file in place but unused until the swap lands cleanly (WP9), then delete it — don't delete-and-swap in the same diff.
+- `botanist_ranks.gd` was deleted after the live call sites were migrated.
 
 **XP awards reuse the existing event vocabulary, not new instrumentation.** Every XP source (bonus words, no-hint completion, garden-remedy discovery, new rarity tier) already has a call site emitting a `GameState.record_field_note_event(...)`/`GardenManager`/`LevelFlow` event today. Wiring XP means adding a line at each existing call site, not building new detection logic — and it automatically satisfies the "reward action, not ownership" constraint, since none of those call sites are ownership-based.
 
@@ -171,12 +171,12 @@ Every new field above is a **top-level addition** to `GameState.data` (`xp`, `xp
 - Fix `GameState.save_data()` never being called during gameplay.
 - Resolve the two dead counters (`total_puzzle_completions`, `powerups_used`).
 - Add the three new schema fields + a presence test.
-- Build `PlayerProgression`, `Stages`, `Mastery` as pure, unwired modules with their own contract tests.
+- Build `PlayerProgression`, `Stages`, `Mastery` as tested modules with explicit live gameplay seams.
 
 **Real behavior changes, land as their own reviewed diffs (WP6 onward):**
 - Wiring XP-award calls into live event sites (WP6/WP7 — done).
-- The actual multi-game-per-stage flow in `puzzle_view.gd` (WP8 — not started).
-- Retiring `BotanistRanks` (WP9 — not started).
+- The actual multi-game-per-stage flow in `puzzle_view.gd` (WP8 — done).
+- Retiring `BotanistRanks` (WP9 — done; runtime tuning remains).
 - New UI surfacing (WP10 — not started).
 - Authoring real `data/stages.json` content (WP11 — not started).
 - Grid-mechanic/"modifier" engineering — its own follow-up proposal once concrete modifiers are designed; nothing to build against yet.
@@ -187,14 +187,14 @@ Every new field above is a **top-level addition** to `GameState.data` (`xp`, `xp
 |---|---|---|---|---|
 | WP1 | Fix `GameState.save_data()` persistence gap + resolve dead counters | **Done** | Small, isolated fix | — |
 | WP2 | New `GameState` schema fields (`xp`, `xp_granted_discovery_ids`, `stage_progress`) + presence test | **Done** | No — additive only | WP1 |
-| WP3 | `scripts/player_progression.gd` (XP formula + rank ladder) + standalone contract test | **Done** | No — unwired | WP2 |
-| WP4 | `scripts/stages.gd` (Stage/Game model, implicit-default synthesis) + contract test | **Done** | No — unwired | WP2 |
-| WP5 | `scripts/mastery.gd` (scoring + claim-gated rewards) + contract test | **Done** | No — unwired | WP2 |
+| WP3 | `scripts/player_progression.gd` (XP formula + rank ladder) + standalone contract test | **Done** | Yes — XP awards and rank promotion | WP2 |
+| WP4 | `scripts/stages.gd` (Stage/Game model, implicit-default synthesis) + contract test | **Done** | Yes — stage/game loading and tuning | WP2 |
+| WP5 | `scripts/mastery.gd` (scoring + claim-gated rewards) + contract test | **Done** | Yes — mastery metadata and rewards | WP2 |
 | WP6 | Wire XP awards into existing event call sites | **Done** | Yes — small, additive | WP3 |
 | WP7 | New presentation `kind`s + `presentation_celebration.gd` cases + `gameplay_contract.gd` update | **Done** | Yes — small | WP3/WP5 |
-| WP8 | Multi-game-per-stage flow in `puzzle_view.gd` + `LevelFlow` frontier-advance guard + `StageProgress` wiring | Not started | Yes — the big one; likely split further (8a sequencing UI, 8b frontier guard, 8c persistence) once reached | WP4 |
-| WP9 | Retire `BotanistRanks`: swap `context_sidebar.gd` profile block + `level_flow.gd::_queue_frontier_promotion` to `PlayerProgression`, then delete `botanist_ranks.gd` | Not started | Yes — small, isolated, touches the sidebar UI | WP6 |
+| WP8 | Multi-game-per-stage flow in `puzzle_view.gd` + `LevelFlow` frontier-advance guard + `StageProgress` wiring | **Done** | Yes — sequencing, persistence, and frontier gating | WP4 |
+| WP9 | Retire `BotanistRanks`: migrate live consumers to `PlayerProgression`, then delete the legacy module | **Done** | Yes — rank display and promotion events | WP6 |
 | WP10 | UI surfacing (XP/rank display, per-stage mastery panel) | Not started | Yes — visual, follow the storybook language already established | WP6–WP9 |
 | WP11 | Author `data/stages.json` for a first pilot batch (e.g. one milestone level per region) | Not started | Content only, never mandatory for the other ~124 levels | WP8 |
 
-See `PROGRESSION_REDESIGN_HANDOFF.md` for exactly what WP1–7 built, how it was verified, and what to watch out for continuing from WP8.
+See `PROGRESSION_REDESIGN_HANDOFF.md` for exactly what WP1–9 built, how it was verified, and what remains for content and release work.
