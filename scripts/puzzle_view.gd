@@ -30,6 +30,7 @@ extends Control
 @onready var hint_button: Button = $Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/HintButton
 
 const MODE := "standard"
+const VIEWPORT_SCROLLBAR := preload("res://scripts/viewport_scrollbar.gd")
 
 # From the original WordSprout's src/constants.ts (HIGHLIGHT_COLORS).
 const TARGET_COLORS := [
@@ -65,6 +66,7 @@ var bonus_goal_label: Label
 var summary_card: PanelContainer
 var goal_count_label: Label
 var summary_details: BoxContainer
+var _edge_scrollbar: VScrollBar
 
 func _summary_style(fill: Color, outline: Color, radius: int, padding: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -208,6 +210,9 @@ func _apply_reading_style(label: Label, base_size: int = 0) -> void:
 			label.add_theme_font_size_override("font_size", base_size + (3 if bool(GameState.data.get("large_text", false)) else 1))
 
 func _ready() -> void:
+	_edge_scrollbar = VIEWPORT_SCROLLBAR.new()
+	add_child(_edge_scrollbar)
+	_edge_scrollbar.configure($Margin/Scroll)
 	bonus_word_list.get_parent().get_node("BonusWordsHeader").add_to_group("onboarding_anchor_bonus")
 	new_puzzle_button.pressed.connect(_generate)
 	next_level_button.pressed.connect(_on_next_level_pressed)
