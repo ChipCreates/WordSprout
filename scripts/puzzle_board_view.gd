@@ -7,6 +7,7 @@ extends Control
 signal word_selected(word: String, path: Array)
 
 const CELL_SIZE := 48.0
+
 var cell_size := CELL_SIZE
 
 var grid: Array = []
@@ -19,8 +20,9 @@ var _pointer_id := -1
 var _tiles: Dictionary = {}
 var _visual_set: TileVisualSet = preload("res://resources/visuals/default_tile_visual_set.tres")
 var _tile_scene: PackedScene = preload("res://scenes/board_tile.tscn")
-var path_overlay: Control
+var path_overlay: WordPathOverlay
 var selection_readout: Label
+var word_classifier: Callable
 var _hover_cell := Vector2i(-1, -1)
 var _hint_generation := 0
 
@@ -33,6 +35,8 @@ func _ready() -> void:
 func _build_selection_readout() -> void:
 	selection_readout = Label.new()
 	selection_readout.name = "SelectionReadout"
+	# Selection is communicated by the tile animation and the Play status strip;
+	# keep this compatibility node hidden for older callers.
 	selection_readout.visible = false
 	selection_readout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	selection_readout.z_index = 30
@@ -67,20 +71,19 @@ func setup(new_grid: Array, next_visual_set: TileVisualSet = null) -> void:
 		tile_grid.remove_child(child)
 		child.queue_free()
 	if path_overlay == null:
-		path_overlay = Control.new()
-		path_overlay.set_script(preload("res://scripts/word_path_overlay.gd"))
+		path_overlay = WordPathOverlay.new()
 		path_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Above every tile, including ones raised to z_index 8 while selected,
+		# so the selection halo's border always draws on top of the tiles it
+		# wraps rather than underneath their edges.
+		path_overlay.z_index = 16
 		add_child(path_overlay)
-	path_overlay.set("paths", found_paths)
-	path_overlay.call("clear_preview")
-	path_overlay.call("clear_hint")
+	path_overlay.paths = found_paths
+	path_overlay.clear_preview()
+	path_overlay.clear_hint()
 	path_overlay.queue_redraw()
 	tile_grid.columns = grid_size
-	# Keep visual spacing inside each cell so hit testing stays on the 48px grid.
-	tile_grid.add_theme_constant_override("h_separation", 0)
-	tile_grid.add_theme_constant_override("v_separation", 0)
-	custom_minimum_size = Vector2(grid_size * CELL_SIZE, grid_size * CELL_SIZE)
-	tile_grid.custom_minimum_size = custom_minimum_size
+	_apply_cell_metrics(CELL_SIZE)
 	for row in range(grid_size):
 		for col in range(grid_size):
 			if str(grid[row][col]).is_empty():
@@ -121,7 +124,7 @@ func add_found_path(word: String, path: Array, color: Color, found_kind: String 
 func show_hint(path: Array) -> void:
 	_hint_generation += 1
 	var generation := _hint_generation
-	path_overlay.call("set_hint", path, Color("ffd75e"))
+	path_overlay.set_hint(path, Color("ffd75e"))
 	for cell in path:
 		var tile: BoardTile = _tiles.get(cell)
 		if tile != null:
@@ -129,7 +132,7 @@ func show_hint(path: Array) -> void:
 	get_tree().create_timer(3.2).timeout.connect(func():
 		if generation != _hint_generation:
 			return
-		path_overlay.call("clear_hint")
+		path_overlay.clear_hint()
 		clear_powerup_cells(path)
 	, CONNECT_ONE_SHOT)
 
@@ -171,12 +174,22 @@ func rotate_board() -> Dictionary:
 func _cell_at(local_pos: Vector2) -> Vector2i:
 	return Vector2i(int(floor(local_pos.x / cell_size)), int(floor(local_pos.y / cell_size)))
 
+## Center of a cell in board-local pixels.
+func _cell_center(cell: Vector2i) -> Vector2:
+	return (Vector2(cell) + Vector2.ONE * 0.5) * cell_size
+
+func _apply_cell_metrics(next_cell_size: float) -> void:
+	cell_size = next_cell_size
+	# Keep visual spacing inside each cell so hit testing stays on the grid.
+	tile_grid.add_theme_constant_override("h_separation", 0)
+	tile_grid.add_theme_constant_override("v_separation", 0)
+	custom_minimum_size = Vector2.ONE * cell_size * grid_size
+	tile_grid.custom_minimum_size = custom_minimum_size
+
 func resize_board(side: float, pixel_scale: float = 1.0) -> void:
 	if grid_size == 0:
 		return
-	cell_size = floorf(side / grid_size)
-	custom_minimum_size = Vector2.ONE * cell_size * grid_size
-	tile_grid.custom_minimum_size = custom_minimum_size
+	_apply_cell_metrics(floorf(side / grid_size))
 	tile_grid.size = custom_minimum_size
 	for tile: BoardTile in _tiles.values():
 		tile.resize_cell(cell_size, pixel_scale, grid_size)
@@ -184,7 +197,8 @@ func resize_board(side: float, pixel_scale: float = 1.0) -> void:
 		if not child is BoardTile:
 			child.custom_minimum_size = Vector2.ONE * cell_size
 	path_overlay.size = custom_minimum_size
-	path_overlay.set("cell_size", cell_size)
+	path_overlay.cell_size = cell_size
+	path_overlay.selected_scale = _visual_set.selected_scale
 	path_overlay.queue_redraw()
 	_position_selection_readout()
 
@@ -255,18 +269,105 @@ func _update_pointer(pointer_position: Vector2) -> void:
 func _end_pointer(pointer_id: int) -> void:
 	if not selecting or _pointer_id != pointer_id:
 		return
+	var submitted_path := current_path.duplicate()
+	var submitted_word := _path_word(submitted_path)
 	selecting = false
 	_pointer_id = -1
-	if not current_path.is_empty():
-		word_selected.emit(_path_word(current_path), current_path.duplicate())
 	current_path = []
+	_update_tile_selection()
+	_update_selection_feedback()
+	# Finish the selection-release tweens before listeners start the found-word
+	# animation. Both effects write VisualRoot.scale; emitting first allowed the
+	# release tween to overwrite most of the pop, especially on short bonuses.
+	if not submitted_path.is_empty():
+		word_selected.emit(submitted_word, submitted_path)
+
+## Publicly cancels a pending drag without regenerating the board or emitting a
+## word result. This is used by Play's Reset Selection action.
+func cancel_selection() -> void:
+	selecting = false
+	_pointer_id = -1
+	current_path.clear()
 	_update_tile_selection()
 	_update_selection_feedback()
 
 func _update_tile_selection() -> void:
+	var word := _path_word(current_path)
+	var selection_kind := ""
+	if selecting and not word.is_empty() and word_classifier.is_valid():
+		selection_kind = str(word_classifier.call(word))
+	var path_offsets := _calculate_selection_offsets(current_path)
+	var selection_rotation := _selection_rotation_for_path(current_path)
 	for cell in _tiles:
 		var tile: BoardTile = _tiles[cell]
-		tile.set_selected(selecting and current_path.has(cell))
+		var is_selected: bool = selecting and current_path.has(cell)
+		tile.set_selected(is_selected, selection_kind if is_selected else "")
+		if is_selected:
+			tile.set_selection_offset(path_offsets.get(cell, Vector2.ZERO))
+			tile.set_selection_rotation(selection_rotation)
+		else:
+			tile.set_selection_offset(Vector2.ZERO)
+			tile.set_selection_rotation(0.0)
+	_update_preview_halo(path_offsets, selection_kind)
+
+## A diagonal word tips every selected face into the same diamond orientation.
+## Opposite slopes use opposite rotations; horizontal and vertical words stay
+## upright. The logical tile controls remain unrotated for stable hit-testing.
+func _selection_rotation_for_path(path: Array) -> float:
+	if not selecting or path.size() <= 1:
+		return 0.0
+	var delta: Vector2i = path.back() - path.front()
+	if delta.x == 0 or delta.y == 0 or abs(delta.x) != abs(delta.y):
+		return 0.0
+	return deg_to_rad(45.0) if delta.x * delta.y > 0 else deg_to_rad(-45.0)
+
+## Spaces out ONLY the selected tiles along the word line so they do not overlap
+## each other while enlarged at 1.5x, anchored around the center of the word.
+## Unselected tiles are never touched.
+func _calculate_selection_offsets(path: Array) -> Dictionary:
+	var offsets := {}
+	if not selecting or path.size() <= 1:
+		for cell in path:
+			offsets[cell] = Vector2.ZERO
+		return offsets
+
+	var n := path.size()
+	var start_pos := _cell_center(path.front())
+	var end_pos := _cell_center(path.back())
+	var line_delta := end_pos - start_pos
+	var total_dist := line_delta.length()
+	var unit_dir := line_delta / total_dist if total_dist > 0.001 else Vector2.ZERO
+
+	var orig_step := total_dist / float(n - 1)
+	# Diagonal faces rotate to align one of their axes with the word, so the
+	# same along-path clearance works for every direction without corner
+	# overlap or the oversized gaps produced by axis-projected spacing.
+	var target_step := maxf(orig_step, cell_size * 1.5 + 4.0)
+	var step_expansion := target_step - orig_step
+	var center_index := float(n - 1) * 0.5
+
+	for i in range(n):
+		var dist_from_center := float(i) - center_index
+		offsets[path[i]] = unit_dir * (dist_from_center * step_expansion)
+
+	return offsets
+
+## Draws one bordered glow spanning the whole selection, from the center of
+## the first letter to the center of the last, wrapping the spaced-out tiles.
+## Glow switches to gold when a bonus word is formed.
+func _update_preview_halo(path_offsets: Dictionary = {}, selection_kind: String = "") -> void:
+	if not selecting or current_path.is_empty():
+		path_overlay.clear_preview()
+		return
+	var from_pos := _cell_center(current_path.front())
+	var to_pos := _cell_center(current_path.back())
+	if not path_offsets.is_empty():
+		from_pos += path_offsets.get(current_path.front(), Vector2.ZERO)
+		to_pos += path_offsets.get(current_path.back(), Vector2.ZERO)
+	var halo_color: Color = _visual_set.found_color.lightened(0.28)
+	if selection_kind == "bonus":
+		halo_color = Color("#ffd75e")
+	path_overlay.set_preview_line(from_pos, to_pos, halo_color)
 
 func _path_word(path: Array) -> String:
 	var result := ""
@@ -308,15 +409,9 @@ func _clear_hover() -> void:
 	_hover_cell = Vector2i(-1, -1)
 
 func _update_selection_feedback() -> void:
-	var word := _path_word(current_path)
-	path_overlay.call("set_preview", current_path, _visual_set.found_color.lightened(0.28))
-	selection_readout.visible = selecting and not word.is_empty()
-	selection_readout.text = "%s   ·   %d" % [word, word.length()]
-	selection_readout.tooltip_text = "Current selection: %s, %d letters." % [word, word.length()]
-	if selection_readout.visible and not bool(GameState.data.get("reduced_motion", false)):
-		selection_readout.scale = Vector2(0.96, 0.96)
-		create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(selection_readout, "scale", Vector2.ONE, 0.1)
-	_position_selection_readout()
+	# The tile selection animation and halo are the sole live selection feedback.
+	# Result and invalid-word copy belongs to the integrated Play status strip.
+	selection_readout.visible = false
 
 func _position_selection_readout() -> void:
 	if selection_readout == null:

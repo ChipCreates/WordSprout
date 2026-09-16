@@ -25,6 +25,4 @@ func _process(delta: float) -> void:
 				for sprite in plane.get_children():
 					var player := sprite.get_node_or_null("MotionControls/AnimationPlayer") as AnimationPlayer
 					if player:
-						if not player.is_playing():
-							player.play("cycle")
-						player.advance(delta)
+						JourneyEditorPreviewHelper.advance_cycle_preview(player, delta)

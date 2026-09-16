@@ -7,6 +7,7 @@ extends Resource
 @export var selected_color := Color(1.0, 1.0, 1.0, 0.24)
 @export var found_color := Color("#74c365")
 @export var hover_scale := 1.04
+@export var selected_scale := 1.22
 @export var found_scale := 1.10
 @export var found_stagger_seconds := 0.04
 @export var corner_radius := 9
@@ -23,31 +24,34 @@ const ALT_BASE_STATE_ORIGINS := {
 	"bonus": Vector2(1428.0, 6.0),
 }
 
+static func _build_letter_atlas(atlas: Texture2D, letter: String, cell_size: Vector2, origin: Vector2, filter_clip: bool) -> AtlasTexture:
+	var index := "ABCDEFGHIJKLMNOPQRSTUVWXYZ".find(letter.to_upper())
+	if index < 0:
+		index = 26
+	var row := floori(float(index) / 6.0)
+	var texture := AtlasTexture.new()
+	texture.atlas = atlas
+	texture.filter_clip = filter_clip
+	texture.region = Rect2(origin + Vector2(index % 6, row) * cell_size, cell_size)
+	return texture
+
 func letter_texture(letter: String, pixel_scale: float = 1.0, state: String = "normal") -> Texture2D:
 	if artwork_key.is_empty():
 		return null
 	var normalized_state := state if ALT_BASE_STATE_ORIGINS.has(state) else "normal"
 	var alternate_tier := clampi(int(ceil(pixel_scale)), 1, 3)
 	var alternate_path := "res://assets/tiles/%s/letters-alt-%dx.png" % [artwork_key, alternate_tier]
+	if not ResourceLoader.exists(alternate_path) and normalized_state in ["target", "bonus"]:
+		alternate_path = "res://assets/tiles/glowing-grove/letters-alt-%dx.png" % alternate_tier
 	if ResourceLoader.exists(alternate_path):
 		var alternate_cache_key := "alt:%d:%s:%s" % [alternate_tier, normalized_state, letter]
 		if _artwork_cache.has(alternate_cache_key):
 			return _artwork_cache[alternate_cache_key]
 		var alternate_atlas := load(alternate_path) as Texture2D
-		var alternate_index := "ABCDEFGHIJKLMNOPQRSTUVWXYZ".find(letter.to_upper())
-		if alternate_index < 0:
-			alternate_index = 26
-		var alternate_texture := AtlasTexture.new()
-		alternate_texture.atlas = alternate_atlas
-		alternate_texture.filter_clip = true
 		var alternate_scale := Vector2(alternate_atlas.get_size()) / ALT_BASE_ATLAS_SIZE
 		var alternate_cell_size := ALT_BASE_CELL_SIZE * alternate_scale
-		var alternate_row := floori(float(alternate_index) / 6.0)
 		var alternate_origin: Vector2 = ALT_BASE_STATE_ORIGINS[normalized_state] * alternate_scale
-		alternate_texture.region = Rect2(
-			alternate_origin + Vector2(alternate_index % 6, alternate_row) * alternate_cell_size,
-			alternate_cell_size
-		)
+		var alternate_texture := _build_letter_atlas(alternate_atlas, letter, alternate_cell_size, alternate_origin, true)
 		_artwork_cache[alternate_cache_key] = alternate_texture
 		return alternate_texture
 	var tier := clampi(int(ceil(pixel_scale)), 1, 3)
@@ -58,13 +62,7 @@ func letter_texture(letter: String, pixel_scale: float = 1.0, state: String = "n
 	if not ResourceLoader.exists(path):
 		return null
 	var atlas := load(path) as Texture2D
-	var index := "ABCDEFGHIJKLMNOPQRSTUVWXYZ".find(letter.to_upper())
-	if index < 0:
-		index = 26
-	var texture := AtlasTexture.new()
-	texture.atlas = atlas
 	var cell_size := Vector2(atlas.get_size()) / Vector2(6, 5)
-	var atlas_row := floori(float(index) / 6.0)
-	texture.region = Rect2(Vector2(index % 6, atlas_row) * cell_size, cell_size)
+	var texture := _build_letter_atlas(atlas, letter, cell_size, Vector2.ZERO, false)
 	_artwork_cache[cache_key] = texture
 	return texture

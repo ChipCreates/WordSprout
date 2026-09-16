@@ -22,6 +22,6 @@ func _ready() -> void:
 			get_tree().quit(1)
 			return
 	print("panorama-render: passed")
-	AudioManager._music_player.stop()
+	TestHarness.stop_music()
 	await get_tree().process_frame
 	get_tree().quit(0)

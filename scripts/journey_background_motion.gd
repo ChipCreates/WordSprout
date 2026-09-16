@@ -24,7 +24,11 @@ func _ready() -> void:
 		var region: int = JourneyPanorama.REGION_INDEX[posmod(int(child.name.trim_prefix("Slice")) - 1, JourneyPanorama.PANEL_COUNT)]
 		var tint: Color = JourneyPanorama.REGION_WATER_TINTS[region]
 		for effect in child.get_children():
-			(effect.get_node("AnimationPlayer") as AnimationPlayer).pause()
+			var player := effect.get_node("AnimationPlayer") as AnimationPlayer
+			if player == null:
+				push_warning("JourneyBackgroundMotion: missing AnimationPlayer on %s" % effect.name)
+				continue
+			player.pause()
 			if effect is JourneyPaintedMotion and effect.effect_kind == 0:
 				effect.water_tint = tint
 
@@ -34,9 +38,7 @@ func _process(delta: float) -> void:
 			for effect in slice.get_children():
 				if effect is JourneyPaintedMotion:
 					var player := effect.get_node("AnimationPlayer") as AnimationPlayer
-					if not player.is_playing():
-						player.play("cycle")
-					player.advance(delta)
+					JourneyEditorPreviewHelper.advance_cycle_preview(player, delta)
 
 func update_view(backgrounds: Array[Sprite2D], reduced: bool, effects_enabled: bool) -> void:
 	for index in range(_slices.size()):
@@ -52,8 +54,11 @@ func update_view(backgrounds: Array[Sprite2D], reduced: bool, effects_enabled: b
 			var motion := effect as JourneyPaintedMotion
 			motion.set_source_texture(texture if active else null)
 			var player := motion.get_node("AnimationPlayer") as AnimationPlayer
+			if player == null:
+				push_warning("JourneyBackgroundMotion: missing AnimationPlayer on %s" % motion.name)
+				continue
 			if active:
-				player.play("cycle")
+				player.play(JourneyEditorPreviewHelper.CYCLE_ANIMATION_NAME)
 			else:
 				player.pause()
 

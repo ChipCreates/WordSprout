@@ -1,126 +1,149 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://m4c6a7ar8axy"]
 
-[ext_resource type="Script" path="res://scripts/puzzle_view.gd" id="1_view"]
+[ext_resource type="Script" uid="uid://br3723yvo2arn" path="res://scripts/puzzle_view.gd" id="1_view"]
 
-[node name="PuzzleView" type="Control"]
+[node name="PuzzleView" type="Control" unique_id=1299569293]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1_view")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=420190728]
+modulate = Color(1, 1, 1, 0.35)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 expand_mode = 1
 stretch_mode = 6
-modulate = Color(1, 1, 1, 0.35)
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="." unique_id=467649516]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 24
 
-[node name="Scroll" type="ScrollContainer" parent="Margin"]
+[node name="Scroll" type="ScrollContainer" parent="Margin" unique_id=1189103897]
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="VBox" type="VBoxContainer" parent="Margin/Scroll"]
-size_flags_horizontal = 3
+[node name="VBox" type="VBoxContainer" parent="Margin/Scroll" unique_id=1005879671]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 16
 
-[node name="CategoryLabel" type="Label" parent="Margin/Scroll/VBox"]
+[node name="CategoryLabel" type="Label" parent="Margin/Scroll/VBox" unique_id=1319325697]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Category"
 
-[node name="StageProgressLabel" type="Label" parent="Margin/Scroll/VBox"]
+[node name="StageProgressLabel" type="Label" parent="Margin/Scroll/VBox" unique_id=447571112]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-autowrap_mode = 3
 text = "1 game remaining until Level 2 · Game 1 of 1"
+autowrap_mode = 3
 
-[node name="SeedsLabel" type="Label" parent="Margin/Scroll/VBox"]
-layout_mode = 2
+[node name="SeedsLabel" type="Label" parent="Margin/Scroll/VBox" unique_id=165596527]
 modulate = Color(1, 0.85, 0.4, 1)
+layout_mode = 2
 text = "🌰 0 Seeds   🌿 0 Remedy"
 
-[node name="StatusLabel" type="Label" parent="Margin/Scroll/VBox"]
-layout_mode = 2
+[node name="StatusLabel" type="Label" parent="Margin/Scroll/VBox" unique_id=224044570]
 modulate = Color(1, 1, 1, 0.75)
+layout_mode = 2
 text = "Find the words!"
 
-[node name="MasteryLabel" type="Label" parent="Margin/Scroll/VBox"]
-layout_mode = 2
+[node name="MasteryLabel" type="Label" parent="Margin/Scroll/VBox" unique_id=1956324972]
 visible = false
+layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.86, 0.5, 1)
 text = "Mastery  ☆☆☆☆☆  (0%)"
 
-[node name="MasteryClaimButton" type="Button" parent="Margin/Scroll/VBox"]
-layout_mode = 2
+[node name="MasteryClaimButton" type="Button" parent="Margin/Scroll/VBox" unique_id=1944330730]
 visible = false
+layout_mode = 2
 text = "Claim mastery reward · +50 Seeds"
 
-[node name="HBox" type="BoxContainer" parent="Margin/Scroll/VBox"]
+[node name="HBox" type="BoxContainer" parent="Margin/Scroll/VBox" unique_id=1278122916]
 layout_mode = 2
 theme_override_constants/separation = 32
 
-[node name="SidebarCard" type="PanelContainer" parent="Margin/Scroll/VBox/HBox"]
-layout_mode = 2
+[node name="SidebarCard" type="PanelContainer" parent="Margin/Scroll/VBox/HBox" unique_id=1561517588]
 custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
 
-[node name="Sidebar" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard"]
+[node name="Sidebar" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard" unique_id=1352040233]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SidebarMargin" type="MarginContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar"]
+[node name="SidebarMargin" type="MarginContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar" unique_id=1714952842]
 layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
 
-[node name="SidebarBody" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin"]
+[node name="SidebarBody" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin" unique_id=996752496]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="WordsHeader" type="Label" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
+[node name="WordColumns" type="BoxContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody" unique_id=1602239469]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FoundColumn" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/WordColumns" unique_id=179411313]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="WordsHeader" type="Label" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/WordColumns/FoundColumn" unique_id=502517220]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.86, 0.5, 1)
 theme_override_font_sizes/font_size = 18
 text = "Find these words:"
 
-[node name="WordList" type="GridContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
+[node name="WordList" type="GridContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/WordColumns/FoundColumn" unique_id=980822540]
 layout_mode = 2
-theme_override_constants/separation = 4
+size_flags_horizontal = 3
+columns = 2
 
-[node name="BonusWordsHeader" type="Label" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
+[node name="BonusColumn" type="VBoxContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/WordColumns" unique_id=1202818217]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="BonusWordsHeader" type="Label" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/WordColumns/BonusColumn" unique_id=1272824244]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.85, 0.48, 1)
 theme_override_font_sizes/font_size = 18
 text = "Bonus words:"
 
-[node name="BonusWordList" type="GridContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
+[node name="BonusWordList" type="HFlowContainer" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/WordColumns/BonusColumn" unique_id=1046477681]
 layout_mode = 2
-theme_override_constants/separation = 4
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
 
-[node name="NewPuzzleButton" type="Button" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
+[node name="NewPuzzleButton" type="Button" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody" unique_id=677028223]
 layout_mode = 2
 text = "New Puzzle"
 
-[node name="NextLevelButton" type="Button" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
-layout_mode = 2
+[node name="NextLevelButton" type="Button" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody" unique_id=923116512]
 visible = false
+layout_mode = 2
 text = "Next Level ▶"
 
-[node name="HintButton" type="Button" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody"]
+[node name="HintButton" type="Button" parent="Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody" unique_id=189190176]
 layout_mode = 2
 text = "Hint"

@@ -36,7 +36,7 @@ static var _garden_vocabulary: Dictionary = {}
 static func _ensure_garden_vocabulary_loaded() -> void:
 	if not _garden_vocabulary.is_empty():
 		return
-	var category = CategoryLoader.get_category_by_name(GARDENING_CATEGORY_NAME)
+	var category: Variant = CategoryLoader.get_category_by_name(GARDENING_CATEGORY_NAME)
 	if category == null:
 		return
 	for word in category["words"]:

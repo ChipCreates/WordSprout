@@ -16,7 +16,7 @@ func _ready() -> void:
 			slice.visible = true
 			for effect in slice.get_children():
 				effect.set_source_texture(load(effect.source_art) as Texture2D)
-				effect.get_node("AnimationPlayer").play("cycle")
+				effect.get_node("AnimationPlayer").play(JourneyEditorPreviewHelper.CYCLE_ANIMATION_NAME)
 		for plane in $ParallaxGraphics.get_children():
 			if plane is Parallax2D:
 				for sprite in plane.get_children():
@@ -37,8 +37,6 @@ func _process(delta: float) -> void:
 func _preview_players(node: Node, delta: float) -> void:
 	for child in node.get_children():
 		if child is AnimationPlayer:
-			if not child.is_playing():
-				child.play("cycle")
-			child.advance(delta)
+			JourneyEditorPreviewHelper.advance_cycle_preview(child, delta)
 		else:
 			_preview_players(child, delta)

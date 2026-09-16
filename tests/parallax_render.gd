@@ -21,7 +21,7 @@ func _ready() -> void:
 	levels.camera.position = Vector2(star_x, 384)
 	levels._depth_layers.update_view(Vector2(star_x, 384), Vector2(1200, 768), 1.0, false, true, 0.35)
 	await _capture(levels, star_x, "Shooting-star.png")
-	AudioManager._music_player.stop()
+	TestHarness.stop_music()
 	await get_tree().process_frame
 	print("parallax-render: passed")
 	get_tree().quit(0)

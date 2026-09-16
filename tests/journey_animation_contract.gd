@@ -58,14 +58,10 @@ func _ready() -> void:
 	var material_a := manager.get_node("Slice01/Waterfall01/Surface").material as ShaderMaterial
 	var material_b := manager.get_node("Slice27/Waterfall01/Surface").material as ShaderMaterial
 	_check(material_a != material_b, "later-loop effects must have independent editable material state")
-	AudioManager._music_player.stop()
+	TestHarness.stop_music()
 	levels.queue_free()
 	await get_tree().process_frame
-	for failure in _failures:
-		push_error(failure)
-	print("journey-animation-contract: ", "passed" if _failures.is_empty() else "failed")
-	get_tree().quit(0 if _failures.is_empty() else 1)
+	get_tree().quit(TestHarness.report("journey-animation-contract", _failures))
 
 func _check(condition: bool, message: String) -> void:
-	if not condition:
-		_failures.append(message)
+	TestHarness.check(_failures, condition, message)

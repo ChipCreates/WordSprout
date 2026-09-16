@@ -11,8 +11,13 @@ func configure(scroll_container: ScrollContainer) -> void:
 	add_theme_stylebox_override("grabber_highlight", StorybookStyle.scrollbar_grabber_highlight())
 	add_theme_stylebox_override("grabber_pressed", StorybookStyle.scrollbar_grabber_pressed())
 	value_changed.connect(_on_edge_value_changed)
+	var source := _scroll_container.get_v_scroll_bar()
+	source.changed.connect(_sync)
+	source.value_changed.connect(func(_v: float): _sync())
+	_scroll_container.resized.connect(_sync)
+	_sync()
 
-func _process(_delta: float) -> void:
+func _sync() -> void:
 	if not is_instance_valid(_scroll_container):
 		return
 	var parent_control := get_parent() as Control

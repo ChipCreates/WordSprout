@@ -120,22 +120,30 @@ func _present(anchor_rect: Rect2, step: Dictionary) -> void:
 	_layout_revision += 1
 	var revision := _layout_revision
 	var copy_changed: bool = _title_label.text != str(step["title"]) or _body_label.text != str(step["body"])
-	if copy_changed:
+	# Every eligible-step poll (every REFRESH_INTERVAL) calls _present() again
+	# even when nothing changed, just to react to layout/anchor movement. Only
+	# a genuinely new step needs the hide -> remeasure -> reveal dance; doing
+	# it unconditionally made an already-visible bubble collapse to zero
+	# height and pop back every tick.
+	var needs_remeasure := copy_changed or not visible
+	if needs_remeasure:
 		_bubble.modulate.a = 0.0
 		_arrow.visible = false
 		spotlight.visible = false
+		_bubble.size = Vector2(BUBBLE_WIDTH, 0)
 	# Containers must be visible to receive their layout sorts; hide their
 	# rendering during measurement instead of hiding the entire layer.
 	visible = true
 	_title_label.text = str(step["title"])
 	_body_label.text = str(step["body"])
-	_bubble.size = Vector2(BUBBLE_WIDTH, 0)
-	# Wrapped labels report their height only after the container has assigned
-	# their width. Keep the first presentation hidden until both sorts settle.
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if revision != _layout_revision or _active_step == null:
-		return
+	if needs_remeasure:
+		# Wrapped labels report their height only after the container has
+		# assigned their width. Keep the first presentation hidden until both
+		# sorts settle.
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if revision != _layout_revision or _active_step == null:
+			return
 
 	var viewport_size := get_viewport_rect().size
 	var hole := Rect2(
@@ -146,14 +154,24 @@ func _present(anchor_rect: Rect2, step: Dictionary) -> void:
 	mat.set_shader_parameter("viewport_size", viewport_size)
 
 	var bubble_height: float = _bubble.get_combined_minimum_size().y
+	# The app header floats above this layer on desktop, so "space above" the
+	# anchor really ends at the header's bottom edge, not the viewport's top.
+	var header_floor := BUBBLE_MARGIN
+	var header_node: Control = get_tree().get_first_node_in_group("app_header")
+	if header_node != null and header_node.is_visible_in_tree():
+		header_floor = header_node.get_global_rect().end.y + BUBBLE_MARGIN
 	var space_below: float = viewport_size.y - (anchor_rect.position.y + anchor_rect.size.y)
-	var place_above: bool = space_below < 160.0 and anchor_rect.position.y > 160.0
+	var place_above: bool = space_below < 160.0 and anchor_rect.position.y > header_floor + 160.0
 
 	var bubble_top: float
+	# Both branches must keep the bubble's full height on-screen -- clamping
+	# only bubble_top (and not bubble_top + bubble_height) let the bottom
+	# edge run past the viewport when placed below a tall anchor.
+	var bottom_limit := maxf(header_floor, viewport_size.y - BUBBLE_MARGIN - bubble_height)
 	if place_above:
-		bubble_top = maxf(BUBBLE_MARGIN, anchor_rect.position.y - BUBBLE_MARGIN - bubble_height)
+		bubble_top = maxf(header_floor, anchor_rect.position.y - BUBBLE_MARGIN - bubble_height)
 	else:
-		bubble_top = minf(viewport_size.y - BUBBLE_MARGIN, anchor_rect.position.y + anchor_rect.size.y + BUBBLE_MARGIN)
+		bubble_top = clampf(anchor_rect.position.y + anchor_rect.size.y + BUBBLE_MARGIN, header_floor, bottom_limit)
 
 	var anchor_center_x: float = anchor_rect.position.x + anchor_rect.size.x / 2.0
 	var bubble_left: float = clampf(anchor_center_x - BUBBLE_WIDTH / 2.0, BUBBLE_MARGIN, viewport_size.x - BUBBLE_WIDTH - BUBBLE_MARGIN)

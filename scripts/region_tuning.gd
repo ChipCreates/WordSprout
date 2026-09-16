@@ -90,6 +90,12 @@ static func apply_region_difficulty_bias(base: Dictionary, bias: Dictionary) -> 
 	result["diagonal_probability"] = diagonal_probability
 	result["overlap_pressure"] = overlap_pressure
 	result["bonus_candidate_count"] = bonus_candidate_count
+	if bias.has("board_shape"):
+		result["board_shape"] = bias["board_shape"]
+		if bias["board_shape"] != "rectangle":
+			result["grid_size"] = maxi(7, int(result["grid_size"]))
+	if bias.has("cell_geometry"):
+		result["cell_geometry"] = bias["cell_geometry"]
 	return result
 
 ## Convenience: computes the player's own mode-based difficulty, then layers
@@ -113,6 +119,7 @@ static func get_region_puzzle_difficulty(level: int, mode: String, region_id: St
 		if level >= 6:
 			shape_pool.append("triangle")
 		var shape_rng := RandomNumberGenerator.new()
+		shape_rng.randomize()
 		var chosen_shape: String = shape_pool[shape_rng.randi_range(0, shape_pool.size() - 1)]
 		result["board_shape"] = chosen_shape
 		if chosen_shape != "rectangle":
@@ -134,7 +141,7 @@ static func _ensure_category_bias_loaded() -> void:
 	var file := FileAccess.open(CATEGORY_BIAS_PATH, FileAccess.READ)
 	if file == null:
 		return
-	var raw = JSON.parse_string(file.get_as_text())
+	var raw: Variant = JSON.parse_string(file.get_as_text())
 	if raw is Dictionary:
 		for region_id in raw:
 			var entry: Dictionary = raw[region_id]

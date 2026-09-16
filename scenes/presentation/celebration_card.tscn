@@ -3,43 +3,40 @@
 [ext_resource type="Script" path="res://scripts/presentation_celebration.gd" id="1_card"]
 
 [node name="CelebrationCard" type="PanelContainer"]
-custom_minimum_size = Vector2(380, 132)
+custom_minimum_size = Vector2(420, 132)
 mouse_filter = 2
 script = ExtResource("1_card")
 
-[node name="CardBody" type="VBoxContainer" parent="."]
+[node name="CardBody" type="MarginContainer" parent="."]
 layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 20
 
-[node name="Accent" type="ColorRect" parent="CardBody"]
-custom_minimum_size = Vector2(0, 7)
+[node name="Body" type="HBoxContainer" parent="CardBody"]
 layout_mode = 2
-mouse_filter = 2
-color = Color(0.454902, 0.764706, 0.396078, 1)
+theme_override_constants/separation = 18
 
-[node name="Margin" type="MarginContainer" parent="CardBody"]
+[node name="Badge" type="TextureRect" parent="CardBody/Body"]
+custom_minimum_size = Vector2(76, 76)
 layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 22
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Body" type="VBoxContainer" parent="CardBody/Margin"]
+[node name="Copy" type="VBoxContainer" parent="CardBody/Body"]
 layout_mode = 2
-theme_override_constants/separation = 8
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 4
 
-[node name="Badge" type="Label" parent="CardBody/Margin/Body"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
-horizontal_alignment = 1
-text = "✦"
-
-[node name="Title" type="Label" parent="CardBody/Margin/Body"]
+[node name="Title" type="Label" parent="CardBody/Body/Copy"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
-horizontal_alignment = 1
 text = "WordSprout"
 
-[node name="Detail" type="Label" parent="CardBody/Margin/Body"]
+[node name="Detail" type="Label" parent="CardBody/Body/Copy"]
 layout_mode = 2
-horizontal_alignment = 1
+autowrap_mode = 2
 text = "A new discovery"

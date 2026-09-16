@@ -7,7 +7,9 @@
 [ext_resource type="Texture2D" uid="uid://p3xwgwqrsxg2" path="res://assets/navigation/settings.webp" id="5_settings"]
 [ext_resource type="Texture2D" uid="uid://ckmli6wcjmodj" path="res://assets/navigation/help.webp" id="6_help"]
 [ext_resource type="Texture2D" uid="uid://d4mec7civtmb5" path="res://assets/ui/seed.png" id="7_seed"]
+[ext_resource type="Texture2D" uid="uid://cxynb1gwndqdj" path="res://assets/ui/seed-add.png" id="9_seed_add"]
 [ext_resource type="PackedScene" path="res://scenes/coachmark_layer.tscn" id="8_coachmark"]
+[ext_resource type="Texture2D" path="res://assets/navigation/garden.webp" id="garden_icon"]
 
 [sub_resource type="StyleBoxFlat" id="StyleButtonDisabled"]
 bg_color = Color(0.06, 0.1, 0.08, 0.62)
@@ -107,9 +109,9 @@ Label/font_sizes/font_size = 16
 PanelContainer/styles/panel = SubResource("StylePanel")
 
 [sub_resource type="StyleBoxFlat" id="StyleSeedPill"]
-content_margin_left = 10.0
+content_margin_left = 16.0
 content_margin_top = 3.0
-content_margin_right = 10.0
+content_margin_right = 16.0
 content_margin_bottom = 3.0
 bg_color = Color(0, 0.894, 0.475, 0.12)
 border_width_left = 1
@@ -153,7 +155,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-grow_vertical = 2
+grow_vertical = 1
 theme_override_constants/separation = 0
 
 [node name="Sidebar" type="PanelContainer" parent="Shell" unique_id=1121086566]
@@ -216,7 +218,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.85, 0.48, 1)
 theme_override_font_sizes/font_size = 15
-text = "Tactical Toolkit"
+text = "Garden Boosts"
 
 [node name="ToolkitGrid" type="GridContainer" parent="Shell/Sidebar/Margin/Column/ToolkitSection" unique_id=2022722130]
 layout_mode = 2
@@ -289,22 +291,55 @@ texture = ExtResource("4_logo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="BrandCopy" type="VBoxContainer" parent="Shell/VBox/Header/HeaderMargin/HeaderRow" unique_id=2094717894]
+[node name="ContextBlock" type="VBoxContainer" parent="Shell/VBox/Header/HeaderMargin/HeaderRow" unique_id=2094717894]
 layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
 size_flags_horizontal = 3
-alignment = 1
+alignment = 2
+theme_override_constants/separation = 1
 
-[node name="Title" type="Label" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/BrandCopy" unique_id=206235524]
+[node name="TitleRow" type="HBoxContainer" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/ContextBlock"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TitleIcon" type="TextureRect" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/ContextBlock/TitleRow"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("garden_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/ContextBlock/TitleRow" unique_id=206235524]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.86, 0.5, 1)
-theme_override_font_sizes/font_size = 18
-text = "Grow words. Grow worlds."
+theme_override_font_sizes/font_size = 22
+text = "PLAY"
+horizontal_alignment = 0
 
-[node name="Subtitle" type="Label" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/BrandCopy" unique_id=2015933701]
-modulate = Color(1, 1, 1, 0.68)
+[node name="Subtitle" type="RichTextLabel" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/ContextBlock" unique_id=2015933701]
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "A calm garden for curious minds"
+theme_override_colors/default_color = Color(0.78, 0.85, 0.81, 1)
+theme_override_font_sizes/normal_font_size = 19
+bbcode_enabled = true
+text = "Choose a word garden"
+fit_content = true
+scroll_active = false
+
+[node name="Progress" type="Label" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/ContextBlock" unique_id=206235525]
+modulate = Color(1, 1, 1, 0.58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 0
+
+[node name="ContextAction" type="Button" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/ContextBlock" unique_id=206235526]
+layout_mode = 2
+visible = false
+theme_override_font_sizes/font_size = 11
+text = ""
+tooltip_text = ""
+size_flags_horizontal = 0
 
 [node name="HeaderActions" type="HBoxContainer" parent="Shell/VBox/Header/HeaderMargin/HeaderRow" unique_id=6876462]
 layout_mode = 2
@@ -321,7 +356,7 @@ layout_mode = 2
 
 [node name="SeedRow" type="HBoxContainer" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SeedPill/SeedPillMargin" unique_id=1264503398]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
 [node name="SeedIcon" type="TextureRect" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SeedPill/SeedPillMargin/SeedRow" unique_id=1566075484]
 custom_minimum_size = Vector2(20, 20)
@@ -333,8 +368,18 @@ stretch_mode = 5
 [node name="SeedCountLabel" type="Label" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SeedPill/SeedPillMargin/SeedRow" unique_id=591569801]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 1, 0.82, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 18
 text = "0 Seeds"
+
+[node name="AddSeedsButton" type="TextureButton" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SeedPill/SeedPillMargin/SeedRow"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("9_seed_add")
+ignore_texture_size = true
+stretch_mode = 5
+tooltip_text = "Get more Seeds."
 
 [node name="SettingsButton" type="TextureButton" parent="Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions" unique_id=1454464833]
 custom_minimum_size = Vector2(70, 70)
@@ -455,7 +500,7 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -580.0
-offset_top = -134.0
+offset_top = -302.0
 offset_right = -24.0
 offset_bottom = -24.0
 grow_horizontal = 0

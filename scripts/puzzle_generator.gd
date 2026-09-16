@@ -312,7 +312,7 @@ static func generate_puzzle(target_words: Array, bonus_words: Array, category: S
 		if score >= QUALITY_THRESHOLD or valid_attempts >= MAX_QUALITY_ATTEMPTS:
 			return _build_result(best, requested_targets, difficulty, category, attempt)
 
-	if best != null:
+	if best != null and (bonus_candidates.is_empty() or not best["bonus_words"].is_empty()):
 		return _build_result(best, requested_targets, difficulty, category, MAX_GENERATION_ATTEMPTS)
 
 	return _emergency_fallback(requested_targets, bonus_candidates, difficulty, category, mode, rng)
@@ -331,7 +331,7 @@ static func _build_result(candidate: Dictionary, requested_targets: Array, diffi
 ## Deliberately grows the board rather than ever dropping a promised target.
 static func _emergency_fallback(requested_targets: Array, bonus_candidates: Array, difficulty: Dictionary, category: String, mode: String, rng: RandomNumberGenerator) -> Dictionary:
 	if str(difficulty.get("board_shape", "rectangle")) != "rectangle":
-		return _shaped_fallback(requested_targets, difficulty, category, rng)
+		return _shaped_fallback(requested_targets, bonus_candidates, difficulty, category, mode, rng)
 	var grid_size: int = difficulty["grid_size"]
 	var fallback_bonus_cap: int = get_bonus_goal_count(mode, grid_size, grid_size * grid_size, bonus_candidates.size())
 	if difficulty.has("grid_size_cap"):
@@ -381,10 +381,13 @@ static func _emergency_fallback(requested_targets: Array, bonus_candidates: Arra
 
 ## Mirrors the original's canonical Board contract; campaign defaults remain
 ## square cells on a rectangular surface. Masked boards are opt-in content.
-static func _shaped_fallback(targets: Array, difficulty: Dictionary, category: String, rng: RandomNumberGenerator) -> Dictionary:
+static func _shaped_fallback(targets: Array, bonus_candidates: Array, difficulty: Dictionary, category: String, mode: String, rng: RandomNumberGenerator) -> Dictionary:
 	var shape := str(difficulty["board_shape"])
 	var size := int(difficulty["grid_size"])
+	var bonus_cap: int = get_bonus_goal_count(mode, size, size * size, bonus_candidates.size())
+	var placed_bonus_words: Array = bonus_candidates.slice(0, bonus_cap)
 	var words := targets.duplicate()
+	words.append_array(placed_bonus_words)
 	words.sort_custom(func(a, b): return a.length() > b.length())
 	# Widest rows first guarantee straight legal paths without dropping targets.
 	while true:
@@ -402,6 +405,10 @@ static func _shaped_fallback(targets: Array, difficulty: Dictionary, category: S
 				if words[index].length() > rows[index]["columns"].size():
 					fits = false
 		if not fits:
+			if difficulty.has("grid_size_cap") and size >= int(difficulty["grid_size_cap"]):
+				var rect_diff := difficulty.duplicate(true)
+				rect_diff["board_shape"] = "rectangle"
+				return _emergency_fallback(targets, bonus_candidates, rect_diff, category, mode, rng)
 			size += 1
 			continue
 		var grid := _empty_grid(size)
@@ -418,7 +425,7 @@ static func _shaped_fallback(targets: Array, difficulty: Dictionary, category: S
 		ContentSafety.sanitize_accidental_denied_strings(grid, placements, func(r, c): return occupied.has("%d,%d" % [r, c]), rng)
 		var adjusted := difficulty.duplicate(true)
 		adjusted["grid_size"] = size
-		var result := _build_result({"grid": grid, "placements": placements, "bonus_words": [], "score": 0.0}, targets, adjusted, category, MAX_GENERATION_ATTEMPTS)
+		var result := _build_result({"grid": grid, "placements": placements, "bonus_words": placed_bonus_words, "score": 0.0}, targets, adjusted, category, MAX_GENERATION_ATTEMPTS)
 		result["fallback_reason"] = "shape-preserving guaranteed target placement"
 		return result
 	return {}

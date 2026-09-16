@@ -11,7 +11,7 @@ const FIELD_NOTE_DEFINITIONS: Array[Dictionary] = [
 	{ "id": "bonus-words", "title": "Wildword Sketch", "description": "Find two bonus words across puzzles.", "target": 2, "reward": 20 },
 	{ "id": "reverse-word", "title": "Root in Reverse", "description": "Find a word placed in reverse.", "target": 1, "reward": 15 },
 	{ "id": "diagonal-word", "title": "Diagonal Trail", "description": "Find a word placed diagonally.", "target": 1, "reward": 15 },
-	{ "id": "powerup-use", "title": "Pack the Toolkit", "description": "Use one tactical power-up.", "target": 1, "reward": 15 },
+	{ "id": "powerup-use", "title": "Pack the Kit", "description": "Use one Garden Boost.", "target": 1, "reward": 15 },
 	{ "id": "water-plant", "title": "Morning Dew", "description": "Water one plant.", "target": 1, "reward": 15 },
 	{ "id": "bloom-plant", "title": "First Blossom", "description": "Bloom one plant.", "target": 1, "reward": 30 },
 	{ "id": "category-pair", "title": "Two Groves", "description": "Complete puzzles in two different categories.", "target": 2, "reward": 25 },

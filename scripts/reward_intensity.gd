@@ -103,6 +103,10 @@ static func get_event_intensity(event: Dictionary) -> String:
 	var kind := str(event.get("kind", ""))
 	if kind == "achievement":
 		return get_achievement_intensity(event.get("achievement", {}))
+	# PresentationQueue.KIND_ORDER is the single source of truth for valid
+	# presentation event kinds; fail loudly instead of silently rendering a
+	# typo'd/unregistered kind as "routine".
+	assert(PresentationQueue.KIND_ORDER.has(kind), "RewardIntensity.get_event_intensity: \"%s\" is not a registered presentation kind" % kind)
 	return str(EVENT_INTENSITY.get(kind, "routine"))
 
 static func get_presentation(intensity: String) -> Dictionary:

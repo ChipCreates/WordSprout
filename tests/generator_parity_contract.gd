@@ -9,8 +9,7 @@ func _rng(seed_value: int) -> RandomNumberGenerator:
 	return rng
 
 func _check(condition: bool, message: String) -> void:
-	if not condition and not failures.has(message):
-		failures.append(message)
+	TestHarness.check(failures, condition, message)
 
 func _ready() -> void:
 	# Same certification properties as the original puzzleGenerator.test.ts.
@@ -47,16 +46,19 @@ func _ready() -> void:
 		_check(PuzzleGenerator.validate_puzzle_invariants(result, difficulty).is_empty(), "masked boards must keep all paths within legal cells")
 		for p in result["placements"].values():
 			_check(p["dc"] == 1 and p["dr"] == 0, "configured direction restriction must be honored")
+	var shaped_fallback_difficulty := PuzzleGenerator.get_puzzle_difficulty(11, "standard", 7)
+	shaped_fallback_difficulty["board_shape"] = "triangle"
+	var shaped_fallback := PuzzleGenerator._shaped_fallback(["MINT", "ROSE", "SAGE"], ["ROOT", "SEED"], shaped_fallback_difficulty, "Shape", "standard", _rng(25))
+	_check(not shaped_fallback["bonus_words"].is_empty(), "shaped fallback boards must retain at least one offered bonus word")
+	for word in shaped_fallback["bonus_words"]:
+		_check(shaped_fallback["placements"].has(word), "every shaped-fallback bonus must have a selectable placement")
 	var easy := _distribution("easy")
 	var challenging := _distribution("challenging")
 	print("generator-parity distributions: easy=", easy, " challenging=", challenging)
 	_check(challenging["diagonal"] > easy["diagonal"] + 0.2, "challenging boards must be materially more diagonal")
 	_check(challenging["reverse"] > easy["reverse"] + 0.15, "challenging boards must be materially more reversed")
 	_check(challenging["overlap"] > easy["overlap"] + 0.02, "challenging boards must be materially more interconnected")
-	for message in failures:
-		push_error(message)
-	print("generator-parity-contract: ", "passed (500 boards, determinism, fallback, shapes, directions, difficulty distributions)" if failures.is_empty() else "%d failures" % failures.size())
-	get_tree().quit(0 if failures.is_empty() else 1)
+	get_tree().quit(TestHarness.report("generator-parity-contract", failures, "passed (500 boards, determinism, fallback, shapes, directions, difficulty distributions)"))
 
 func _distribution(mode: String) -> Dictionary:
 	var total := 0

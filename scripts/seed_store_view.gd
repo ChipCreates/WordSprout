@@ -184,48 +184,47 @@ func _add_cosmetic_card(cosmetic_id: String, title: String, description: String)
 	var owned := (cosmetic_id == "golden-crest" and bool(GameState.data.get("has_golden_crest", false))) or Array(GameState.data.get("unlocked_themes", [])).has(cosmetic_id.trim_suffix("-theme"))
 	_card(title, description, int(definition["cost"]), "Redeem", _buy_cosmetic.bind(cosmetic_id, int(definition["cost"])), owned)
 
-func _buy_plant(plant_id: String, cost: int) -> bool:
-	var owned: Array = GameState.data.get("owned_plants", [])
-	if owned.has(plant_id) or int(GameState.data.get("seeds", 0)) < cost:
-		return false
-	GameState.data["seeds"] = int(GameState.data["seeds"]) - cost
-	owned.append(plant_id)
-	GameState.data["owned_plants"] = owned
-	GameState.save_data()
-	_rebuild()
-	_show_status("🎉 Plant added to your conservatory.")
-	return true
-
-func _buy_powerup(powerup_id: String) -> bool:
-	var result := Powerups.purchase_charge(int(GameState.data.get("seeds", 0)), Powerups.normalize_inventory(GameState.data.get("powerup_inventory")), powerup_id)
-	if not bool(result["purchased"]):
-		return false
-	GameState.data["seeds"] = result["seeds"]
-	GameState.data["powerup_inventory"] = result["inventory"]
-	GameState.save_data()
-	_rebuild()
-	_show_status("🌱 Charge added to your inventory.")
-	return true
-
-func _buy_cosmetic(cosmetic_id: String, cost: int) -> bool:
+func _attempt_purchase(cost: int, apply: Callable, success_message: String) -> void:
 	if int(GameState.data.get("seeds", 0)) < cost:
-		return false
+		return
+	GameState.data["seeds"] = int(GameState.data["seeds"]) - cost
+	apply.call()
+	GameState.save_data()
+	_rebuild()
+	_show_status(success_message)
+
+func _buy_plant(plant_id: String, cost: int) -> void:
+	var owned: Array = GameState.data.get("owned_plants", [])
+	if owned.has(plant_id):
+		return
+	_attempt_purchase(cost, func():
+		owned.append(plant_id)
+		GameState.data["owned_plants"] = owned
+	, "🎉 Plant added to your conservatory.")
+
+func _buy_powerup(powerup_id: String) -> void:
+	if not Powerups.POWERUP_DEFINITIONS.has(powerup_id):
+		return
+	var cost: int = int(Powerups.POWERUP_DEFINITIONS[powerup_id]["cost"])
+	_attempt_purchase(cost, func():
+		var inventory := Powerups.normalize_inventory(GameState.data.get("powerup_inventory"))
+		GameState.data["powerup_inventory"] = Powerups.add_charge(inventory, powerup_id)
+	, "🌱 Charge added to your inventory.")
+
+func _buy_cosmetic(cosmetic_id: String, cost: int) -> void:
 	if cosmetic_id == "golden-crest" and bool(GameState.data.get("has_golden_crest", false)):
-		return false
+		return
 	var existing_themes: Array = GameState.data.get("unlocked_themes", [])
 	var theme_id := cosmetic_id.trim_suffix("-theme")
 	if cosmetic_id != "golden-crest" and existing_themes.has(theme_id):
-		return false
-	GameState.data["seeds"] = int(GameState.data["seeds"]) - cost
-	if cosmetic_id == "golden-crest":
-		GameState.data["has_golden_crest"] = true
-	else:
-		existing_themes.append(theme_id)
-		GameState.data["unlocked_themes"] = existing_themes
-	GameState.save_data()
-	_rebuild()
-	_show_status("✨ Store item unlocked.")
-	return true
+		return
+	_attempt_purchase(cost, func():
+		if cosmetic_id == "golden-crest":
+			GameState.data["has_golden_crest"] = true
+		else:
+			existing_themes.append(theme_id)
+			GameState.data["unlocked_themes"] = existing_themes
+	, "✨ Store item unlocked.")
 
 func _show_status(message: String) -> void:
 	status_label.text = message

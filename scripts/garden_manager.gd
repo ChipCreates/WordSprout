@@ -99,17 +99,28 @@ static func fertilize_plant(plant_id: String, plant_name: String) -> Dictionary:
 
 	return _apply_bloom_if_crossed(plant_id, plant_name, current_growth, new_growth, "🧪 Fertilized! %s growth boosted by 25%%!" % plant_name)
 
-static func _apply_bloom_if_crossed(plant_id: String, plant_name: String, previous_growth: float, new_growth: float, growth_message: String) -> Dictionary:
+## `batch`: deliberate, explicit opt-out of the per-plant presentation side
+## effects (record_plant_bloom's field-note event, the "bloom" audio cue,
+## and the major-bloom signature) for water_all_ready's use only. That
+## caller is bulk-processing several plants as a single player action and
+## already fires those same cues once for the whole batch afterward (see
+## water_all_ready) -- BloomEvents.make_bloom_events is documented to stamp
+## a batch's ids together rather than one at a time, so per-plant callers
+## (water_plant/fertilize_plant, batch == false) keep doing it here exactly
+## as before, while the batch caller collects the bloom occurrence fields
+## from the returned Dictionary and applies the shared side effects itself.
+static func _apply_bloom_if_crossed(plant_id: String, plant_name: String, previous_growth: float, new_growth: float, growth_message: String, batch: bool = false) -> Dictionary:
 	if new_growth == 100 and previous_growth < 100:
 		var plant: Variant = PlantsCatalog.get_plant_by_id(plant_id)
 		var tier: String = plant["tier"] if plant != null else "Common"
 		var bounty: int = Economy.get_plant_economy(plant)["bloom_bounty"] if plant != null else Economy.STARTER_BLOOM_BOUNTY
 		GameState.data["seeds"] = int(GameState.data.get("seeds", 0)) + bounty
-		record_plant_bloom({ "plant_id": plant_id, "plant_name": plant_name, "tier": tier, "bounty": bounty })
-		AudioManager.play_event("bloom")
-		if BloomEvents.bloom_intensity(tier) == "exceptional":
-			AudioManager.play_signature("major-bloom")
-		return { "success": true, "message": "🎉 %s bloomed! +%d Seeds" % [plant_name, bounty], "bloomed": true }
+		if not batch:
+			record_plant_bloom({ "plant_id": plant_id, "plant_name": plant_name, "tier": tier, "bounty": bounty })
+			AudioManager.play_event("bloom")
+			if BloomEvents.bloom_intensity(tier) == "exceptional":
+				AudioManager.play_signature("major-bloom")
+		return { "success": true, "message": "🎉 %s bloomed! +%d Seeds" % [plant_name, bounty], "bloomed": true, "plant_id": plant_id, "plant_name": plant_name, "tier": tier, "bounty": bounty }
 	return { "success": true, "message": growth_message, "bloomed": false }
 
 ## Cures are never Seed-purchasable -- the only way to earn a charge is
@@ -166,18 +177,22 @@ static func water_all_ready(now: int = -1) -> Dictionary:
 		var new_growth: float = min(100, current_growth + GROWTH_INCREMENT)
 		watered_timestamps[plant_id] = now
 		growth_by_plant[plant_id] = new_growth
-		if new_growth == 100 and current_growth < 100:
+		# batch == true: this call already adds the bloom bounty to
+		# GameState.data["seeds"] (same net total as the old inline
+		# `+= total_bounty` below, just accrued per-plant instead of once
+		# at the end) but skips record_plant_bloom/audio -- those fire once
+		# for the whole batch after the loop instead of once per plant.
+		var bloom_result: Dictionary = _apply_bloom_if_crossed(plant_id, plant["name"], current_growth, new_growth, "", true)
+		if bloom_result["bloomed"]:
 			bloom_count += 1
-			var bounty: int = Economy.get_plant_economy(plant)["bloom_bounty"]
-			total_bounty += bounty
-			bloomed_occurrences.append({ "plant_id": plant_id, "plant_name": plant["name"], "tier": plant["tier"], "bounty": bounty })
+			total_bounty += int(bloom_result["bounty"])
+			bloomed_occurrences.append({ "plant_id": bloom_result["plant_id"], "plant_name": bloom_result["plant_name"], "tier": bloom_result["tier"], "bounty": bloom_result["bounty"] })
 
 	GameState.data["watered_timestamps"] = watered_timestamps
 	GameState.data["growth_by_plant"] = growth_by_plant
 	GameState.record_field_note_event({ "kind": "plant_watered" })
 	AudioManager.play_event("watering")
 	if bloom_count > 0:
-		GameState.data["seeds"] = int(GameState.data.get("seeds", 0)) + total_bounty
 		var tiers: Array = []
 		for occurrence in bloomed_occurrences:
 			tiers.append(occurrence["tier"])

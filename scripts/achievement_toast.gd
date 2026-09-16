@@ -18,14 +18,11 @@ func present(event: Dictionary, duration: float = 6.0, _presentation: Dictionary
 		duration = 0.0
 	var achievement: Dictionary = event.get("achievement", {})
 	var image_name: String = str(achievement.get("image", ""))
-	if image_name != "":
-		badge_texture.texture = load("res://assets/achievements/%s" % image_name)
-		badge_texture.visible = true
-		badge_fallback.visible = false
-	else:
-		badge_fallback.text = str(achievement.get("icon", "🏆"))
-		badge_texture.visible = false
-		badge_fallback.visible = true
+	# Tiered achievements without their own art fall back to a shared rich
+	# trophy badge instead of an emoji glyph.
+	badge_texture.texture = load("res://assets/achievements/%s" % image_name) if image_name != "" else load("res://assets/achievements/badge-achievement.png")
+	badge_texture.visible = true
+	badge_fallback.visible = false
 	name_label.text = str(achievement.get("name", "New discovery"))
 
 	visible = true

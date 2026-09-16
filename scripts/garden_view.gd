@@ -32,6 +32,7 @@ const SHELF_TOKEN_SIZE := 40.0
 var _filter := "flora"
 var _cooldown_timer: Timer
 var _edge_scrollbar: VScrollBar
+var _water_buttons: Dictionary = {}
 
 func _ready() -> void:
 	$Margin/VBox/SummaryPanel.add_theme_stylebox_override("panel", StorybookStyle.summary_panel())
@@ -59,7 +60,7 @@ func _ready() -> void:
 	_cooldown_timer = Timer.new()
 	_cooldown_timer.wait_time = 1.0
 	add_child(_cooldown_timer)
-	_cooldown_timer.timeout.connect(_rebuild_plant_grid)
+	_cooldown_timer.timeout.connect(_update_cooldowns)
 	visibility_changed.connect(_on_visibility_changed)
 	_on_visibility_changed()
 
@@ -148,14 +149,37 @@ func _on_water_all_pressed() -> void:
 	_update_header(bloom_message if bloom_message != "" else message)
 	_rebuild()
 
+func _update_cooldowns() -> void:
+	for plant_id in _water_buttons.keys():
+		var button: Button = _water_buttons[plant_id]
+		if is_instance_valid(button):
+			_update_water_button(button, plant_id)
+
+func _update_water_button(button: Button, plant_id: String) -> void:
+	var watered_timestamps: Dictionary = GameState.data.get("watered_timestamps", {})
+	var last_watered: int = int(watered_timestamps.get(plant_id, 0))
+	var now: int = int(Time.get_unix_time_from_system() * 1000)
+	var remaining_ms: int = int(GardenCare.GARDEN_WATERING_COOLDOWN_MS) - (now - last_watered)
+	if remaining_ms > 0:
+		var hours: int = int(remaining_ms / 3600000.0)
+		var minutes: int = int((remaining_ms % 3600000) / 60000.0)
+		var seconds: int = int((remaining_ms % 60000) / 1000.0)
+		button.text = "Water in %dh %dm %ds" % [hours, minutes, seconds]
+		button.disabled = true
+	else:
+		if button.disabled or button.text == "":
+			button.add_theme_stylebox_override("normal", StorybookStyle.action_button())
+		button.text = "🚿 Water Vessel"
+		button.disabled = false
+
 func _rebuild_plant_grid() -> void:
 	for child in plant_grid.get_children():
 		child.queue_free()
+	_water_buttons.clear()
 
 	var owned_plants: Array = GameState.data.get("owned_plants", [])
 	var growth_by_plant: Dictionary = GameState.data.get("growth_by_plant", {})
 	var afflictions: Dictionary = GameState.data.get("afflictions", {})
-	var now: int = int(Time.get_unix_time_from_system() * 1000)
 
 	for plant_id in owned_plants:
 		var plant: Variant = PlantsCatalog.get_plant_by_id(plant_id)
@@ -167,9 +191,9 @@ func _rebuild_plant_grid() -> void:
 		if _filter == "seedlings" and growth >= 100.0:
 			continue
 		var affliction: Variant = afflictions.get(plant_id, null)
-		plant_grid.add_child(_build_plant_card(plant, growth, affliction, now))
+		plant_grid.add_child(_build_plant_card(plant, growth, affliction))
 
-func _build_plant_card(plant: Dictionary, growth: float, affliction: Variant, now: int) -> Control:
+func _build_plant_card(plant: Dictionary, growth: float, affliction: Variant) -> Control:
 	var plant_id: String = plant["id"]
 	var is_afflicted := affliction != null
 	var severity: int = int(affliction["severity"]) if is_afflicted else 0
@@ -252,10 +276,6 @@ func _build_plant_card(plant: Dictionary, growth: float, affliction: Variant, no
 	growth_bar.value = growth
 	body.add_child(growth_bar)
 
-	var watered_timestamps: Dictionary = GameState.data.get("watered_timestamps", {})
-	var last_watered: int = int(watered_timestamps.get(plant_id, 0))
-	var remaining_ms: int = int(GardenCare.GARDEN_WATERING_COOLDOWN_MS) - (now - last_watered)
-	var on_cooldown: bool = remaining_ms > 0
 	var fully_bloomed: bool = growth >= 100.0
 
 	if is_afflicted:
@@ -277,16 +297,10 @@ func _build_plant_card(plant: Dictionary, growth: float, affliction: Variant, no
 	if fully_bloomed:
 		water_button.text = "Fully Bloomed ✨"
 		water_button.disabled = true
-	elif on_cooldown:
-		var hours: int = int(remaining_ms / 3600000.0)
-		var minutes: int = int((remaining_ms % 3600000) / 60000.0)
-		var seconds: int = int((remaining_ms % 60000) / 1000.0)
-		water_button.text = "Water in %dh %dm %ds" % [hours, minutes, seconds]
-		water_button.disabled = true
 	else:
-		water_button.text = "🚿 Water Vessel"
-		water_button.add_theme_stylebox_override("normal", StorybookStyle.action_button())
 		water_button.pressed.connect(func(): _on_water_pressed(plant_id, plant["name"]))
+		_update_water_button(water_button, plant_id)
+		_water_buttons[plant_id] = water_button
 	body.add_child(water_button)
 
 	if not fully_bloomed:
@@ -373,19 +387,18 @@ func _build_hero(plant_id: String, growth: float, affliction: Variant, severity:
 
 	return hero
 
-func _on_water_pressed(plant_id: String, plant_name: String) -> void:
-	var result := GardenManager.water_plant(plant_id, plant_name)
+func _apply_plant_action(plant_id: String, plant_name: String, action: Callable) -> void:
+	var result: Dictionary = action.call(plant_id, plant_name)
 	var bloom_message := _drain_bloom_messages()
 	_update_header(bloom_message if bloom_message != "" else result["message"])
 	_check_achievements()
 	_rebuild()
 
+func _on_water_pressed(plant_id: String, plant_name: String) -> void:
+	_apply_plant_action(plant_id, plant_name, GardenManager.water_plant)
+
 func _on_fertilize_pressed(plant_id: String, plant_name: String) -> void:
-	var result := GardenManager.fertilize_plant(plant_id, plant_name)
-	var bloom_message := _drain_bloom_messages()
-	_update_header(bloom_message if bloom_message != "" else result["message"])
-	_check_achievements()
-	_rebuild()
+	_apply_plant_action(plant_id, plant_name, GardenManager.fertilize_plant)
 
 func _check_achievements() -> void:
 	var newly_unlocked: Array = GameState.check_for_new_achievements()

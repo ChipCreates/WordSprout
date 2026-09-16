@@ -24,7 +24,7 @@
     { "id": "80-b", "kind": "standard", "required": true, "word_source": { "category_name": "Gardening" }, "difficulty_override": { "reverse_word_probability_delta": 0.08 }, "visual_theme_key": "verdant-beyond", "modifier": { "difficulty_bias": { "max_word_length_delta": 1 } }, "xp_multiplier": 1.4, "mastery_weight": 1.0 }
   ],
   "23": [
-    { "id": "23-a", "kind": "standard", "required": true, "word_source": { "category_name": "Nature" }, "difficulty_override": { "grid_size_delta": 1, "diagonal_probability_delta": 0.1 }, "visual_theme_key": null, "modifier": null, "xp_multiplier": 1.1, "mastery_weight": 1.0 },
+    { "id": "23-a", "kind": "standard", "required": true, "word_source": { "category_name": "Nature" }, "difficulty_override": { "grid_size_delta": 1, "diagonal_probability_delta": 0.1, "board_shape": "diamond" }, "visual_theme_key": null, "modifier": null, "xp_multiplier": 1.1, "mastery_weight": 1.0 },
     { "id": "23-b", "kind": "standard", "required": true, "word_source": { "category_name": "Gardening" }, "difficulty_override": { "grid_size_delta": -1, "max_word_length_delta": 1 }, "visual_theme_key": null, "modifier": null, "xp_multiplier": 1.25, "mastery_weight": 1.0 }
   ]
 }

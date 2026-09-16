@@ -13,6 +13,11 @@ extends Node
 
 const SAVE_PATH := "user://save.json"
 const SCHEMA_VERSION := 1
+const LOADOUT_SLOT_COUNT := 6
+
+signal field_note_ready(note_ids: Array)
+signal field_notes_rotated(expedition_index: int)
+signal garden_boost_loadout_changed(loadout: Array)
 
 var data: Dictionary = {}
 
@@ -68,6 +73,8 @@ static func default_data() -> Dictionary:
 
 		# Powerups (src/powerups.ts)
 		"powerup_inventory": Powerups.default_inventory(),
+		"garden_boost_loadout": default_garden_boost_loadout(),
+		"unread_field_note_ids": [],
 
 		# Player progression (XP/Rank/Mastery redesign) -- additive fields so
 		# old saves backfill them safely via _merge_with_defaults() below.
@@ -106,6 +113,14 @@ static func _merge_with_defaults(loaded: Dictionary) -> Dictionary:
 	var merged := default_data()
 	for key in loaded:
 		merged[key] = loaded[key]
+	# A missing loadout means an old save: establish the free Hint starter.
+	# A present loadout is user data, so normalize it without silently adding Hint.
+	if loaded.has("garden_boost_loadout"):
+		merged["garden_boost_loadout"] = normalize_garden_boost_loadout(loaded["garden_boost_loadout"])
+	else:
+		merged["garden_boost_loadout"] = default_garden_boost_loadout()
+	var unread: Variant = merged.get("unread_field_note_ids", [])
+	merged["unread_field_note_ids"] = unread.duplicate() if unread is Array else []
 	var xp_value: Variant = merged.get("xp", 0)
 	merged["xp"] = maxi(0, int(xp_value)) if xp_value is int or xp_value is float else 0
 	var discovery_ids: Variant = merged.get("xp_granted_discovery_ids", [])
@@ -113,6 +128,76 @@ static func _merge_with_defaults(loaded: Dictionary) -> Dictionary:
 	var stage_progress: Variant = merged.get("stage_progress", {})
 	merged["stage_progress"] = stage_progress.duplicate(true) if stage_progress is Dictionary else {}
 	return merged
+
+static func default_garden_boost_loadout() -> Array:
+	return ["single-letter-sprout", "", "", "", "", ""]
+
+## Normalizes persisted loadout data without assigning a missing starter.
+## Unknown IDs, duplicates, and malformed values become empty slots; the first
+## valid occurrence wins and the result is always exactly six slots.
+static func normalize_garden_boost_loadout(value: Variant) -> Array:
+	var normalized: Array = []
+	var seen := {}
+	var source: Array = value if value is Array else []
+	for raw_id in source:
+		var boost_id := str(raw_id)
+		if boost_id.is_empty() or not Powerups.POWERUP_DEFINITIONS.has(boost_id) or seen.has(boost_id):
+			normalized.append("")
+			continue
+		seen[boost_id] = true
+		normalized.append(boost_id)
+	while normalized.size() < LOADOUT_SLOT_COUNT:
+		normalized.append("")
+	if normalized.size() > LOADOUT_SLOT_COUNT:
+		normalized.resize(LOADOUT_SLOT_COUNT)
+	return normalized
+
+## Pure read: normalizes without writing back to `data`. Callers that need
+## the corrected shape persisted go through _commit_garden_boost_loadout().
+func get_garden_boost_loadout() -> Array:
+	var normalized := normalize_garden_boost_loadout(data.get("garden_boost_loadout", default_garden_boost_loadout()))
+	return normalized.duplicate()
+
+## Shared tail for every garden-boost mutator: normalize, persist, notify.
+func _commit_garden_boost_loadout(next: Array) -> void:
+	var normalized := normalize_garden_boost_loadout(next)
+	data["garden_boost_loadout"] = normalized
+	save_data()
+	garden_boost_loadout_changed.emit(normalized.duplicate())
+
+func assign_garden_boost(slot_index: int, boost_id: String) -> bool:
+	if slot_index < 0 or slot_index >= LOADOUT_SLOT_COUNT or not Powerups.POWERUP_DEFINITIONS.has(boost_id):
+		return false
+	var next := get_garden_boost_loadout()
+	var previous_slot := find_garden_boost_slot(boost_id)
+	if previous_slot >= 0 and previous_slot != slot_index:
+		next[previous_slot] = ""
+	next[slot_index] = boost_id
+	_commit_garden_boost_loadout(next)
+	return true
+
+func remove_garden_boost(slot_index: int) -> bool:
+	if slot_index < 0 or slot_index >= LOADOUT_SLOT_COUNT:
+		return false
+	var next := get_garden_boost_loadout()
+	if str(next[slot_index]).is_empty():
+		return false
+	next[slot_index] = ""
+	_commit_garden_boost_loadout(next)
+	return true
+
+func swap_garden_boost_slots(first_slot: int, second_slot: int) -> bool:
+	if first_slot < 0 or first_slot >= LOADOUT_SLOT_COUNT or second_slot < 0 or second_slot >= LOADOUT_SLOT_COUNT or first_slot == second_slot:
+		return false
+	var next := get_garden_boost_loadout()
+	var temporary: Variant = next[first_slot]
+	next[first_slot] = next[second_slot]
+	next[second_slot] = temporary
+	_commit_garden_boost_loadout(next)
+	return true
+
+func find_garden_boost_slot(boost_id: String) -> int:
+	return get_garden_boost_loadout().find(boost_id)
 
 func load_data() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -122,17 +207,23 @@ func load_data() -> void:
 	if file == null:
 		data = default_data()
 		return
-	var parsed = JSON.parse_string(file.get_as_text())
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	data = _merge_with_defaults(parsed) if parsed is Dictionary else default_data()
+
+## Reapplies the progression shape to `data` in place so a malformed or
+## partially migrated in-memory value cannot poison the next save. Named and
+## called out explicitly (rather than inlined in save_data()) because it
+## replaces `data`'s contents as a side effect -- callers holding a reference
+## into the old dictionary should not assume it stays unchanged across a save.
+func _normalize_before_save() -> void:
+	data = _merge_with_defaults(data)
 
 func save_data() -> void:
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
 		push_error("GameState: could not open %s for writing" % SAVE_PATH)
 		return
-	# Reapply the progression shape before serializing so a malformed or
-	# partially migrated in-memory value cannot poison the next save.
-	data = _merge_with_defaults(data)
+	_normalize_before_save()
 	file.store_string(JSON.stringify(data))
 	var write_error := file.get_error()
 	file.close()
@@ -185,7 +276,33 @@ func check_for_new_achievements() -> Array:
 ## -- in practice the caller should still call claim_field_note explicitly;
 ## this just keeps field_notes_state up to date as a side effect.
 func record_field_note_event(event: Dictionary) -> void:
+	if not data.has("unread_field_note_ids") or not data["unread_field_note_ids"] is Array:
+		data["unread_field_note_ids"] = []
+	var before: Array = FieldNotes.get_field_notes_view(data["field_notes_state"])
 	data["field_notes_state"] = FieldNotes.apply_field_note_event(data["field_notes_state"], event)
+	var after: Array = FieldNotes.get_field_notes_view(data["field_notes_state"])
+	var newly_ready: Array = []
+	for note in after:
+		if bool(note["completed"]) and not bool(note["claimed"]):
+			var was_ready := false
+			for previous in before:
+				if previous["id"] == note["id"]:
+					was_ready = bool(previous["completed"]) and not bool(previous["claimed"])
+					break
+			if not was_ready and not data["unread_field_note_ids"].has(note["id"]):
+				data["unread_field_note_ids"].append(note["id"])
+				newly_ready.append(note["id"])
+	if not newly_ready.is_empty():
+		field_note_ready.emit(newly_ready.duplicate())
+
+func open_field_kit() -> void:
+	if data.get("unread_field_note_ids", []).is_empty():
+		return
+	data["unread_field_note_ids"] = []
+	save_data()
+
+func unread_field_note_count() -> int:
+	return Array(data.get("unread_field_note_ids", [])).size()
 
 ## Returns the persisted progress record for one level, creating the additive
 ## StageProgress shape when an older save has no entry yet.
@@ -233,9 +350,14 @@ func record_game_completed(level: int, game_index: int, bonus_words: int = 0, hi
 ## Returns the reward seed amount if the note was newly claimed, or -1 if
 ## it couldn't be claimed (not completed, or already claimed).
 func claim_field_note(note_id: String) -> int:
+	var previous_expedition := int(data["field_notes_state"].get("expedition_index", 0))
 	var result: Variant = FieldNotes.claim_field_note(data["field_notes_state"], note_id)
 	if result == null:
 		return -1
 	data["field_notes_state"] = result["state"]
 	data["seeds"] = int(data.get("seeds", 0)) + int(result["reward"])
+	data["unread_field_note_ids"] = Array(data.get("unread_field_note_ids", [])).filter(func(id): return id != note_id)
+	if int(data["field_notes_state"].get("expedition_index", 0)) != previous_expedition:
+		field_notes_rotated.emit(int(data["field_notes_state"]["expedition_index"]))
+	save_data()
 	return result["reward"]

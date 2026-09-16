@@ -103,6 +103,22 @@ static func _queue_milestone(completed_level: int) -> void:
 			return
 	milestone_queue.append({ "kind": "milestone", "level": completed_level })
 
+## Shared by both region-reward claim sites below: builds the claim key,
+## checks/records it in `claimed`, and (if not already claimed) grants the
+## seeds and builds the "region-transition" event. Returns
+## {"claimed": <possibly-duplicated-and-appended Array>, "event": Dictionary or null}
+## so callers can thread `claimed` through and collect events exactly as
+## the original inline blocks did.
+static func _claim_region_reward(claimed: Array, region_id: String, kind: String, level: int, seeds: int) -> Dictionary:
+	var key: String = Regions.region_reward_claim_key(region_id, kind)
+	if claimed.has(key):
+		return { "claimed": claimed, "event": null }
+	var updated_claimed: Array = claimed.duplicate()
+	updated_claimed.append(key)
+	GameState.data["seeds"] = int(GameState.data["seeds"]) + seeds
+	var event: Dictionary = { "kind": "region-transition", "region_id": region_id, "transition": kind, "reward_seeds": seeds, "level": level }
+	return { "claimed": updated_claimed, "event": event }
+
 ## Grants a region's entry/completion Seed reward exactly once, ever, per
 ## save -- claimed_region_rewards is the actual exactly-once source of
 ## truth. Regions are contiguous with no gaps, so completing a region's
@@ -114,21 +130,17 @@ static func _queue_region_rewards(completed_level: int) -> void:
 	var claimed: Array = GameState.data["claimed_region_rewards"]
 	var events: Array = []
 
-	var completion_key: String = Regions.region_reward_claim_key(region["id"], "completion")
-	if not claimed.has(completion_key):
-		claimed = claimed.duplicate()
-		claimed.append(completion_key)
-		GameState.data["seeds"] = int(GameState.data["seeds"]) + int(region["completion_reward"]["seeds"])
-		events.append({ "kind": "region-transition", "region_id": region["id"], "transition": "completion", "reward_seeds": region["completion_reward"]["seeds"], "level": completed_level })
+	var completion_result: Dictionary = _claim_region_reward(claimed, region["id"], "completion", completed_level, int(region["completion_reward"]["seeds"]))
+	claimed = completion_result["claimed"]
+	if completion_result["event"] != null:
+		events.append(completion_result["event"])
 
 	var next_region: Dictionary = Regions.region_for_level(completed_level + 1)
 	if next_region["id"] != region["id"] and next_region["entry_reward"] != null:
-		var entry_key: String = Regions.region_reward_claim_key(next_region["id"], "entry")
-		if not claimed.has(entry_key):
-			claimed = claimed.duplicate()
-			claimed.append(entry_key)
-			GameState.data["seeds"] = int(GameState.data["seeds"]) + int(next_region["entry_reward"]["seeds"])
-			events.append({ "kind": "region-transition", "region_id": next_region["id"], "transition": "entry", "reward_seeds": next_region["entry_reward"]["seeds"], "level": completed_level })
+		var entry_result: Dictionary = _claim_region_reward(claimed, next_region["id"], "entry", completed_level, int(next_region["entry_reward"]["seeds"]))
+		claimed = entry_result["claimed"]
+		if entry_result["event"] != null:
+			events.append(entry_result["event"])
 
 	GameState.data["claimed_region_rewards"] = claimed
 	if not events.is_empty():

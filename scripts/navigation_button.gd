@@ -12,6 +12,7 @@ var _sheet: Texture2D
 var _tier := 0
 var _row := -1
 var _depressed := false
+var _badge: Label
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(88, 88)
@@ -36,9 +37,20 @@ func _ready() -> void:
 	label.add_theme_font_size_override("font_size", 13)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(label)
+	_badge = Label.new()
+	_badge.text = ""
+	_badge.visible = false
+	_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_badge.add_theme_color_override("font_color", Color("f1ca5e"))
+	_badge.add_theme_font_size_override("font_size", 11)
+	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_child(_badge)
 	tooltip_text = "Open %s." % caption
-	button_down.connect(func(): _depressed = true)
-	button_up.connect(func(): _depressed = false)
+	button_down.connect(func(): _depressed = true; _refresh_art())
+	button_up.connect(func(): _depressed = false; _refresh_art())
+	toggled.connect(func(_toggled_on: bool): _refresh_art())
+	pressed.connect(_refresh_art)
+	get_viewport().size_changed.connect(_refresh_art)
 	_refresh_art()
 
 func set_mobile_layout(mobile: bool, cell_width: float) -> void:
@@ -46,7 +58,16 @@ func set_mobile_layout(mobile: bool, cell_width: float) -> void:
 	art.custom_minimum_size = Vector2(40, 40) if mobile else Vector2(64, 64)
 	caption_label.add_theme_font_size_override("font_size", 11 if mobile else 13)
 
-func _process(_delta: float) -> void:
+func set_notification_badge(count: int) -> void:
+	if _badge == null:
+		return
+	_badge.visible = count > 0
+	_badge.text = "●  New Field Note" if count > 0 else ""
+
+## Called externally after something outside this button (e.g. the shell's
+## tab-unlock gating) mutates `disabled` directly, since Godot does not emit
+## a signal for that property change on its own.
+func refresh_art() -> void:
 	_refresh_art()
 
 func _refresh_art() -> void:

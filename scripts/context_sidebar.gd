@@ -20,9 +20,10 @@ const AVATAR_ROWS := 2
 @onready var expedition_label: Label = $Margin/Column/FieldNotesSection/FieldNotesHeading/ExpeditionLabel
 @onready var field_notes_list: VBoxContainer = $Margin/Column/FieldNotesSection/FieldNotesList
 
-var _play_instance
+var _play_instance: Control
 var _toolkit_buttons: Dictionary = {}
 var _hint_button: Button
+var _rank_detail_label: Label
 
 func _ready() -> void:
 	_style_original_profile()
@@ -67,10 +68,16 @@ func refresh_profile() -> void:
 	avatar.texture = atlas
 	var crest := " 🏆" if bool(GameState.data.get("has_golden_crest", false)) else ""
 	rank_title_label.text = "%s%s" % [rank["title"], crest]
-	level_label.text = "Unlocked level %d · %d XP" % [level, xp]
+	level_label.text = "Level %d  ·  %d XP" % [level, xp]
 	level_label.tooltip_text = "Highest unlocked level: %d. The Play board shows the level currently being played. Player progression: %d XP." % [level, xp]
 	rank_progress.value = PlayerProgression.get_rank_progress(xp) * 100.0
 	rank_progress.tooltip_text = "%s rank progress: %.0f%%" % [rank["title"], rank_progress.value]
+	if _rank_detail_label != null:
+		if rank_index >= 0 and rank_index < PlayerProgression.RANKS.size() - 1:
+			var next_rank: Dictionary = PlayerProgression.RANKS[rank_index + 1]
+			_rank_detail_label.text = "%d XP to %s" % [maxi(0, int(next_rank["min_xp"]) - xp), next_rank["title"]]
+		else:
+			_rank_detail_label.text = "Highest rank achieved"
 
 func refresh_toolkit() -> void:
 	var inventory: Dictionary = Powerups.normalize_inventory(GameState.data.get("powerup_inventory"))
@@ -125,29 +132,31 @@ func _build_field_note_row(note: Dictionary) -> PanelContainer:
 	row_style.corner_radius_top_right = 11
 	row_style.corner_radius_bottom_right = 11
 	row_style.corner_radius_bottom_left = 11
-	row_style.content_margin_left = 9.0
-	row_style.content_margin_top = 6.0
-	row_style.content_margin_right = 9.0
-	row_style.content_margin_bottom = 6.0
+	row_style.content_margin_left = 13.0
+	row_style.content_margin_top = 7.0
+	row_style.content_margin_right = 13.0
+	row_style.content_margin_bottom = 7.0
 
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", row_style)
 
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", 12)
 	card.add_child(row)
 
 	var copy := VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	copy.add_theme_constant_override("separation", 1)
+	copy.add_theme_constant_override("separation", 3)
 	var title_label := Label.new()
 	title_label.text = str(note["title"])
-	title_label.add_theme_font_size_override("font_size", 13)
+	title_label.add_theme_font_override("font", AppFonts.headline(700))
+	title_label.add_theme_font_size_override("font_size", 16)
 	copy.add_child(title_label)
 	var body_label := Label.new()
 	body_label.text = "Ready to collect" if completed else str(note["description"])
 	body_label.modulate = Color(1, 1, 1, 0.65)
-	body_label.add_theme_font_size_override("font_size", 11)
+	body_label.add_theme_font_override("font", AppFonts.body(500))
+	body_label.add_theme_font_size_override("font_size", 13)
 	body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	copy.add_child(body_label)
 	row.add_child(copy)
@@ -156,14 +165,15 @@ func _build_field_note_row(note: Dictionary) -> PanelContainer:
 	action.alignment = BoxContainer.ALIGNMENT_CENTER
 	var progress_label := Label.new()
 	progress_label.text = "%d/%d" % [int(note["progress"]), int(note["target"])]
-	progress_label.add_theme_font_size_override("font_size", 11)
+	progress_label.add_theme_font_override("font", AppFonts.headline(700))
+	progress_label.add_theme_font_size_override("font_size", 13)
 	progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	action.add_child(progress_label)
 	if claimed:
 		var claimed_label := Label.new()
 		claimed_label.text = "Collected"
 		claimed_label.add_theme_color_override("font_color", Color(0.5, 0.85, 0.5, 1))
-		claimed_label.add_theme_font_size_override("font_size", 11)
+		claimed_label.add_theme_font_size_override("font_size", 12)
 		action.add_child(claimed_label)
 	elif completed:
 		var collect_button := Button.new()
@@ -180,25 +190,27 @@ func _on_collect_pressed(note_id: String) -> void:
 
 func _build_toolkit_button(definition: Dictionary) -> Button:
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(0, 86)
+	button.custom_minimum_size = Vector2(0, 80)
 	button.tooltip_text = definition["description"]
 	var stack := VBoxContainer.new()
 	stack.name = "ArtColumn"
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation", 3)
 	button.add_child(stack)
 	var art := TextureRect.new()
 	art.texture = load(definition["image"])
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	art.custom_minimum_size = Vector2(30, 30)
+	art.custom_minimum_size = Vector2(36, 36)
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(art)
 	var caption := Label.new()
 	caption.name = "Caption"
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caption.add_theme_font_size_override("font_size", 11)
+	caption.add_theme_font_override("font", AppFonts.body(650))
+	caption.add_theme_font_size_override("font_size", 12)
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(caption)
 	button.text = ""
@@ -209,27 +221,34 @@ func _build_toolkit_button(definition: Dictionary) -> Button:
 
 func _style_original_profile() -> void:
 	var column := $Margin/Column
+	$Margin.add_theme_constant_override("margin_left", 20)
+	$Margin.add_theme_constant_override("margin_top", 12)
+	$Margin.add_theme_constant_override("margin_right", 20)
+	$Margin.add_theme_constant_override("margin_bottom", 12)
+	column.add_theme_constant_override("separation", 12)
 	var profile := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.098, 0.227, 0.169, 0.65)
 	style.border_color = Color("46664d")
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(20)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 18
-	style.content_margin_bottom = 18
+	style.content_margin_left = 20
+	style.content_margin_right = 20
+	style.content_margin_top = 14
+	style.content_margin_bottom = 14
 	profile.add_theme_stylebox_override("panel", style)
 	column.add_child(profile)
 	column.move_child(profile, 0)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
+	row.add_theme_constant_override("separation", 16)
 	profile.add_child(row)
 	avatar.reparent(row)
-	avatar.custom_minimum_size = Vector2(82, 146)
+	avatar.custom_minimum_size = Vector2(100, 154)
+	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var copy := VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	copy.alignment = BoxContainer.ALIGNMENT_CENTER
+	copy.add_theme_constant_override("separation", 7)
 	row.add_child(copy)
 	for label in [rank_title_label, level_label, rank_progress]:
 		label.reparent(copy)
@@ -237,13 +256,36 @@ func _style_original_profile() -> void:
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rank_title_label.add_theme_color_override("font_color", Color("98b99b"))
-	rank_title_label.add_theme_font_size_override("font_size", 20)
+	rank_title_label.add_theme_font_override("font", AppFonts.headline(800))
+	rank_title_label.add_theme_font_size_override("font_size", 22)
+	level_label.add_theme_font_override("font", AppFonts.body(700))
+	level_label.add_theme_font_size_override("font_size", 16)
+	rank_progress.custom_minimum_size.y = 9
+	_rank_detail_label = Label.new()
+	_rank_detail_label.modulate = Color(1, 1, 1, 0.72)
+	_rank_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_rank_detail_label.add_theme_font_override("font", AppFonts.body(500))
+	_rank_detail_label.add_theme_font_size_override("font_size", 14)
+	copy.add_child(_rank_detail_label)
 	$Margin/Column/ProfileBlock.hide()
 	$Margin/Column/HSeparator.hide()
 	toolkit_section.size_flags_vertical = Control.SIZE_FILL
+	toolkit_section.add_theme_constant_override("separation", 8)
+	$Margin/Column/ToolkitSection/ToolkitHeading.add_theme_font_override("font", AppFonts.headline(800))
+	$Margin/Column/ToolkitSection/ToolkitHeading.add_theme_font_size_override("font_size", 18)
 	toolkit_grid.columns = 3
-	toolkit_grid.add_theme_constant_override("h_separation", 6)
+	toolkit_grid.add_theme_constant_override("h_separation", 8)
 	toolkit_grid.add_theme_constant_override("v_separation", 8)
+	restart_button.text = "↻  Restart this board"
+	restart_button.custom_minimum_size.y = 42
+	restart_button.add_theme_font_override("font", AppFonts.body(700))
+	restart_button.add_theme_font_size_override("font_size", 15)
+	$Margin/Column/FieldNotesSection.add_theme_constant_override("separation", 10)
+	$Margin/Column/FieldNotesSection/FieldNotesHeading/FieldNotesTitle.add_theme_font_override("font", AppFonts.headline(800))
+	$Margin/Column/FieldNotesSection/FieldNotesHeading/FieldNotesTitle.add_theme_font_size_override("font_size", 20)
+	expedition_label.add_theme_font_override("font", AppFonts.body(700))
+	expedition_label.add_theme_font_size_override("font_size", 14)
+	field_notes_list.add_theme_constant_override("separation", 10)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(spacer)

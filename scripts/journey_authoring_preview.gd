@@ -5,7 +5,8 @@ extends Node2D
 @export var show_route := true
 
 func _process(_delta: float) -> void:
-	queue_redraw()
+	if Engine.is_editor_hint():
+		queue_redraw()
 
 func _draw() -> void:
 	var paths_root := get_parent().get_node_or_null("Paths")

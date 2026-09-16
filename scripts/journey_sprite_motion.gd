@@ -23,7 +23,7 @@ func set_running(running: bool) -> void:
 	_running = running
 	var player := $AnimationPlayer as AnimationPlayer
 	if running:
-		player.play("cycle")
+		player.play(JourneyEditorPreviewHelper.CYCLE_ANIMATION_NAME)
 	else:
 		player.pause()
 		phase = 0.0

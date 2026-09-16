@@ -7,12 +7,9 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(OUTPUT)
 	await _audit_waterfalls()
 	await _capture_motion()
-	AudioManager._music_player.stop()
+	TestHarness.stop_music()
 	await get_tree().process_frame
-	for failure in _failures:
-		push_error(failure)
-	print("journey-motion-render: ", "passed" if _failures.is_empty() else "failed")
-	get_tree().quit(0 if _failures.is_empty() else 1)
+	get_tree().quit(TestHarness.report("journey-motion-render", _failures))
 
 func _audit_waterfalls() -> void:
 	var authored: Node2D = load("res://scenes/journey_motion/background_animations.tscn").instantiate()

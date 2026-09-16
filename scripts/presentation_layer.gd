@@ -122,4 +122,8 @@ func _scene_for_event(kind: String) -> PackedScene:
 			return REWARD_SUMMARY_SCENE
 		"reward-summary":
 			return REWARD_SUMMARY_SCENE
+	# PresentationQueue.KIND_ORDER is the single source of truth for valid
+	# presentation event kinds; fail loudly instead of silently falling back
+	# to the level-complete card for a typo'd/unregistered kind.
+	assert(not PresentationQueue.KIND_ORDER.has(kind), "PresentationLayer._scene_for_event: \"%s\" is a registered kind with no scene mapped here" % kind)
 	return LEVEL_COMPLETE_SCENE

@@ -12,7 +12,7 @@ const MYSTICAL_REGIONS: Array[String] = [
 	"crystal-conservatory", "cloudreach-summit",
 ]
 
-static func get_theme_for_region(region_id: String):
+static func get_theme_for_region(region_id: String) -> VisualTheme:
 	if BOTANICAL_REGIONS.has(region_id):
 		return BOTANICAL_THEME
 	if MYSTICAL_REGIONS.has(region_id):

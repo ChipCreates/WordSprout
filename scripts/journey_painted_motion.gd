@@ -21,6 +21,13 @@ extends Node2D
 var _last_polygon := PackedVector2Array()
 var _last_texture: Texture2D
 var _last_source := ""
+var _last_effect_kind := -1
+var _last_strength := -1.0
+var _last_flow_direction := Vector2.ZERO
+var _last_drift_world := Vector2.ZERO
+var _last_sway_world := Vector2.ZERO
+var _last_water_tint := Color()
+var _constant_shader_params_synced := false
 
 func _ready() -> void:
 	_sync_geometry()
@@ -45,13 +52,28 @@ func set_source_texture(texture: Texture2D) -> void:
 func _sync_geometry() -> void:
 	var surface := $Surface as Polygon2D
 	var effect_material := surface.material as ShaderMaterial
-	effect_material.set_shader_parameter("effect_kind", effect_kind)
-	effect_material.set_shader_parameter("strength", strength)
+	# These rarely change after authoring, unlike phase below (which animates
+	# continuously via the "cycle" track), so only push them when they actually differ.
+	if not _constant_shader_params_synced or effect_kind != _last_effect_kind:
+		effect_material.set_shader_parameter("effect_kind", effect_kind)
+		_last_effect_kind = effect_kind
+	if not _constant_shader_params_synced or strength != _last_strength:
+		effect_material.set_shader_parameter("strength", strength)
+		_last_strength = strength
 	effect_material.set_shader_parameter("phase", phase)
-	effect_material.set_shader_parameter("flow_direction", flow_direction)
-	effect_material.set_shader_parameter("drift_world", drift_world)
-	effect_material.set_shader_parameter("sway_world", sway_world)
-	effect_material.set_shader_parameter("water_tint", Vector3(water_tint.r, water_tint.g, water_tint.b))
+	if not _constant_shader_params_synced or flow_direction != _last_flow_direction:
+		effect_material.set_shader_parameter("flow_direction", flow_direction)
+		_last_flow_direction = flow_direction
+	if not _constant_shader_params_synced or drift_world != _last_drift_world:
+		effect_material.set_shader_parameter("drift_world", drift_world)
+		_last_drift_world = drift_world
+	if not _constant_shader_params_synced or sway_world != _last_sway_world:
+		effect_material.set_shader_parameter("sway_world", sway_world)
+		_last_sway_world = sway_world
+	if not _constant_shader_params_synced or water_tint != _last_water_tint:
+		effect_material.set_shader_parameter("water_tint", Vector3(water_tint.r, water_tint.g, water_tint.b))
+		_last_water_tint = water_tint
+	_constant_shader_params_synced = true
 	if surface.polygon == _last_polygon and surface.texture == _last_texture:
 		return
 	_last_polygon = surface.polygon

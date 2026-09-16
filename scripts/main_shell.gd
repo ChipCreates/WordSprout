@@ -45,24 +45,39 @@ const GLASS_BLUR := preload("res://scripts/glass_blur.gd")
 @onready var nav_bar: HBoxContainer = $Shell/VBox/NavSurface/NavBar
 @onready var lock_status_label: Label = $Shell/VBox/LockStatusLabel
 @onready var seed_pill: PanelContainer = $Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SeedPill
+@onready var seed_icon: TextureRect = $Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SeedPill/SeedPillMargin/SeedRow/SeedIcon
 @onready var seed_count_label: Label = $Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SeedPill/SeedPillMargin/SeedRow/SeedCountLabel
+@onready var add_seeds_button: TextureButton = $Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SeedPill/SeedPillMargin/SeedRow/AddSeedsButton
 @onready var header_settings_button: TextureButton = $Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SettingsButton
 @onready var header_help_button: TextureButton = $Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/HelpButton
 @onready var refresh_timer: Timer = $RefreshTimer
 @onready var header: PanelContainer = $Shell/VBox/Header
+var forest_backdrop: TextureRect
 @onready var header_row: HBoxContainer = $Shell/VBox/Header/HeaderMargin/HeaderRow
+@onready var header_logo: Control = $Shell/VBox/Header/HeaderMargin/HeaderRow/Logo
+@onready var header_settings_icon: TextureRect = $Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/SettingsButton/Stack/Icon
+@onready var header_help_icon: TextureRect = $Shell/VBox/Header/HeaderMargin/HeaderRow/HeaderActions/HelpButton/Stack/Icon
+@onready var sidebar_column: VBoxContainer = $Shell/Sidebar/Margin/Column
 @onready var nav_surface: PanelContainer = $Shell/VBox/NavSurface
-@onready var brand_copy: VBoxContainer = $Shell/VBox/Header/HeaderMargin/HeaderRow/BrandCopy
+@onready var context_block: VBoxContainer = $Shell/VBox/Header/HeaderMargin/HeaderRow/ContextBlock
+@onready var context_title: Label = $Shell/VBox/Header/HeaderMargin/HeaderRow/ContextBlock/TitleRow/Title
+@onready var context_subtitle: RichTextLabel = $Shell/VBox/Header/HeaderMargin/HeaderRow/ContextBlock/Subtitle
+@onready var context_progress: Label = $Shell/VBox/Header/HeaderMargin/HeaderRow/ContextBlock/Progress
+@onready var context_action: Button = $Shell/VBox/Header/HeaderMargin/HeaderRow/ContextBlock/ContextAction
 var desktop_nav: CenterContainer
 
 var tab_instances: Dictionary = {}
 var nav_buttons: Dictionary = {}
 var active_tab: String = "play"
+var sidebar_context: String = "play"
 var settings_view: Control
 var help_view: Control
 var store_view: SeedStoreView
+var field_note_popover: PanelContainer
 
 func _ready() -> void:
+	add_to_group("word_sprout_shell")
+	header.add_to_group("app_header")
 	seed_pill.add_to_group("onboarding_anchor_seeds")
 	seed_pill.add_to_group("onboarding_anchor_store")
 	if OS.has_feature("mobile"):
@@ -84,6 +99,8 @@ func _ready() -> void:
 			button.add_to_group("onboarding_anchor_garden")
 		nav_bar.add_child(button)
 		nav_buttons[tab_id] = button
+		if tab_id == "field_kit":
+			button.add_to_group("field_kit_navigation_button")
 
 	settings_view = load("res://scenes/settings_view.tscn").instantiate()
 	settings_view.visible = false
@@ -95,6 +112,7 @@ func _ready() -> void:
 	content_container.add_child(store_view)
 	store_view.back_requested.connect(_select_tab.bind("play"))
 	seed_pill.gui_input.connect(_on_seed_pill_input)
+	add_seeds_button.pressed.connect(_select_store)
 	if tab_instances["garden"].has_signal("store_requested"):
 		tab_instances["garden"].store_requested.connect(_select_store)
 
@@ -108,6 +126,14 @@ func _ready() -> void:
 	tab_instances["levels"].level_selected.connect(_on_level_selected)
 	for tab_id in ["levels", "garden", "trophies", "field_kit"]:
 		tab_instances[tab_id].visibility_changed.connect(_make_rebuild_callback(tab_id))
+	for tab_id in TAB_ORDER:
+		var page: Control = tab_instances[tab_id]
+		if page.has_signal("header_context_changed"):
+			page.header_context_changed.connect(_set_header_context)
+	if tab_instances["play"].has_signal("field_kit_requested"):
+		tab_instances["play"].field_kit_requested.connect(_on_field_kit_requested)
+	GameState.field_note_ready.connect(_on_field_note_ready)
+	context_action.pressed.connect(_on_context_action_pressed)
 
 	refresh_timer.timeout.connect(_refresh_header)
 
@@ -121,22 +147,44 @@ func _ready() -> void:
 	GLASS_BLUR.apply(seed_pill, 0.8)
 	get_viewport().size_changed.connect(_resize_shell_for_viewport)
 	_resize_shell_for_viewport()
+	_refresh_seed_asset()
+	_update_field_note_badge()
+	if GameState.unread_field_note_count() > 0:
+		_show_field_note_popover.call_deferred()
 
 func _resize_shell_for_viewport() -> void:
 	var width := get_viewport_rect().size.x
 	var mobile := width < 900.0
-	header_row.get_node("Logo").custom_minimum_size.x = 120 if width < 480 else 196
+	header_logo.custom_minimum_size.x = 120 if width < 480 else 196
 	# Icon glyph size stays independent of the button's (larger) tap target,
 	# matching the nav buttons' art size at each breakpoint (68 desktop) --
 	# and the seed pill matches that same icon height, not the tap-target box.
 	var action_icon_size := 68.0 if width >= 1100 else (40.0 if width >= 480 else 28.0)
+	# The pill matches the navigation icons' own height (a proper stadium
+	# shape, corner radius tracking that height), not a shrunken placeholder.
+	var seed_pill_height := action_icon_size
 	seed_pill.visible = width >= 480
-	seed_pill.custom_minimum_size = Vector2(0, action_icon_size) if width >= 480 else Vector2.ZERO
+	seed_pill.custom_minimum_size = Vector2(0, seed_pill_height) if width >= 480 else Vector2.ZERO
+	if width >= 480:
+		var pill_style: StyleBoxFlat = seed_pill.get_theme_stylebox("panel").duplicate()
+		# Match the header bar's own glass color/transparency instead of a
+		# bespoke bright-green fill, with a gold ring to still read as a
+		# distinct, tappable pill.
+		pill_style.bg_color = GLASS_BLUR.PANEL_COLOR
+		pill_style.border_color = Color("f1ca5e")
+		pill_style.set_border_width_all(1)
+		pill_style.set_corner_radius_all(int(seed_pill_height / 2.0))
+		seed_pill.add_theme_stylebox_override("panel", pill_style)
+		var seed_icon_size := roundi(seed_pill_height * 0.8)
+		var add_button_size := roundi(seed_pill_height * 0.7)
+		seed_icon.custom_minimum_size = Vector2.ONE * seed_icon_size
+		add_seeds_button.custom_minimum_size = Vector2.ONE * add_button_size
 	header_settings_button.custom_minimum_size = Vector2(84, 84) if width >= 1100 else Vector2(52, 52) if width >= 480 else Vector2(36, 36)
 	header_help_button.custom_minimum_size = Vector2(84, 84) if width >= 1100 else Vector2(52, 52) if width >= 480 else Vector2(36, 36)
-	header_settings_button.get_node("Stack/Icon").custom_minimum_size = Vector2.ONE * action_icon_size
-	header_help_button.get_node("Stack/Icon").custom_minimum_size = Vector2.ONE * action_icon_size
-	brand_copy.hide()
+	header_settings_icon.custom_minimum_size = Vector2.ONE * action_icon_size
+	header_help_icon.custom_minimum_size = Vector2.ONE * action_icon_size
+	context_block.visible = true
+	context_block.custom_minimum_size.x = 260 if width >= 1100 else 140 if width >= 480 else 0
 	var desktop := width >= 1100.0
 	if desktop and header.get_parent() != self:
 		header.reparent(self)
@@ -166,18 +214,36 @@ func _resize_shell_for_viewport() -> void:
 			button.art.custom_minimum_size = Vector2(68, 68)
 			button.caption_label.add_theme_font_size_override("font_size", 15)
 	if desktop:
-		header_row.get_node("Logo").custom_minimum_size = Vector2(250, 84)
-		seed_pill.custom_minimum_size = Vector2(116, action_icon_size)
+		header_logo.custom_minimum_size = Vector2(250, 84)
+		seed_pill.custom_minimum_size = Vector2(140, seed_pill_height)
 		header_settings_button.custom_minimum_size = Vector2(104, 84)
 		header_help_button.custom_minimum_size = Vector2(104, 84)
-		seed_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sidebar.visible = desktop
-	sidebar.custom_minimum_size.x = 360 if width >= 1500 else 310
+		# Top-align, not center -- the settings/help/nav icons are themselves
+		# top-aligned within their taller (icon + caption) buttons, so a
+		# vertically centered pill of the same height visibly overshot their
+		# bottom edge.
+		seed_pill.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	sidebar.visible = desktop and _sidebar_is_needed(sidebar_context)
+	_apply_sidebar_width(width)
+	_refresh_seed_asset()
+	_refresh_background_asset()
+
+func _apply_sidebar_width(viewport_width: float) -> void:
+	# Every desktop page uses the same slim progression rail.
+	sidebar.custom_minimum_size.x = clampf(viewport_width * 0.22, 310.0, 400.0)
+
+func _sidebar_is_needed(_context: String) -> bool:
+	return not ["play", "levels", "field_kit"].has(_context)
+
+func _set_sidebar_context(context: String) -> void:
+	sidebar_context = context
+	sidebar.set_active_tab(context)
+	sidebar.visible = get_viewport_rect().size.x >= 1100.0 and _sidebar_is_needed(context)
+	_apply_sidebar_width(get_viewport_rect().size.x)
 
 func _build_desktop_header() -> void:
 	var forest := TextureRect.new()
 	forest.name = "ForestBackdrop"
-	forest.texture = preload("res://assets/backgrounds/playing-landscape.webp")
 	forest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	forest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	forest.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -185,6 +251,8 @@ func _build_desktop_header() -> void:
 	forest.modulate = Color(0.7, 0.7, 0.7, 1)
 	forest.z_index = -1
 	add_child(forest)
+	forest_backdrop = forest
+	_refresh_background_asset()
 	desktop_nav = CenterContainer.new()
 	desktop_nav.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header_row.add_child(desktop_nav)
@@ -206,7 +274,7 @@ func _build_desktop_header() -> void:
 	var help_button := Button.new()
 	help_button.text = "?   About & How to Play"
 	help_button.pressed.connect(_select_help)
-	sidebar.get_node("Margin/Column").add_child(help_button)
+	sidebar_column.add_child(help_button)
 
 func _configure_mobile_display() -> void:
 	var physical_size := Vector2(DisplayServer.window_get_size())
@@ -220,10 +288,116 @@ func _configure_mobile_display() -> void:
 
 func _refresh_header() -> void:
 	seed_count_label.text = "%d Seeds" % int(GameState.data.get("seeds", 0))
+	_refresh_seed_asset()
+	_update_field_note_badge()
 	sidebar.refresh_profile()
 	sidebar.refresh_field_notes()
 	if active_tab == "play":
 		sidebar.refresh_toolkit()
+	if tab_instances.has(active_tab) and tab_instances[active_tab].has_method("get_header_context"):
+		_set_header_context(tab_instances[active_tab].get_header_context())
+
+func _refresh_seed_asset() -> void:
+	if seed_icon == null:
+		return
+	var stretch := get_viewport().get_stretch_transform().get_scale().abs()
+	var axis := stretch.max_axis_index()
+	var pixel_scale := maxf(stretch[axis], get_viewport_rect().size.y / 768.0)
+	var selected_path := JourneyArtResolution.select_path("res://assets/ui/seed.png", pixel_scale)
+	if seed_icon.texture == null or seed_icon.texture.resource_path != selected_path:
+		seed_icon.texture = load(selected_path) as Texture2D
+
+func _refresh_background_asset() -> void:
+	if forest_backdrop == null:
+		return
+	var stretch := get_viewport().get_stretch_transform().get_scale().abs()
+	var axis := stretch.max_axis_index()
+	var pixel_scale := maxf(stretch[axis], get_viewport_rect().size.y / 768.0)
+	var selected_path := JourneyArtResolution.select_path("res://assets/backgrounds/bg_garden_gate.webp", pixel_scale)
+	if forest_backdrop.texture == null or forest_backdrop.texture.resource_path != selected_path:
+		forest_backdrop.texture = load(selected_path) as Texture2D
+
+func _set_header_context(context: Dictionary) -> void:
+	if context.is_empty():
+		return
+	context_title.text = str(context.get("title", ""))
+	context_subtitle.text = str(context.get("subtitle", ""))
+	context_progress.text = str(context.get("progress", ""))
+	context_block.tooltip_text = str(context.get("tooltip", context_subtitle.get_parsed_text()))
+	context_action.visible = context.has("action_text") and not str(context.get("action_text", "")).is_empty()
+	context_action.text = str(context.get("action_text", ""))
+	context_action.tooltip_text = str(context.get("action_tooltip", context_action.text))
+
+func _on_context_action_pressed() -> void:
+	if tab_instances.has(active_tab) and tab_instances[active_tab].has_method("activate_context_action"):
+		tab_instances[active_tab].activate_context_action()
+
+func _update_field_note_badge() -> void:
+	if nav_buttons.has("field_kit"):
+		nav_buttons["field_kit"].set_notification_badge(GameState.unread_field_note_count())
+
+func _on_field_note_ready(_note_ids: Array) -> void:
+	_update_field_note_badge()
+	if active_tab != "field_kit":
+		_show_field_note_popover()
+
+func _show_field_note_popover() -> void:
+	if not nav_buttons.has("field_kit"):
+		return
+	if field_note_popover != null and is_instance_valid(field_note_popover):
+		field_note_popover.queue_free()
+	field_note_popover = PanelContainer.new()
+	field_note_popover.name = "FieldNotePopover"
+	field_note_popover.mouse_filter = Control.MOUSE_FILTER_STOP
+	field_note_popover.custom_minimum_size = Vector2(260, 0)
+	field_note_popover.modulate.a = 0.0
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("173b29")
+	style.border_color = Color("f1ca5e")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 10
+	style.content_margin_bottom = 10
+	field_note_popover.add_theme_stylebox_override("panel", style)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 4)
+	field_note_popover.add_child(body)
+	var title := Label.new()
+	title.text = "✦  New Field Note available"
+	title.add_theme_color_override("font_color", Color("f1ca5e"))
+	body.add_child(title)
+	var note := FieldNotes.get_field_notes_view(GameState.data["field_notes_state"]).filter(func(entry): return GameState.data["unread_field_note_ids"].has(entry["id"]))
+	if note.is_empty():
+		field_note_popover.queue_free()
+		return
+	var detail := Label.new()
+	detail.text = "%s  ·  +%d Seeds" % [note[0]["title"], int(note[0]["reward"])]
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(detail)
+	var view_button := Button.new()
+	view_button.text = "View Note"
+	view_button.pressed.connect(func():
+		_select_tab("field_kit")
+		field_note_popover.queue_free())
+	body.add_child(view_button)
+	add_child(field_note_popover)
+	field_note_popover.position = nav_buttons["field_kit"].global_position + Vector2(0, nav_buttons["field_kit"].size.y + 8)
+	field_note_popover.size = Vector2(260, 0)
+	# Wrapped labels only report their real height once the container has
+	# been laid out at its final width -- reset_size() on the same frame
+	# it's created left the popover a tall, mostly-blank stale height.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(field_note_popover):
+		return
+	field_note_popover.reset_size()
+	field_note_popover.modulate.a = 1.0
+	get_tree().create_timer(7.0).timeout.connect(func():
+		if is_instance_valid(field_note_popover):
+			field_note_popover.queue_free()
+	, CONNECT_ONE_SHOT)
 
 func _make_rebuild_callback(tab_id: String) -> Callable:
 	return func():
@@ -234,6 +408,11 @@ func _update_gating() -> void:
 	var highest_unlocked: int = int(GameState.data.get("highest_unlocked_level", 1))
 	nav_buttons["garden"].disabled = highest_unlocked < Onboarding.GARDEN_UNLOCK_LEVEL
 	nav_buttons["trophies"].disabled = highest_unlocked < Onboarding.STORE_AND_TROPHIES_UNLOCK_LEVEL
+	# NavigationButton no longer polls its art every frame, and Godot doesn't
+	# emit a signal for a plain `.disabled = ...` assignment, so nudge its
+	# atlas row to match now that the state is no longer read every frame.
+	nav_buttons["garden"].refresh_art()
+	nav_buttons["trophies"].refresh_art()
 
 func _select_tab(tab_id: String) -> void:
 	_update_gating()
@@ -254,7 +433,11 @@ func _select_tab(tab_id: String) -> void:
 		tab_instances[id].visible = (id == tab_id)
 		nav_buttons[id].button_pressed = (id == tab_id)
 	active_tab = tab_id
-	sidebar.set_active_tab(tab_id)
+	_set_sidebar_context(tab_id)
+	if tab_id == "field_kit":
+		GameState.open_field_kit()
+	if tab_instances[tab_id].has_method("get_header_context"):
+		_set_header_context(tab_instances[tab_id].get_header_context())
 
 func _select_settings() -> void:
 	for id in TAB_ORDER:
@@ -264,7 +447,7 @@ func _select_settings() -> void:
 	help_view.visible = false
 	lock_status_label.text = ""
 	lock_status_label.hide()
-	sidebar.set_active_tab("")
+	_set_sidebar_context("settings")
 	AudioManager.play_event("navigation")
 
 func _select_store() -> void:
@@ -276,7 +459,7 @@ func _select_store() -> void:
 	store_view.visible = true
 	lock_status_label.text = ""
 	lock_status_label.hide()
-	sidebar.set_active_tab("")
+	_set_sidebar_context("store")
 	store_view._rebuild()
 	AudioManager.play_event("navigation")
 
@@ -292,9 +475,14 @@ func _select_help() -> void:
 	help_view.visible = true
 	lock_status_label.text = ""
 	lock_status_label.hide()
-	sidebar.set_active_tab("")
+	_set_sidebar_context("help")
 	AudioManager.play_event("navigation")
 
 func _on_level_selected(level: int) -> void:
 	tab_instances["play"].load_level(level)
 	_select_tab("play")
+
+func _on_field_kit_requested(slot_index: int) -> void:
+	_select_tab("field_kit")
+	if tab_instances["field_kit"].has_method("focus_loadout_slot"):
+		tab_instances["field_kit"].focus_loadout_slot(slot_index)

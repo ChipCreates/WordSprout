@@ -19,25 +19,19 @@ func _run() -> void:
 	_test_progression_modules_contract()
 	_test_garden_discovery_xp_contract()
 	_test_powerups_contract()
+	_test_garden_boost_loadout_contract()
+	_test_field_note_notification_contract()
 	_test_reward_intensity_contract()
 	await _test_puzzle_refresh()
 	_test_journey_scenery_contract()
 	_test_journey_resolution_contract()
-	AudioManager._music_player.stop()
+	TestHarness.stop_music()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	if _failures.is_empty():
-		print("gameplay-contract: passed")
-		get_tree().quit(0)
-	else:
-		for failure in _failures:
-			push_error(failure)
-		print("gameplay-contract: %d failure(s)" % _failures.size())
-		get_tree().quit(1)
+	get_tree().quit(TestHarness.report("gameplay-contract", _failures))
 
 func _check(condition: bool, message: String) -> void:
-	if not condition:
-		_failures.append(message)
+	TestHarness.check(_failures, condition, message)
 
 func _test_powerups_contract() -> void:
 	var empty := Powerups.default_inventory()
@@ -50,6 +44,43 @@ func _test_powerups_contract() -> void:
 	_check(not rejected["purchased"] and rejected["seeds"] == 99, "powerup purchase should reject insufficient seeds")
 	var invalid := Powerups.purchase_charge(1000, empty, "unknown")
 	_check(not invalid["purchased"], "unknown powerup ids should be rejected")
+
+func _test_garden_boost_loadout_contract() -> void:
+	var defaults := GameState.default_data()
+	_check(defaults["garden_boost_loadout"] == ["single-letter-sprout", "", "", "", "", ""], "fresh saves should start with Hint in slot one and five empty slots")
+	var old_save := GameState._merge_with_defaults({"seeds": 12})
+	_check(old_save["garden_boost_loadout"] == defaults["garden_boost_loadout"], "old saves missing the loadout should receive the starter default")
+	var malformed := GameState.normalize_garden_boost_loadout(["lumina-cyclone", "lumina-cyclone", "unknown", "flora-spectrometer", "flora-spectrometer", "nitrogen-booster", "extra"])
+	_check(malformed.size() == 6 and malformed[0] == "lumina-cyclone" and malformed[1] == "" and malformed[3] == "flora-spectrometer" and malformed[5] == "nitrogen-booster", "malformed loadouts should normalize to six unique known slots")
+	GameState.data = defaults
+	_check(GameState.assign_garden_boost(1, "lumina-cyclone"), "a Garden Boost should be assignable to an empty slot")
+	_check(GameState.get_garden_boost_loadout()[1] == "lumina-cyclone", "assignment should update the selected slot")
+	_check(GameState.assign_garden_boost(2, "lumina-cyclone") and GameState.get_garden_boost_loadout()[1] == "" and GameState.get_garden_boost_loadout()[2] == "lumina-cyclone", "reassigning a boost should remove its earlier duplicate slot")
+	_check(GameState.swap_garden_boost_slots(0, 2) and GameState.get_garden_boost_loadout()[0] == "lumina-cyclone", "loadout slots should be reorderable")
+	_check(GameState.remove_garden_boost(0) and GameState.get_garden_boost_loadout()[0] == "", "assigned boosts should be removable")
+	var persisted := GameState._merge_with_defaults(JSON.parse_string(JSON.stringify(GameState.data)))
+	_check(persisted["garden_boost_loadout"] == GameState.get_garden_boost_loadout(), "loadout should survive save serialization and reload normalization")
+	GameState.data = defaults
+
+func _test_field_note_notification_contract() -> void:
+	GameState.data = GameState.default_data()
+	var ready_ids: Array = []
+	GameState.field_note_ready.connect(func(ids): ready_ids.append_array(ids), CONNECT_ONE_SHOT)
+	GameState.record_field_note_event({"kind": "bonus_word_found"})
+	_check(GameState.unread_field_note_count() == 0, "an incomplete Field Note should not be marked unread")
+	GameState.record_field_note_event({"kind": "bonus_word_found"})
+	_check(GameState.unread_field_note_count() == 1 and ready_ids == ["bonus-words"], "a newly completed Field Note should become unread exactly once")
+	GameState.record_field_note_event({"kind": "bonus_word_found"})
+	_check(GameState.unread_field_note_count() == 1, "repeated events after completion should not repeat the notification")
+	GameState.open_field_kit()
+	_check(GameState.unread_field_note_count() == 0, "opening Field Kit should clear the unread marker without claiming the note")
+	GameState.record_field_note_event({"kind": "puzzle_completed", "is_frontier": true, "hint_used": false, "category": "Nature"})
+	GameState.record_field_note_event({"kind": "word_found_reverse"})
+	GameState.record_field_note_event({"kind": "bonus_word_found"})
+	GameState.record_field_note_event({"kind": "bonus_word_found"})
+	for note in FieldNotes.get_field_notes_view(GameState.data["field_notes_state"]):
+		_check(GameState.claim_field_note(note["id"]) > 0, "completed Field Notes should remain claimable after notification state changes")
+	_check(int(GameState.data["field_notes_state"]["expedition_index"]) == 1, "claiming all three current notes should rotate the expedition")
 
 func _test_reward_intensity_contract() -> void:
 	var achievement_ids: Array = []
@@ -445,6 +476,29 @@ func _test_puzzle_refresh() -> void:
 	add_child(view)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	var play_scroll := view.get_node("Margin/Scroll") as ScrollContainer
+	_check(play_scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_SHOW_NEVER, "Play overflow should remain scrollable without drawing a visible scrollbar")
+	var root_scrollbars: Array = view.get_children().filter(func(child): return child is VScrollBar)
+	_check(root_scrollbars.is_empty(), "Play must not create a separate edge scrollbar that can bleed into other pages")
+	view.size = Vector2(1200, 800)
+	view._resize_board_for_viewport()
+	# Target Words and Bonus Discoveries always stack as two full-width
+	# sections now (see the reference redesign), not side-by-side columns;
+	# bonus discoveries render as a wrapping HFlowContainer of chips, so they
+	# no longer track an explicit column count either.
+	_check(view.word_columns.vertical and view.word_list.columns == (2 if view.word_list.get_child_count() > view.WORD_ROWS_BEFORE_SPLIT else 1), "the found list should split into two columns only when its length needs it")
+	while view.word_list.get_child_count() <= view.WORD_ROWS_BEFORE_SPLIT:
+		view.word_list.add_child(Label.new())
+	view._update_word_list_columns(1200.0)
+	_check(view.word_list.columns == 2, "only the list exceeding six rows should expand to two columns")
+	view.size = Vector2(720, 1000)
+	view._resize_board_for_viewport()
+	_check(view.word_columns.vertical and view.word_list.columns == 2, "mobile layouts should stack the groups and preserve independent, need-based column counts")
+	view.size = Vector2(400, 900)
+	view._resize_board_for_viewport()
+	_check(view.word_columns.vertical and view.word_list.columns == 1, "narrow phones should fall back to one readable column per word group")
+	view.size = get_viewport().get_visible_rect().size
+	view._resize_board_for_viewport()
 	view.load_level(23)
 	_check(not view.board_view._in_bounds(Vector2i.ZERO), "diamond corner must not be selectable")
 	_check(view.board_view._tiles.size() < view.board_view.grid_size * view.board_view.grid_size, "shape must be visible as empty cells inside the square grid")
@@ -459,28 +513,60 @@ func _test_puzzle_refresh() -> void:
 	_check(board_surface.bg_color.is_equal_approx(GlassBlur.PANEL_COLOR) and word_sidebar_surface.bg_color.is_equal_approx(GlassBlur.PANEL_COLOR), "game board and word-list panel must share the glass background color")
 	_check(board_surface.border_color.is_equal_approx(GlassBlur.BORDER_COLOR) and word_sidebar_surface.border_color.is_equal_approx(GlassBlur.BORDER_COLOR), "game board and word-list panel must share the glass border color")
 	_check(view.board_frame.material is ShaderMaterial and view.summary_card.material is ShaderMaterial and word_sidebar.material is ShaderMaterial, "transparent puzzle panels must use the subtle background-blur material")
-	var bonus_leaf_card := Label.new()
-	bonus_leaf_card.text = "✦ BONUS"
-	view._style_word_card(bonus_leaf_card, true)
-	view._add_word_card_leaf(bonus_leaf_card, true)
-	view._add_word_card_strike(bonus_leaf_card, true)
-	var bonus_leaf_atlas := bonus_leaf_card.get_node("FoundLeaf").texture as AtlasTexture
-	_check(bonus_leaf_atlas != null and bonus_leaf_atlas.region == view.BONUS_SINGLE_LEAF_REGION, "bonus discovery cards must use the aligned single yellow leaf crop")
-	_check(bonus_leaf_card.get_node_or_null("FoundStrike") != null and bonus_leaf_card.get_node("FoundStrike").size.x > 0.0, "found word-list cards must draw a visible strikethrough")
-	bonus_leaf_card.free()
-	var target_leaf_card := Label.new()
-	view._add_word_card_leaf(target_leaf_card, false)
-	var target_leaf_atlas := target_leaf_card.get_node("FoundLeaf").texture as AtlasTexture
-	_check(target_leaf_atlas != null and target_leaf_atlas.region == view.TARGET_SINGLE_LEAF_REGION, "target cards must use the aligned single green leaf crop")
-	target_leaf_card.free()
+	# Reference redesign: found target rows keep the word fully readable (no
+	# strike-through) and gain a small green checkmark badge in place of the
+	## unfound letter-count tag; bonus chips gain a sparkle prefix and glow.
+	var target_card := Label.new()
+	target_card.text = "RUINS"
+	view._style_word_card(target_card, false)
+	_check(target_card.get_node_or_null("LengthTag") != null, "unfound target cards must show a letter-count tag")
+	_check(target_card.custom_minimum_size.y < 60.0 and target_card.get_theme_font_size("font_size") >= 20, "word cards should pair compact height with large type")
+	view._style_word_card_found(target_card, Color("39a85a"), false)
+	_check(target_card.get_node_or_null("LengthTag") == null, "the letter-count tag must be removed once a target word is found")
+	_check(target_card.get_node_or_null("FoundCheck") != null, "found target cards must show a checkmark badge")
+	_check(target_card.text == "RUINS", "found target words must remain fully readable, not struck through")
+	target_card.free()
+	var bonus_card := Label.new()
+	bonus_card.text = "BONUS"
+	view._style_word_card(bonus_card, true)
+	_check(bonus_card.text == "✦ BONUS", "bonus chips must carry the sparkle prefix")
+	view._style_word_card_found(bonus_card, Color(view.BONUS_COLOR), true)
+	_check(bonus_card.get_node_or_null("FoundCheck") == null, "bonus chips do not use the target checkmark badge")
+	bonus_card.free()
 	var first_cell: Vector2i = board._tiles.keys()[0]
 	board.selecting = true
 	board.current_path = [first_cell]
+	board._update_tile_selection()
 	board._update_selection_feedback()
-	_check(board.selection_readout.visible and not board.path_overlay.get("preview_cells").is_empty(), "dragging should show a live word readout and high-contrast path")
+	_check(not board.selection_readout.visible and board.path_overlay.get("preview_active"), "dragging should use the tile animation and status halo without a separate selection readout")
+	var diagonal_path := [Vector2i(0, 0), Vector2i(1, 1)]
+	var diagonal_offsets: Dictionary = board._calculate_selection_offsets(diagonal_path)
+	var diagonal_delta: Vector2 = (board._cell_center(diagonal_path[1]) + diagonal_offsets[diagonal_path[1]]) - (board._cell_center(diagonal_path[0]) + diagonal_offsets[diagonal_path[0]])
+	var diagonal_clearance := board.cell_size * 1.5 + 4.0
+	_check(diagonal_delta.length() >= diagonal_clearance - 0.01, "rotated diagonal tiles must retain a four-pixel gap along the word")
+	_check(is_equal_approx(board._selection_rotation_for_path([Vector2i(0, 0), Vector2i(1, 1)]), deg_to_rad(45.0)), "down-right diagonal selections should rotate tile faces clockwise")
+	_check(is_equal_approx(board._selection_rotation_for_path([Vector2i(0, 1), Vector2i(1, 0)]), deg_to_rad(-45.0)), "up-right diagonal selections should rotate tile faces counter-clockwise")
+	_check(is_zero_approx(board._selection_rotation_for_path([Vector2i(0, 0), Vector2i(1, 0)])), "horizontal selections should keep tile faces upright")
+	var actual_diagonal: Array = []
+	for cell: Vector2i in board._tiles:
+		var neighbor := cell + Vector2i.ONE
+		if board._tiles.has(neighbor):
+			actual_diagonal = [cell, neighbor]
+			break
+	_check(not actual_diagonal.is_empty(), "the puzzle board should expose a diagonal pair for selection feedback")
+	if not actual_diagonal.is_empty():
+		board.current_path = actual_diagonal
+		board._update_tile_selection()
+		await get_tree().create_timer(0.2).timeout
+		_check(is_equal_approx(board._tiles[actual_diagonal[0]]._selection_rotation, deg_to_rad(45.0)), "diagonal tile faces should rotate while selected")
 	board.selecting = false
 	board.current_path.clear()
+	board._update_tile_selection()
 	board._update_selection_feedback()
+	await get_tree().create_timer(0.2).timeout
+	if not actual_diagonal.is_empty():
+		_check(is_zero_approx(board._tiles[actual_diagonal[0]]._selection_rotation), "diagonal tile faces should rotate upright after release")
+	_check(not board.path_overlay.get("preview_active"), "releasing the selection should clear the halo")
 	board.show_hint([first_cell])
 	_check(board.path_overlay.get("hint_cells") == [first_cell] and board._tiles[first_cell]._powerup_tint.a >= 0.6, "hints should show a bright route and strong tile tint")
 	board.add_found_path(previous[0], path, Color.GREEN)
@@ -490,6 +576,13 @@ func _test_puzzle_refresh() -> void:
 	_check(board.path_overlay.get("paths").size() == 1, "found-word pill must survive selection release")
 	board.resize_board(450.0)
 	_check(board.path_overlay.get("paths").size() == 1 and board.path_overlay.get("cell_size") == board.cell_size, "persistent pills must rescale with the board")
+	var bonus_path: Array = view._path_for_word(view.puzzle["bonus_words"][0])
+	board._begin_pointer(0, board._cell_center(bonus_path.front()))
+	board._update_pointer(board._cell_center(bonus_path.back()))
+	_check(board._tiles[bonus_path.front()]._selection_kind == "bonus", "a complete bonus drag should use the bonus tile treatment")
+	board._end_pointer(0)
+	_check(not board._tiles[bonus_path.front()]._selected, "bonus tiles should leave the selected state before their found animation starts")
+	_check(board._tiles[bonus_path.front()]._scale_tween == null, "the bonus found animation must cancel the competing selection-release scale tween")
 	GameState.record_game_completed(23, 0)
 	view._refresh_stage_header(Stages.get_stage(23))
 	_check(view.stage_progress_label.text.contains("19 games remaining until Level 24"), "stage counter should decrease after a required game completes")
@@ -538,7 +631,7 @@ func _test_puzzle_refresh() -> void:
 	coach.queue_free()
 	view.queue_free()
 
-func _rng(seed: int) -> RandomNumberGenerator:
+func _rng(seed_value: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = seed_value
 	return rng

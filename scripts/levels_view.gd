@@ -4,6 +4,7 @@ extends Control
 ## Regions; this scene owns only world composition and presentation.
 
 signal level_selected(level: int)
+signal header_context_changed(context: Dictionary)
 
 const REGION_SIZE := JourneyPanorama.SIZE
 const PANEL_OVERLAP := 0.0
@@ -102,13 +103,39 @@ var _background_motion: JourneyBackgroundMotion
 
 func _ready() -> void:
 	clip_contents = true
+	set_process(false)
+	$TopShade.hide()
+	$TitleBlock.hide()
+	frontier_button.hide()
 	resized.connect(_on_resized)
 	frontier_button.pressed.connect(_return_to_frontier)
 	play_button.pressed.connect(_play_selected)
+	visibility_changed.connect(_on_visibility_changed)
 	_build_world()
 	await get_tree().process_frame
 	_on_resized()
 	_arrive_at_frontier()
+	header_context_changed.emit(get_header_context())
+	_on_visibility_changed()
+
+func _on_visibility_changed() -> void:
+	# This tab's atmosphere/parallax/weather upkeep in _process is only
+	# meaningful while the tab is actually on screen -- stop paying for it
+	# while another tab is showing, same as board_tile.gd's set_process gate.
+	set_process(is_visible_in_tree())
+
+func get_header_context() -> Dictionary:
+	var region: Dictionary = Regions.REGIONS[_current_region_index] if _current_region_index >= 0 else Regions.region_for_level(_selected_level)
+	return {
+		"title": str(region.get("name", "LEVELS")).to_upper(),
+		"subtitle": str(region.get("tagline", "Your woodland journey")),
+		"progress": "Frontier %d · Selected Level %d" % [_highest_unlocked, _selected_level],
+		"action_text": "Find Frontier",
+		"action_tooltip": "Return to the current frontier level.",
+	}
+
+func activate_context_action() -> void:
+	_return_to_frontier()
 
 func _build_world() -> void:
 	_highest_unlocked = int(GameState.data.get("highest_unlocked_level", 1))
@@ -686,10 +713,12 @@ func _update_visible_region() -> void:
 	var region: Dictionary = Regions.REGIONS[index]
 	region_title.text = str(SCENERY_CHAPTERS[panel_index][0]) if SCENERY_CHAPTERS.has(panel_index) else str(region["name"])
 	region_tagline.text = str(SCENERY_CHAPTERS[panel_index][1]) if SCENERY_CHAPTERS.has(panel_index) else str(region["tagline"])
+	header_context_changed.emit(get_header_context())
 
 func _select_level(level: int) -> void:
 	_selected_level = level
 	_update_detail()
+	header_context_changed.emit(get_header_context())
 
 func _update_detail() -> void:
 	var region: Dictionary = Regions.region_for_level(_selected_level)

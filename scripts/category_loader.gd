@@ -34,7 +34,7 @@ static func _ensure_categories_loaded() -> void:
 	filenames.sort()
 	for fname in filenames:
 		var file := FileAccess.open(CATEGORIES_DIR + fname, FileAccess.READ)
-		var data = JSON.parse_string(file.get_as_text())
+		var data: Variant = JSON.parse_string(file.get_as_text())
 		if data != null:
 			_categories.append(data)
 
@@ -105,7 +105,7 @@ static func _fisher_yates_shuffle(arr: Array, rng: RandomNumberGenerator) -> Arr
 ## Returns {"category": String, "words": Array[String]}.
 static func get_puzzle_words(request: Dictionary) -> Dictionary:
 	_ensure_categories_loaded()
-	var category = null
+	var category: Variant = null
 	var category_name: String = request.get("category_name", "")
 	if category_name != "":
 		category = get_category_by_name(category_name)
@@ -142,7 +142,7 @@ static func _ensure_dictionary_loaded() -> void:
 	var file := FileAccess.open(DICTIONARY_PATH, FileAccess.READ)
 	if file == null:
 		return
-	var words = JSON.parse_string(file.get_as_text())
+	var words: Variant = JSON.parse_string(file.get_as_text())
 	if words is Array:
 		for w in words:
 			_dictionary[w] = true

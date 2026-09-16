@@ -201,7 +201,11 @@ func _add(panel: int, depth: int, key: String, fraction: float, y: float, target
 	if not rig_kind.is_empty():
 		var rig := (load("res://scenes/journey_motion/" + rig_kind + "_motion.tscn") as PackedScene).instantiate()
 		sprite.add_child(rig)
-		(rig.get_node("AnimationPlayer") as AnimationPlayer).speed_scale = 0.9 + fmod(panel * 0.17 + depth * 0.11, 0.25)
+		var rig_player := rig.get_node("AnimationPlayer") as AnimationPlayer
+		if rig_player == null:
+			push_warning("JourneyParallax: missing AnimationPlayer on rig %s" % rig.name)
+		else:
+			rig_player.speed_scale = 0.9 + fmod(panel * 0.17 + depth * 0.11, 0.25)
 
 func _add_lantern(panel: int, luminous: bool) -> void:
 	if not luminous:
@@ -273,7 +277,11 @@ func _build_authored(panel_count: int) -> void:
 				var lantern_name: String = light.get_meta("lantern_path")
 				if loop > 0 and light.get_meta("panel") >= loop * 26:
 					lantern_name += "_Loop%02d" % (loop + 1)
-				light.set_meta("lantern_sprite", light.get_parent().get_node(lantern_name))
+				var lantern_node := light.get_parent().get_node_or_null(lantern_name)
+				if lantern_node == null:
+					push_warning("JourneyParallax: lantern cord target %s not found for %s" % [lantern_name, light.name])
+				else:
+					light.set_meta("lantern_sprite", lantern_node)
 		authored.free()
 
 func _clear_runtime_owners(node: Node) -> void:
