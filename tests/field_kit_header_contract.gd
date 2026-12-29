@@ -28,6 +28,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_check(not shell.sidebar.visible, "Field Kit should use the full scoped content width without the sidebar")
 	shell.queue_free()
+	TestHarness.stop_music()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	get_tree().quit(TestHarness.report("field-kit-header-contract", failures))

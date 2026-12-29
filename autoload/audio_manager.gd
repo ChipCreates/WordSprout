@@ -164,3 +164,17 @@ func set_music_volume(volume: float) -> void:
 
 func set_sfx_volume(volume: float) -> void:
 	GameState.data["sfx_volume"] = clampf(volume, 0.0, 1.0)
+
+func _exit_tree() -> void:
+	if _ambient_crossfade and _ambient_crossfade.is_valid():
+		_ambient_crossfade.kill()
+	if _music_player != null:
+		_music_player.stop()
+		_music_player.stream = null
+	if _signature_player != null:
+		_signature_player.stop()
+		_signature_player.stream = null
+	for player in _sfx_pool:
+		if player != null:
+			player.stop()
+			player.stream = null

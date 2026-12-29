@@ -106,6 +106,8 @@ func _ready() -> void:
 		screen.queue_free()
 	await get_tree().process_frame
 	TestHarness.stop_music()
+	await get_tree().process_frame
+	await get_tree().process_frame
 	get_tree().quit(TestHarness.report("puzzle-theme-contract", _failures, "passed (artwork tiers, phone caps, selection, layout)"))
 
 func _test_touch_drag(screen: Control) -> void:

@@ -12,6 +12,8 @@ extends Node
 ## section) so any script can reach it as `GameState.data[...]`.
 
 const SAVE_PATH := "user://save.json"
+const SAVE_TMP_SUFFIX := ".tmp"
+const SAVE_CORRUPT_SUFFIX := ".corrupt"
 const SCHEMA_VERSION := 1
 const LOADOUT_SLOT_COUNT := 6
 
@@ -20,6 +22,9 @@ signal field_notes_rotated(expedition_index: int)
 signal garden_boost_loadout_changed(loadout: Array)
 
 var data: Dictionary = {}
+## Non-empty when writing to SAVE_PATH must be skipped to preserve data on disk
+## (for example, a save created by a newer schema_version than this build knows).
+var save_blocked_reason := ""
 
 func _ready() -> void:
 	load_data()
@@ -199,16 +204,69 @@ func swap_garden_boost_slots(first_slot: int, second_slot: int) -> bool:
 func find_garden_boost_slot(boost_id: String) -> int:
 	return get_garden_boost_loadout().find(boost_id)
 
-func load_data() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+static func _read_schema_version(loaded: Dictionary) -> int:
+	var raw: Variant = loaded.get("schema_version", 0)
+	if raw is int or raw is float:
+		return int(raw)
+	return 0
+
+## Sequential schema-migration hook. SCHEMA_VERSION is currently 1, so older
+## or missing schema_version entries normalize forward cleanly to 1. Add
+## explicit step-by-step migration blocks here before bumping SCHEMA_VERSION.
+static func migrate_data(loaded: Dictionary) -> Dictionary:
+	var migrated := loaded.duplicate(true)
+	var version := _read_schema_version(migrated)
+	if version < 1:
+		version = 1
+	migrated["schema_version"] = version
+	return migrated
+
+## Preserves an unreadable/corrupt save file beside `path` before falling back
+## to defaults so player data is never silently overwritten.
+static func backup_corrupt_file(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		return ""
+	var backup_path := path + SAVE_CORRUPT_SUFFIX
+	var src := ProjectSettings.globalize_path(path)
+	var dst := ProjectSettings.globalize_path(backup_path)
+	var err := DirAccess.copy_absolute(src, dst)
+	if err != OK:
+		push_warning("GameState: failed to back up corrupt save %s to %s (err=%d)" % [path, backup_path, err])
+		return ""
+	return backup_path
+
+func load_data(path: String = SAVE_PATH) -> void:
+	save_blocked_reason = ""
+	if not FileAccess.file_exists(path):
 		data = default_data()
 		return
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
+		push_warning("GameState: could not open %s for reading; using defaults" % path)
 		data = default_data()
 		return
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	data = _merge_with_defaults(parsed) if parsed is Dictionary else default_data()
+	var raw_text := file.get_as_text()
+	file.close()
+	var json := JSON.new()
+	var parse_err := json.parse(raw_text)
+	if parse_err != OK or not (json.data is Dictionary):
+		var backup_path := backup_corrupt_file(path)
+		push_warning("GameState: corrupt save at %s (line %d: %s); backed up to %s" % [
+			path, json.get_error_line(), json.get_error_message(),
+			backup_path if not backup_path.is_empty() else "<none>",
+		])
+		data = default_data()
+		return
+	var parsed: Dictionary = json.data
+	var version := _read_schema_version(parsed)
+	if version > SCHEMA_VERSION:
+		save_blocked_reason = "future_schema_version:%d" % version
+		push_warning("GameState: save at %s uses newer schema_version %d (supported: %d); writes blocked to preserve it" % [
+			path, version, SCHEMA_VERSION,
+		])
+		data = _merge_with_defaults(parsed)
+		return
+	data = _merge_with_defaults(migrate_data(parsed))
 
 ## Reapplies the progression shape to `data` in place so a malformed or
 ## partially migrated in-memory value cannot poison the next save. Named and
@@ -218,19 +276,33 @@ func load_data() -> void:
 func _normalize_before_save() -> void:
 	data = _merge_with_defaults(data)
 
-func save_data() -> void:
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+func save_data(path: String = SAVE_PATH) -> bool:
+	if path == SAVE_PATH and not save_blocked_reason.is_empty():
+		push_warning("GameState: refusing to overwrite %s (%s)" % [path, save_blocked_reason])
+		return false
+	var tmp_path := path + SAVE_TMP_SUFFIX
+	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
-		push_error("GameState: could not open %s for writing" % SAVE_PATH)
-		return
+		push_error("GameState: could not open %s for writing" % tmp_path)
+		return false
 	_normalize_before_save()
 	file.store_string(JSON.stringify(data))
 	var write_error := file.get_error()
 	file.close()
 	if write_error != OK:
-		push_error("GameState: could not write %s" % SAVE_PATH)
+		push_error("GameState: could not write %s (err=%d)" % [tmp_path, write_error])
+		return false
+	var abs_tmp := ProjectSettings.globalize_path(tmp_path)
+	var abs_dst := ProjectSettings.globalize_path(path)
+	var rename_err := DirAccess.rename_absolute(abs_tmp, abs_dst)
+	if rename_err != OK:
+		push_error("GameState: could not replace %s with %s (err=%d)" % [path, tmp_path, rename_err])
+		DirAccess.remove_absolute(abs_tmp)
+		return false
+	return true
 
 func reset_to_defaults() -> void:
+	save_blocked_reason = ""
 	data = default_data()
 	save_data()
 

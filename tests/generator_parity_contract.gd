@@ -58,6 +58,9 @@ func _ready() -> void:
 	_check(challenging["diagonal"] > easy["diagonal"] + 0.2, "challenging boards must be materially more diagonal")
 	_check(challenging["reverse"] > easy["reverse"] + 0.15, "challenging boards must be materially more reversed")
 	_check(challenging["overlap"] > easy["overlap"] + 0.02, "challenging boards must be materially more interconnected")
+	TestHarness.stop_music()
+	await get_tree().process_frame
+	await get_tree().process_frame
 	get_tree().quit(TestHarness.report("generator-parity-contract", failures, "passed (500 boards, determinism, fallback, shapes, directions, difficulty distributions)"))
 
 func _distribution(mode: String) -> Dictionary:

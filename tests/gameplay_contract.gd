@@ -22,6 +22,7 @@ func _run() -> void:
 	_test_garden_boost_loadout_contract()
 	_test_field_note_notification_contract()
 	_test_reward_intensity_contract()
+	_test_save_safety_contract()
 	await _test_puzzle_refresh()
 	_test_journey_scenery_contract()
 	_test_journey_resolution_contract()
@@ -44,6 +45,8 @@ func _test_powerups_contract() -> void:
 	_check(not rejected["purchased"] and rejected["seeds"] == 99, "powerup purchase should reject insufficient seeds")
 	var invalid := Powerups.purchase_charge(1000, empty, "unknown")
 	_check(not invalid["purchased"], "unknown powerup ids should be rejected")
+	var norm := Powerups.normalize_inventory({"lumina-cyclone": -3, "super-root": 2.9, "unknown": 9})
+	_check(norm["lumina-cyclone"] == 0 and norm["super-root"] == 2 and not norm.has("unknown") and norm.size() == 6, "powerup inventory normalization should clamp negatives, floor floats, and drop unknowns")
 
 func _test_garden_boost_loadout_contract() -> void:
 	var defaults := GameState.default_data()
@@ -94,6 +97,51 @@ func _test_reward_intensity_contract() -> void:
 	var milestone_presentation := RewardIntensity.get_event_presentation({"kind": "milestone", "level": 100})
 	_check(milestone_presentation["intensity"] == "major" and milestone_presentation["particle_amount"] > 0, "milestones should use a substantial celebration")
 	_check(RewardIntensity.duration_seconds({"kind": "reward-summary"}) > 0.0, "every presentation event should have a duration")
+
+func _test_save_safety_contract() -> void:
+	var saved_data := GameState.data.duplicate(true)
+	var saved_block := GameState.save_blocked_reason
+	var test_path := "user://test_save_safety.json"
+	var tmp_path := test_path + GameState.SAVE_TMP_SUFFIX
+	var corrupt_path := test_path + GameState.SAVE_CORRUPT_SUFFIX
+
+	# 1. Atomic write & round-trip load
+	GameState.data = GameState.default_data()
+	GameState.data["seeds"] = 432
+	GameState.data["xp"] = 777
+	_check(GameState.save_data(test_path), "atomic save_data to test path should succeed")
+	_check(not FileAccess.file_exists(tmp_path), "atomic save should not leave behind a .tmp file")
+	GameState.data = GameState.default_data()
+	GameState.load_data(test_path)
+	_check(int(GameState.data["seeds"]) == 432 and int(GameState.data["xp"]) == 777, "round-trip load should restore seeds and xp")
+
+	# 2. Missing/older schema_version migrates forward to 1
+	var migrated := GameState.migrate_data({"seeds": 88})
+	_check(int(migrated["schema_version"]) == GameState.SCHEMA_VERSION and int(migrated["seeds"]) == 88, "migrate_data should backfill schema_version without losing fields")
+
+	# 3. Corrupt JSON backs up original file and falls back to defaults
+	var bad_file := FileAccess.open(test_path, FileAccess.WRITE)
+	bad_file.store_string("{not valid json")
+	bad_file.close()
+	GameState.load_data(test_path)
+	_check(FileAccess.file_exists(corrupt_path), "corrupt save should be backed up to .corrupt")
+	_check(int(GameState.data["seeds"]) == 0, "corrupt save should fall back to default seeds")
+
+	# 4. Future schema_version blocks writes to SAVE_PATH (preservation safety)
+	var future_file := FileAccess.open(test_path, FileAccess.WRITE)
+	future_file.store_string(JSON.stringify({"schema_version": GameState.SCHEMA_VERSION + 5, "seeds": 99}))
+	future_file.close()
+	GameState.load_data(test_path)
+	_check(not GameState.save_blocked_reason.is_empty(), "future schema_version should set save_blocked_reason")
+	_check(not GameState.save_data(GameState.SAVE_PATH), "save_data should refuse to overwrite SAVE_PATH when blocked by future schema_version")
+	_check(int(GameState.data["seeds"]) == 99, "future schema_version save data should remain readable in memory")
+
+	# Cleanup temp files and restore GameState
+	for p in [test_path, tmp_path, corrupt_path]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	GameState.data = saved_data
+	GameState.save_blocked_reason = saved_block
 
 func _test_unlisted_bonus_words() -> void:
 	GameState.data = GameState.default_data()
