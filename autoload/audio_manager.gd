@@ -61,7 +61,11 @@ func _ready() -> void:
 	_playlist = AMBIENT_TRACKS.duplicate()
 	_playlist.shuffle()
 	_apply_volume_settings()
-	_play_next_ambient_track()
+	# Skip auto-starting ambient MP3 playback in headless runs (CI/tests) where
+	# there is no audio output and the dummy mixer can leave stream refs behind
+	# on rapid quit.
+	if DisplayServer.get_name() != "headless":
+		_play_next_ambient_track()
 
 func _apply_volume_settings() -> void:
 	var music_muted: bool = GameState.data.get("music_muted", false)

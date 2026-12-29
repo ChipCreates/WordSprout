@@ -26,3 +26,7 @@ static func report(label: String, failures: Array[String], success_message: Stri
 static func stop_music() -> void:
 	if AudioManager._music_player:
 		AudioManager._music_player.stop()
+		AudioManager._music_player.stream = null
+	if AudioManager._signature_player:
+		AudioManager._signature_player.stop()
+		AudioManager._signature_player.stream = null
