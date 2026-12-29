@@ -1,7 +1,15 @@
 # WordSprout: Rust/Tauri vs. Godot Port — Completeness Report
 
-**Date**: 2026-09-14
-**Scope**: `C:\Users\chips\Projects\WordSprout` (Rust/Tauri + React, the original/source-of-truth implementation) vs. `C:\Users\chips\Projects\wordsprout-godot` (Godot 4.7.2 port, current working tree including uncommitted changes).
+**Date**: 2026-09-14 (update note added 2026-12-29)
+**Scope**: `C:\Users\chips\Projects\WordSprout` (Rust/Tauri + React, the original/source-of-truth implementation) vs. `wordsprout-godot` (Godot 4.8 port; originally written against Godot 4.7.2).
+
+> **2026-12-29 Update:** Several items flagged as unwired/missing below have since been completed in the codebase:
+> - **Power-ups**: `scripts/context_sidebar.gd` now enables all 6 power-ups when charges or sufficient seeds are available (no longer Hint-only).
+> - **`RewardIntensity` & `"xp-award"`**: `scripts/presentation_layer.gd` now consumes `RewardIntensity.get_event_presentation()` / `duration_seconds()` and explicitly maps `"xp-award"` in `_scene_for_event()`.
+> - **Authored stages**: `data/stages.json` now has 7 authored two-game stages (levels 10, 23, 25, 35, 45, 60, 80) across all 6 regions (up from just level 23).
+> - **Godot 4.8**: Project upgraded to Godot 4.8; all 5 headless contract suites pass.
+>
+> The historical snapshot below is preserved as originally written on 2026-09-14.
 
 ## Executive summary
 

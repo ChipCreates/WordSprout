@@ -6,5 +6,5 @@ This replaces the previous React/Tauri implementation. See the original repo for
 
 ## Tooling
 
-- Godot 4.7.2
+- Godot 4.8
 - Asset generation via [Scenario AI](https://scenario.com), connected through MCP

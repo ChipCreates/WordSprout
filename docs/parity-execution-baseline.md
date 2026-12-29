@@ -20,15 +20,16 @@
 - Existing platform intent remains the Godot project's single-engine, cross-platform target, but concrete desktop/Android/web export scope must be confirmed before Phase 8.
 - Existing region ranges and the current progression redesign contracts are preserved.
 
-## Current-state findings
+## Current-state findings (updated 2026-12-29 for Godot 4.8)
 
-- `data/stages.json` contains an authored level-23 entry with two games.
-- `scripts/stages.gd` synthesizes three-game defaults for levels without authored entries.
-- `scripts/context_sidebar.gd` disables every power-up except the free hint.
-- `scripts/reward_intensity.gd` defines the intensity model but has no live consumer.
-- `scripts/player_progression.gd`, `scripts/stages.gd`, and `scripts/mastery.gd` are present, with partial live wiring documented in `PROGRESSION_REDESIGN_HANDOFF.md`.
+- Godot `4.8.stable` is installed at `/usr/bin/godot`; all 5 headless contract test suites (`gameplay_contract`, `field_kit_header_contract`, `generator_parity_contract`, `journey_animation_contract`, `puzzle_theme_contract`) pass with exit code `0`.
+- `data/stages.json` contains **7 authored two-game stages** (levels 10, 23, 25, 35, 45, 60, 80) spanning all 6 campaign regions.
+- `scripts/stages.gd` synthesizes progression-band default games for levels without authored entries.
+- `scripts/context_sidebar.gd` enables all 6 power-ups when charges or sufficient seeds are available (no longer Hint-only).
+- `scripts/reward_intensity.gd` is wired into `scripts/presentation_layer.gd` (driving duration, scrim, and audio enablement), and `"xp-award"` is explicitly mapped in `_scene_for_event()`.
+- `scripts/player_progression.gd`, `scripts/stages.gd`, and `scripts/mastery.gd` are wired into live gameplay; `PlayerProgression.RANKS` thresholds remain provisional pending playtesting.
 - No `.github` workflow or confirmed export pipeline is present in the repository root.
 
-## Phase 0 limitation
+## Phase 0 status
 
-Phase 0 runtime checks are pending a Godot 4.7.2 environment. Subsequent phase gates must not be marked complete until the listed Godot contract tests and diagnostics can run successfully.
+Phase 0 headless contract checks now run and pass on Godot 4.8. GUI editor verification (including `addons/godot_mcp_toolkit` dock behavior under 4.8) and export/release pipeline setup remain pending.
