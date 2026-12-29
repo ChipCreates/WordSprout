@@ -24,5 +24,11 @@ void fragment() {
 		panel.rgb = mix(panel.rgb, inner_shadow_color.rgb, shadow_factor * inner_shadow_color.a);
 	}
 	vec3 behind = textureLod(screen_texture, SCREEN_UV, blur_lod).rgb;
-	COLOR = vec4(mix(behind, panel.rgb, panel.a), 1.0);
+	// Keep the frosted blur strictly inside the opaque panel body (alpha >= 0.75)
+	// so StyleBoxFlat's soft outer shadow (low alpha) and anti-aliased rounded
+	// corners composite with real transparency instead of turning into a hard,
+	// opaque blurred rectangle.
+	float blur_mask = smoothstep(0.5, 0.75, panel.a);
+	vec3 blurred = mix(behind, panel.rgb, panel.a);
+	COLOR = mix(panel, vec4(blurred, 1.0), blur_mask);
 }

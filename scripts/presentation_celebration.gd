@@ -66,9 +66,11 @@ func _apply_card_style(accent: Color) -> void:
 	style.border_color = Color(accent, 0.75)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(20)
-	style.shadow_color = Color(accent, 0.28)
-	style.shadow_size = 28
-	style.shadow_offset = Vector2(0, 6)
+	style.shadow_color = Color(accent, 0.22)
+	style.shadow_size = 36
+	style.shadow_offset = Vector2(0, 10)
+	style.anti_aliasing = true
+	style.anti_aliasing_size = 1.5
 	add_theme_stylebox_override("panel", style)
 	GLASS_BLUR.apply(self)
 
