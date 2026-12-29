@@ -32,17 +32,18 @@ const REGION_XP_MULTIPLIER := {
 	"verdant-beyond": 1.85,
 }
 
-## Provisional ladder/thresholds -- names and bands are placeholders pending
-## real playtesting data, but the architecture never hardcodes rank names
-## anywhere else; this table is the one place to retune them.
+## Rank ladder calibrated against the 1-100 required-game curve
+## (Stages.required_game_count_for_level() = 4,540 games across L1-L100):
+## early ranks stay snappy (L2/L4) while upper ranks span the campaign into
+## Verdant Beyond (Master Gardener at ~L75 strong / ~L81 casual).
 const RANKS: Array[Dictionary] = [
 	{ "title": "Seedling", "min_xp": 0, "max_xp": 499 },
 	{ "title": "Sprout", "min_xp": 500, "max_xp": 1499 },
-	{ "title": "Sapling", "min_xp": 1500, "max_xp": 3499 },
-	{ "title": "Gardener", "min_xp": 3500, "max_xp": 6999 },
-	{ "title": "Botanist", "min_xp": 7000, "max_xp": 12999 },
-	{ "title": "Naturalist", "min_xp": 13000, "max_xp": 21999 },
-	{ "title": "Master Gardener", "min_xp": 22000, "max_xp": -1 }, # -1 == no cap (terminal rank)
+	{ "title": "Sapling", "min_xp": 1500, "max_xp": 14999 },
+	{ "title": "Gardener", "min_xp": 15000, "max_xp": 74999 },
+	{ "title": "Botanist", "min_xp": 75000, "max_xp": 249999 },
+	{ "title": "Naturalist", "min_xp": 250000, "max_xp": 749999 },
+	{ "title": "Master Gardener", "min_xp": 750000, "max_xp": -1 }, # -1 == no cap (terminal rank)
 ]
 
 ## breakdown: {"bonus_words": int, "no_hint": bool, "seed_discoveries": int}.
