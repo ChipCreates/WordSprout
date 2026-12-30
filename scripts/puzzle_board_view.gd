@@ -171,6 +171,33 @@ func rotate_board() -> Dictionary:
 		add_found_path(entry["word"], entry["cells"], entry["color"], str(entry.get("kind", "target")))
 	return {"grid": next_grid, "found_paths": transformed_found}
 
+## Plays a celebratory diagonal wave across every tile when a level completes.
+## Uses each tile's existing spring physics impulse and scale pop, with a
+## brief golden shimmer, and respects the reduced_motion accessibility flag.
+func play_completion_flourish() -> void:
+	if bool(GameState.data.get("reduced_motion", false)) or _tiles.is_empty():
+		return
+	for cell in _tiles:
+		var tile: BoardTile = _tiles[cell]
+		if tile == null or not is_instance_valid(tile):
+			continue
+		var delay := float(cell.x + cell.y) * 0.045
+		var is_found := not tile._found_kind.is_empty()
+		var tween := create_tween()
+		tween.tween_interval(delay)
+		tween.tween_callback(func():
+			if not is_instance_valid(tile):
+				return
+			tile.apply_physics_impulse(Vector2(0.0, -210.0 if is_found else -130.0), randf_range(-1.6, 1.6))
+			if is_found:
+				tile.play_found_final()
+			else:
+				tile.play_found()
+		)
+		if is_found:
+			tween.tween_property(tile, "modulate", Color(1.25, 1.18, 0.92, 1.0), 0.12)
+			tween.tween_property(tile, "modulate", Color.WHITE, 0.28)
+
 func _cell_at(local_pos: Vector2) -> Vector2i:
 	return Vector2i(int(floor(local_pos.x / cell_size)), int(floor(local_pos.y / cell_size)))
 

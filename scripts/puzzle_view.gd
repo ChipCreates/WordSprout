@@ -930,6 +930,8 @@ func _complete_level() -> void:
 	Haptics.pulse("level_complete")
 	AudioManager.play_event("level-complete")
 	AudioManager.play_signature("level-complete")
+	if board_view != null:
+		board_view.play_completion_flourish()
 	var result := LevelFlow.complete_level(playing_level, puzzle["category"], hint_used_this_level, bonus_words_this_level, reward_multiplier, null, playing_game_index)
 
 	# Progression redesign (player-XP layer): the challenge modifier comes
@@ -947,7 +949,7 @@ func _complete_level() -> void:
 	GameState.data["xp"] = int(GameState.data.get("xp", 0)) + xp_earned
 	LevelFlow.queue_xp_promotion(old_xp, int(GameState.data["xp"]))
 
-	var messages: Array = ["🎉 Triumph! %s complete. +%d Seeds" % ["Stage" if result["stage_complete"] else "Game %d" % (playing_game_index + 1), result["seeds_earned"]]]
+	var messages: Array = ["Triumph! %s complete. +%d Seeds" % ["Stage" if result["stage_complete"] else "Game %d" % (playing_game_index + 1), result["seeds_earned"]]]
 	var presentation_events: Array = []
 	for promotion in LevelFlow.promotion_queue:
 		presentation_events.append({"kind": "rank-promotion", "promotion": promotion})
