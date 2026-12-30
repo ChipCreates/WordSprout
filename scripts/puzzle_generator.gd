@@ -390,7 +390,7 @@ static func _shaped_fallback(targets: Array, bonus_candidates: Array, difficulty
 	words.append_array(placed_bonus_words)
 	words.sort_custom(func(a, b): return a.length() > b.length())
 	# Widest rows first guarantee straight legal paths without dropping targets.
-	while true:
+	while size <= 24:
 		var rows: Array = []
 		for row in range(size):
 			var columns: Array = []
@@ -428,7 +428,9 @@ static func _shaped_fallback(targets: Array, bonus_candidates: Array, difficulty
 		var result := _build_result({"grid": grid, "placements": placements, "bonus_words": placed_bonus_words, "score": 0.0}, targets, adjusted, category, MAX_GENERATION_ATTEMPTS)
 		result["fallback_reason"] = "shape-preserving guaranteed target placement"
 		return result
-	return {}
+	var fallback_rect := difficulty.duplicate(true)
+	fallback_rect["board_shape"] = "rectangle"
+	return _emergency_fallback(targets, bonus_candidates, fallback_rect, category, mode, rng)
 
 static func _build_board(grid: Array, placements: Dictionary, shape: String, geometry: String) -> Dictionary:
 	var cells: Array = []

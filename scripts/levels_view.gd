@@ -569,7 +569,7 @@ func _create_level_node(level: int, world_position: Vector2) -> void:
 		marker.add_theme_stylebox_override("normal", marker_style)
 		node_layer.add_child(marker)
 		if not bool(GameState.data.get("reduced_motion", false)):
-			var marker_motion := create_tween().set_loops()
+			var marker_motion := marker.create_tween().set_loops()
 			marker_motion.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			marker_motion.tween_property(marker, "position:y", marker.position.y - 8.0, 1.15)
 			marker_motion.tween_property(marker, "position:y", marker.position.y, 1.15)
