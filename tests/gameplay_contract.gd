@@ -635,7 +635,7 @@ func _test_puzzle_refresh() -> void:
 	var bonus_card := Label.new()
 	bonus_card.text = "BONUS"
 	view._style_word_card(bonus_card, true)
-	_check(bonus_card.text == "✦ BONUS", "bonus chips must carry the sparkle prefix")
+	_check(bonus_card.text == "• BONUS", "bonus chips must carry the bullet prefix")
 	view._style_word_card_found(bonus_card, Color(view.BONUS_COLOR), true)
 	_check(bonus_card.get_node_or_null("FoundCheck") == null, "bonus chips do not use the target checkmark badge")
 	bonus_card.free()

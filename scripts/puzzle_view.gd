@@ -247,9 +247,9 @@ func _refresh_goal_summary() -> void:
 	if words_header != null:
 		words_header.text = "Target Words"
 	# Bonus hints are not a cap on discoveries.
-	bonus_goal_label.text = "✦  BONUS GOAL   Find extra words for Seeds · %d discovered" % bonus_words_this_level
+	bonus_goal_label.text = "•  BONUS GOAL   Find extra words for Seeds · %d discovered" % bonus_words_this_level
 	var bonus_seeds_earned := bonus_words_this_level * int(Economy.REWARDS["BONUS_WORD_SEEDS"])
-	bonus_words_header.text = "✦ Bonus discoveries (%d) · +%d Seeds earned" % [bonus_word_labels.size(), bonus_seeds_earned]
+	bonus_words_header.text = "• Bonus discoveries (%d) · +%d Seeds earned" % [bonus_word_labels.size(), bonus_seeds_earned]
 
 ## bonus rows read as rounded chips (reference's stadium-shaped pills);
 ## target rows read as a plain, thin-outlined list -- not a bold button.
@@ -280,7 +280,7 @@ func _style_word_card(label: Label, bonus: bool = false) -> void:
 	label.add_theme_font_size_override("font_size", word_font_size + (3 if bool(GameState.data.get("large_text", false)) else 0))
 	_apply_reading_style(label, word_font_size)
 	if bonus:
-		label.text = "✦ %s" % label.text
+		label.text = "• %s" % label.text
 	else:
 		_add_word_card_length(label)
 
@@ -440,9 +440,7 @@ func get_header_context() -> Dictionary:
 	if stage["games"].size() > 1:
 		var mastery := Mastery.compute_mastery(stage, GameState.get_stage_progress(playing_level))
 		var stars := int(mastery["stars"])
-		# Completed stars read as gold against the header's muted default text
-		# color; empty stars stay dim.
-		var star_copy := "[color=#f1ca5e]%s[/color][color=#5f7267]%s[/color]" % ["★".repeat(stars), "☆".repeat(5 - stars)]
+		var star_copy := "[color=#f1ca5e]%d/5 mastery[/color]" % stars
 		subtitle = "Level %d · %s" % [playing_level, star_copy]
 		progress_text = ""
 	return {
@@ -552,22 +550,36 @@ func _rebuild_board() -> void:
 		board_container.move_child(board_column, 0)
 		# Board on top, Garden Boosts below it -- matches the reference layout.
 		board_column.add_child(board_frame)
+		var boosts_heading_panel := PanelContainer.new()
+		boosts_heading_panel.name = "GardenBoostsHeadingPanel"
+		boosts_heading_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		var heading_style := StyleBoxFlat.new()
+		heading_style.bg_color = Color(0.05, 0.12, 0.08, 0.78)
+		heading_style.border_color = Color(0.808, 0.925, 0.522, 0.35)
+		heading_style.set_border_width_all(1)
+		heading_style.set_corner_radius_all(999)
+		heading_style.content_margin_left = 10
+		heading_style.content_margin_right = 14
+		heading_style.content_margin_top = 4
+		heading_style.content_margin_bottom = 4
+		boosts_heading_panel.add_theme_stylebox_override("panel", heading_style)
 		var boosts_heading := HBoxContainer.new()
 		boosts_heading.name = "GardenBoostsHeading"
 		boosts_heading.add_theme_constant_override("separation", 8)
 		var boosts_icon := TextureRect.new()
 		boosts_icon.texture = preload("res://assets/navigation/garden.webp")
-		boosts_icon.custom_minimum_size = Vector2(24, 24)
+		boosts_icon.custom_minimum_size = Vector2(22, 22)
 		boosts_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		boosts_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		boosts_heading.add_child(boosts_icon)
 		var boosts_title := Label.new()
 		boosts_title.text = "Garden Boosts"
 		boosts_title.add_theme_font_override("font", AppFonts.headline(700))
-		boosts_title.add_theme_font_size_override("font_size", 18)
+		boosts_title.add_theme_font_size_override("font_size", 16)
 		boosts_title.add_theme_color_override("font_color", Color("f2fff0"))
 		boosts_heading.add_child(boosts_title)
-		board_column.add_child(boosts_heading)
+		boosts_heading_panel.add_child(boosts_heading)
+		board_column.add_child(boosts_heading_panel)
 		boost_loadout = LOADOUT_SCENE.instantiate()
 		boost_loadout.name = "GardenBoostLoadout"
 		boost_loadout.compact_mode = true
@@ -745,7 +757,7 @@ func _apply_region_surfaces() -> void:
 	word_list.add_theme_constant_override("v_separation", UiTokens.SPACE["sm"])
 	bonus_word_list.add_theme_constant_override("v_separation", UiTokens.SPACE["sm"])
 	words_header.text = "Target Words"
-	bonus_words_header.text = "✦ Bonus discoveries"
+	bonus_words_header.text = "• Bonus discoveries"
 	words_header.add_theme_color_override("font_color", Color("f2fff0"))
 	words_header.add_theme_font_override("font", AppFonts.headline(700))
 	words_header.add_theme_font_size_override("font_size", 20)
@@ -889,7 +901,7 @@ func _on_word_selected(word: String, path: Array) -> void:
 			_update_word_list_columns(size.x if size.x > 0.0 else get_viewport_rect().size.x)
 		if bonus_word_labels.has(found_word):
 			bonus_word_labels[found_word].modulate = Color.WHITE
-			bonus_word_labels[found_word].text = "✦ %s" % found_word
+			bonus_word_labels[found_word].text = "• %s" % found_word
 			bonus_word_labels[found_word].tooltip_text = "Bonus word found: %s." % found_word
 			_style_word_card_found(bonus_word_labels[found_word], Color(BONUS_COLOR), true)
 
@@ -1053,7 +1065,7 @@ func _refresh_mastery(stage: Dictionary) -> void:
 	var progress := GameState.get_stage_progress(playing_level)
 	var mastery := Mastery.compute_mastery(stage, progress)
 	var stars := int(mastery["stars"])
-	var star_copy: String = "★".repeat(stars) + "☆".repeat(5 - stars)
+	var star_copy: String = "%d/5" % stars
 	mastery_label.text = "Mastery  %s  (%d%%)" % [star_copy, round(float(mastery["ratio"]) * 100.0)]
 	mastery_label.tooltip_text = "Complete every required game to fully master this stage."
 	var claim_key := "%d:mastery-5star" % playing_level
@@ -1232,7 +1244,7 @@ func _check_achievements() -> void:
 		if achievement != null:
 			AudioManager.play_event("achievement-unlocked")
 			PresentationBus.emit_event("achievement_unlocked", {"achievement": achievement})
-			_update_status("🏆 Achievement unlocked: %s!" % achievement["name"])
+			_update_status("Achievement unlocked: %s!" % achievement["name"])
 
 ## Reference design shows a clean board with no idle strip -- fade the status
 ## row out at true idle (no message, no active boost) and back in for any

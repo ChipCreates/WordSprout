@@ -365,7 +365,7 @@ func _show_field_note_popover() -> void:
 	body.add_theme_constant_override("separation", 4)
 	field_note_popover.add_child(body)
 	var title := Label.new()
-	title.text = "✦  New Field Note available"
+	title.text = "•  New Field Note available"
 	title.add_theme_color_override("font_color", Color("f1ca5e"))
 	body.add_child(title)
 	var note := FieldNotes.get_field_notes_view(GameState.data["field_notes_state"]).filter(func(entry): return GameState.data["unread_field_note_ids"].has(entry["id"]))
@@ -418,7 +418,7 @@ func _select_tab(tab_id: String) -> void:
 	_update_gating()
 	if nav_buttons[tab_id].disabled:
 		var needed: int = Onboarding.GARDEN_UNLOCK_LEVEL if tab_id == "garden" else Onboarding.STORE_AND_TROPHIES_UNLOCK_LEVEL
-		lock_status_label.text = "🔒 Unlocks at level %d" % needed
+		lock_status_label.text = "Unlocks at level %d" % needed
 		lock_status_label.show()
 		AudioManager.play_event("invalid")
 		return
