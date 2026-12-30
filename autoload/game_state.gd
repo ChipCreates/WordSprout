@@ -106,6 +106,7 @@ static func default_data() -> Dictionary:
 		"reading_friendly_text": false,
 		"large_text": false,
 		"no_timers": false,
+		"hd_pack_prompt_dismissed": false,
 
 		# Onboarding (src/onboarding.ts)
 		"onboarding_seen": Onboarding.default_seen(),

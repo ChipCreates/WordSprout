@@ -74,6 +74,11 @@ var settings_view: Control
 var help_view: Control
 var store_view: SeedStoreView
 var field_note_popover: PanelContainer
+var hd_prompt_banner: PanelContainer
+var _hd_prompt_status: Label
+var _hd_prompt_progress: ProgressBar
+var _hd_prompt_download_btn: Button
+var _hd_prompt_dismiss_btn: Button
 
 func _ready() -> void:
 	add_to_group("word_sprout_shell")
@@ -151,6 +156,8 @@ func _ready() -> void:
 	_update_field_note_badge()
 	if GameState.unread_field_note_count() > 0:
 		_show_field_note_popover.call_deferred()
+	if HDContent.should_prompt():
+		_show_hd_pack_prompt.call_deferred()
 
 func _resize_shell_for_viewport() -> void:
 	var width := get_viewport_rect().size.x
@@ -488,3 +495,130 @@ func _on_field_kit_requested(slot_index: int) -> void:
 	_select_tab("field_kit")
 	if tab_instances["field_kit"].has_method("focus_loadout_slot"):
 		tab_instances["field_kit"].focus_loadout_slot(slot_index)
+
+func _show_hd_pack_prompt() -> void:
+	if hd_prompt_banner != null and is_instance_valid(hd_prompt_banner):
+		return
+	var tier: String = HDContent.recommended_tier()
+	if tier.is_empty():
+		return
+
+	hd_prompt_banner = PanelContainer.new()
+	hd_prompt_banner.name = "HDPackPromptBanner"
+	hd_prompt_banner.mouse_filter = Control.MOUSE_FILTER_STOP
+	hd_prompt_banner.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	hd_prompt_banner.offset_left = 24
+	hd_prompt_banner.offset_right = -24
+	hd_prompt_banner.offset_top = -132
+	hd_prompt_banner.offset_bottom = -18
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.16, 0.11, 0.94)
+	style.border_color = Color("f1ca5e")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(14)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
+	hd_prompt_banner.add_theme_stylebox_override("panel", style)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	hd_prompt_banner.add_child(vbox)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	vbox.add_child(row)
+
+	var text_col := VBoxContainer.new()
+	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_col.add_theme_constant_override("separation", 2)
+	row.add_child(text_col)
+
+	var title := Label.new()
+	title.text = "•  %s available" % HDContent.pack_label(tier)
+	title.add_theme_color_override("font_color", Color("f1ca5e"))
+	title.add_theme_font_size_override("font_size", 17)
+	text_col.add_child(title)
+
+	_hd_prompt_status = Label.new()
+	_hd_prompt_status.text = "Download optional high-resolution artwork (%s) for your display. You can manage this anytime in Settings." % HDContent.pack_size_hint(tier)
+	_hd_prompt_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hd_prompt_status.modulate = Color(1, 1, 1, 0.88)
+	text_col.add_child(_hd_prompt_status)
+
+	_hd_prompt_download_btn = Button.new()
+	_hd_prompt_download_btn.text = "Download"
+	_hd_prompt_download_btn.custom_minimum_size = Vector2(116, 40)
+	_hd_prompt_download_btn.pressed.connect(func():
+		if HDContent.get_active_download_tier() == tier:
+			HDContent.cancel_download()
+		else:
+			_hd_prompt_download_btn.text = "Cancel"
+			_hd_prompt_dismiss_btn.visible = false
+			_hd_prompt_progress.visible = true
+			HDContent.download_pack(tier))
+	row.add_child(_hd_prompt_download_btn)
+
+	_hd_prompt_dismiss_btn = Button.new()
+	_hd_prompt_dismiss_btn.text = "Not now"
+	_hd_prompt_dismiss_btn.custom_minimum_size = Vector2(96, 40)
+	_hd_prompt_dismiss_btn.pressed.connect(func():
+		HDContent.dismiss_prompt()
+		_close_hd_pack_prompt())
+	row.add_child(_hd_prompt_dismiss_btn)
+
+	_hd_prompt_progress = ProgressBar.new()
+	_hd_prompt_progress.custom_minimum_size = Vector2(0, 16)
+	_hd_prompt_progress.max_value = 100.0
+	_hd_prompt_progress.visible = false
+	vbox.add_child(_hd_prompt_progress)
+
+	if not HDContent.download_progress.is_connected(_on_hd_prompt_progress):
+		HDContent.download_progress.connect(_on_hd_prompt_progress)
+	if not HDContent.download_finished.is_connected(_on_hd_prompt_finished):
+		HDContent.download_finished.connect(_on_hd_prompt_finished)
+
+	add_child(hd_prompt_banner)
+
+func _on_hd_prompt_progress(tier: String, bytes_received: int, bytes_total: int) -> void:
+	if hd_prompt_banner == null or not is_instance_valid(hd_prompt_banner):
+		return
+	_hd_prompt_progress.visible = true
+	if bytes_total > 0:
+		_hd_prompt_progress.value = clampf(float(bytes_received) / float(bytes_total) * 100.0, 0.0, 100.0)
+		_hd_prompt_status.text = "Downloading %s: %s / %s" % [
+			HDContent.pack_label(tier),
+			HDContent.format_bytes(bytes_received),
+			HDContent.format_bytes(bytes_total),
+		]
+	else:
+		_hd_prompt_progress.value = 0.0
+		_hd_prompt_status.text = "Downloading %s: %s" % [
+			HDContent.pack_label(tier),
+			HDContent.format_bytes(bytes_received),
+		]
+
+func _on_hd_prompt_finished(_tier: String, ok: bool, message: String) -> void:
+	if hd_prompt_banner == null or not is_instance_valid(hd_prompt_banner):
+		return
+	_hd_prompt_progress.visible = false
+	_hd_prompt_status.text = message
+	if ok:
+		_hd_prompt_download_btn.visible = false
+		_hd_prompt_dismiss_btn.visible = true
+		_hd_prompt_dismiss_btn.text = "Close"
+		get_tree().create_timer(4.0).timeout.connect(_close_hd_pack_prompt, CONNECT_ONE_SHOT)
+	else:
+		_hd_prompt_download_btn.text = "Retry"
+		_hd_prompt_dismiss_btn.visible = true
+		_hd_prompt_dismiss_btn.text = "Not now"
+
+func _close_hd_pack_prompt() -> void:
+	if HDContent.download_progress.is_connected(_on_hd_prompt_progress):
+		HDContent.download_progress.disconnect(_on_hd_prompt_progress)
+	if HDContent.download_finished.is_connected(_on_hd_prompt_finished):
+		HDContent.download_finished.disconnect(_on_hd_prompt_finished)
+	if hd_prompt_banner != null and is_instance_valid(hd_prompt_banner):
+		hd_prompt_banner.queue_free()
+	hd_prompt_banner = null
