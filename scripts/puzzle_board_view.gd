@@ -197,6 +197,117 @@ func play_completion_flourish() -> void:
 		if is_found:
 			tween.tween_property(tile, "modulate", Color(1.25, 1.18, 0.92, 1.0), 0.12)
 			tween.tween_property(tile, "modulate", Color.WHITE, 0.28)
+	_spawn_completion_fx()
+
+## Spawns lightweight, zero-asset completion FX above the board: jagged
+## bioluminescent lightning bolts zipping letter-to-letter along each found
+## word path, plus drifting shimmering orbs bursting across the grid.
+func _spawn_completion_fx() -> void:
+	var fx := _CompletionFlourishFx.new()
+	fx.name = "CompletionFlourishFx"
+	fx.z_index = 20
+	var paths_data: Array = []
+	for entry in found_paths:
+		var pts: PackedVector2Array = []
+		for cell in entry["cells"]:
+			pts.append(_cell_center(cell))
+		if pts.size() >= 2:
+			paths_data.append({
+				"points": pts,
+				"color": Color(entry.get("color", Color("9ed94f"))),
+			})
+	var orbs: Array = []
+	for cell in _tiles:
+		var center := _cell_center(cell)
+		var tile: BoardTile = _tiles[cell]
+		var orb_color := Color("f6d96c") if (tile != null and tile._found_kind == "bonus") else Color("a8ff78")
+		for _i in range(2):
+			var angle := randf() * TAU
+			var speed := randf_range(28.0, 96.0)
+			orbs.append({
+				"pos": center + Vector2(randf_range(-10.0, 10.0), randf_range(-10.0, 10.0)),
+				"vel": Vector2(cos(angle), sin(angle) - 0.6) * speed,
+				"radius": randf_range(3.5, 9.5),
+				"delay": float(cell.x + cell.y) * 0.04,
+				"life": randf_range(0.55, 0.95),
+				"color": orb_color,
+				"phase": randf() * TAU,
+			})
+	fx.configure(paths_data, orbs)
+	add_child(fx)
+
+class _CompletionFlourishFx extends Node2D:
+	var _paths: Array = []
+	var _orbs: Array = []
+	var _elapsed := 0.0
+	var _duration := 1.4
+
+	func configure(paths: Array, orbs: Array) -> void:
+		_paths = paths
+		_orbs = orbs
+
+	func _process(delta: float) -> void:
+		_elapsed += delta
+		if _elapsed >= _duration:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		# 1. Jagged lightning bolts zipping along each found word path
+		for i in range(_paths.size()):
+			var entry: Dictionary = _paths[i]
+			var pts: PackedVector2Array = entry["points"]
+			var base_col: Color = entry["color"]
+			var start_t := float(i) * 0.09
+			var local_t := _elapsed - start_t
+			if local_t < 0.0 or local_t > 0.72:
+				continue
+			var alpha := sin(clampf(local_t / 0.72, 0.0, 1.0) * PI)
+			var progress := clampf(local_t / 0.24, 0.0, 1.0)
+			var max_seg := progress * float(pts.size() - 1)
+			for s in range(pts.size() - 1):
+				if float(s) > max_seg:
+					break
+				var a: Vector2 = pts[s]
+				var b: Vector2 = pts[s + 1]
+				var seg_frac := clampf(max_seg - float(s), 0.0, 1.0)
+				b = a.lerp(b, seg_frac)
+				var bolt := _jagged_segment(a, b, i * 31 + s * 7)
+				draw_polyline(bolt, Color(base_col.lightened(0.25), alpha * 0.55), 8.0, true)
+				draw_polyline(bolt, Color(1.0, 0.99, 0.88, alpha * 0.95), 2.4, true)
+
+		# 2. Shimmering drifting orbs
+		for orb in _orbs:
+			var t := _elapsed - float(orb["delay"])
+			var life := float(orb["life"])
+			if t < 0.0 or t > life:
+				continue
+			var frac := t / life
+			var pos: Vector2 = orb["pos"] + orb["vel"] * t
+			var shimmer := 0.72 + 0.28 * sin(_elapsed * 14.0 + float(orb["phase"]))
+			var alpha := (1.0 - frac * frac) * shimmer
+			var r: float = float(orb["radius"]) * (1.0 - 0.35 * frac)
+			var col: Color = orb["color"]
+			draw_circle(pos, r * 2.2, Color(col, alpha * 0.22))
+			draw_circle(pos, r, Color(col.lightened(0.35), alpha * 0.75))
+			draw_circle(pos, r * 0.42, Color(1.0, 1.0, 0.95, alpha))
+
+	func _jagged_segment(a: Vector2, b: Vector2, seed_id: int) -> PackedVector2Array:
+		var out: PackedVector2Array = [a]
+		var diff := b - a
+		var length := diff.length()
+		if length < 2.0:
+			out.append(b)
+			return out
+		var perp := Vector2(-diff.y, diff.x).normalized()
+		var steps := 4
+		for k in range(1, steps):
+			var frac := float(k) / float(steps)
+			var jitter := sin(float(seed_id * 13 + k * 29) + _elapsed * 32.0) * minf(12.0, length * 0.16)
+			out.append(a.lerp(b, frac) + perp * jitter)
+		out.append(b)
+		return out
 
 func _cell_at(local_pos: Vector2) -> Vector2i:
 	return Vector2i(int(floor(local_pos.x / cell_size)), int(floor(local_pos.y / cell_size)))
