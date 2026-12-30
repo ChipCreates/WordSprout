@@ -62,6 +62,8 @@ jobs:
 
       - name: Export Web/PWA and include legacy sw.js kill-switch
         run: |
+          # Exclude local-only dev MCP autoload/plugin from exported web builds.
+          sed -i '/^MCPRuntimeServer=/d; /^enabled=PackedStringArray("res:\/\/addons\/godot_mcp_toolkit\/plugin\.cfg")$/d' project.godot
           cp export_presets.template.cfg export_presets.cfg
           mkdir -p build/web
           GODOT="/tmp/godot/Godot_v${GODOT_VERSION}_linux.x86_64"

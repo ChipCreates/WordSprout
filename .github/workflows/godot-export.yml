@@ -58,6 +58,7 @@ jobs:
 
       - name: Prepare export presets (no secrets)
         run: |
+          sed -i '/^MCPRuntimeServer=/d; /^enabled=PackedStringArray("res:\/\/addons\/godot_mcp_toolkit\/plugin\.cfg")$/d' project.godot
           cp export_presets.template.cfg export_presets.cfg
           mkdir -p "${{ matrix.out_dir }}"
 
@@ -136,6 +137,7 @@ jobs:
 
       - name: Prepare export presets and export self-signed APK
         run: |
+          sed -i '/^MCPRuntimeServer=/d; /^enabled=PackedStringArray("res:\/\/addons\/godot_mcp_toolkit\/plugin\.cfg")$/d' project.godot
           cp export_presets.template.cfg export_presets.cfg
           mkdir -p build/android
           GODOT="/tmp/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
