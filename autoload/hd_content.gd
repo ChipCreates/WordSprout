@@ -20,8 +20,8 @@ const PACK_LABELS := {
 	"3x": "Ultra 3x Artwork Pack",
 }
 const PACK_SIZE_HINTS := {
-	"2x": "~150 MB",
-	"3x": "~300 MB",
+	"2x": "~120 MB",
+	"3x": "~230 MB",
 }
 
 signal pack_state_changed(tier: String)

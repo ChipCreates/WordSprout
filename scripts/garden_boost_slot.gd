@@ -81,20 +81,15 @@ func configure(next_slot_index: int, next_boost_id: String, quantity: int, catal
 ## glyph, which reads too thin at this size) -- stands in for empty slots'
 ## missing illustration, flat and debossed to read as "carved into" the card.
 func _apply_empty_plus_icon(show_icon: bool, compact: bool) -> void:
+	var content_parent := icon_rect.get_parent()
 	for existing_name in ["PlusIconSpacer", "PlusIcon"]:
-		var existing := get_node_or_null(existing_name)
+		var existing := content_parent.get_node_or_null(existing_name)
 		if existing != null:
-			icon_rect.get_parent().remove_child(existing)
+			content_parent.remove_child(existing)
 			existing.queue_free()
 	if not show_icon:
 		return
-	var spacer := Control.new()
-	spacer.name = "PlusIconSpacer"
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	spacer.custom_minimum_size = Vector2(0, 6.0 if compact else 4.0)
-	icon_rect.get_parent().add_child(spacer)
-	icon_rect.get_parent().move_child(spacer, icon_rect.get_index() + 1)
-	var box_size := 46.0 if compact else 30.0
+	var box_size := 46.0 if compact else 32.0
 	var thickness := box_size * 0.36
 	var radius := thickness / 2.0
 	var wrapper := Control.new()
@@ -121,8 +116,14 @@ func _apply_empty_plus_icon(show_icon: bool, compact: bool) -> void:
 				bar.size = Vector2(box_size, thickness)
 				bar.position = Vector2(0.0, (box_size - thickness) / 2.0) + offset
 			wrapper.add_child(bar)
-	icon_rect.get_parent().add_child(wrapper)
-	icon_rect.get_parent().move_child(wrapper, spacer.get_index() + 1)
+	content_parent.add_child(wrapper)
+	content_parent.move_child(wrapper, icon_rect.get_index() + 1)
+	var spacer := Control.new()
+	spacer.name = "PlusIconSpacer"
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spacer.custom_minimum_size = Vector2(0, 4.0 if compact else 10.0)
+	content_parent.add_child(spacer)
+	content_parent.move_child(spacer, wrapper.get_index() + 1)
 
 func configure_catalog(boost_id_to_show: String, quantity: int, assigned: bool) -> void:
 	configure(-1, boost_id_to_show, quantity, true)
