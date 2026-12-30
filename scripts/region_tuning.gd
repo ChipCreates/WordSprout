@@ -67,7 +67,8 @@ static func region_id_for_level(level: int) -> String:
 ## to DIFFICULTY_CLAMP_BOUNDS afterward.
 static func apply_region_difficulty_bias(base: Dictionary, bias: Dictionary) -> Dictionary:
 	var grid_size: int = int(_clamp(base["grid_size"] + bias.get("grid_size_delta", 0), DIFFICULTY_CLAMP_BOUNDS["grid_size"]))
-	var target_count: int = int(_clamp(base["target_count"] + bias.get("target_count_delta", 0), DIFFICULTY_CLAMP_BOUNDS["target_count"]))
+	var grid_delta: int = maxi(0, grid_size - int(base["grid_size"]))
+	var target_count: int = int(_clamp(base["target_count"] + grid_delta + bias.get("target_count_delta", 0), DIFFICULTY_CLAMP_BOUNDS["target_count"]))
 	var min_word_length: int = int(_clamp(base["min_word_length"] + bias.get("min_word_length_delta", 0), DIFFICULTY_CLAMP_BOUNDS["min_word_length"]))
 	var max_word_length: int = int(_clamp(base["max_word_length"] + bias.get("max_word_length_delta", 0), DIFFICULTY_CLAMP_BOUNDS["max_word_length"]))
 	# None of the six profiles above push these past each other, but swap

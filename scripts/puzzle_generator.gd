@@ -43,7 +43,7 @@ static func get_puzzle_difficulty(level: int, mode: String, grid_size_override: 
 	var grid_size: int = grid_size_override if grid_size_override > 0 else calculate_grid_size(level, size_mode)
 	return {
 		"grid_size": grid_size,
-		"target_count": max(3, grid_size - 1),
+		"target_count": max(4, grid_size),
 		"min_word_length": 3,
 		"max_word_length": grid_size if grid_size <= 4 else grid_size - 1,
 		"allowed_directions": DIRECTIONS,
@@ -277,10 +277,11 @@ static func generate_puzzle(target_words: Array, bonus_words: Array, category: S
 		if not placed_all:
 			continue
 
+		var shape := str(difficulty.get("board_shape", "rectangle"))
 		var empty_cell_count := 0
-		for row in grid:
-			for cell in row:
-				if cell == "":
+		for r in range(grid_size):
+			for c in range(grid_size):
+				if grid[r][c] == "" and _is_legal_cell(shape, r, c, grid_size):
 					empty_cell_count += 1
 		var bonus_goal_count: int = get_bonus_goal_count(mode, grid_size, empty_cell_count, bonus_candidates.size())
 		var placed_bonus_words := []
@@ -312,7 +313,7 @@ static func generate_puzzle(target_words: Array, bonus_words: Array, category: S
 		if score >= QUALITY_THRESHOLD or valid_attempts >= MAX_QUALITY_ATTEMPTS:
 			return _build_result(best, requested_targets, difficulty, category, attempt)
 
-	if best != null and (bonus_candidates.is_empty() or not best["bonus_words"].is_empty()):
+	if best != null:
 		return _build_result(best, requested_targets, difficulty, category, MAX_GENERATION_ATTEMPTS)
 
 	return _emergency_fallback(requested_targets, bonus_candidates, difficulty, category, mode, rng)
