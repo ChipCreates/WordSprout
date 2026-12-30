@@ -23,6 +23,7 @@ func _run() -> void:
 	_test_field_note_notification_contract()
 	_test_reward_intensity_contract()
 	_test_save_safety_contract()
+	_test_legacy_web_save_import_contract()
 	await _test_puzzle_refresh()
 	_test_journey_scenery_contract()
 	_test_journey_resolution_contract()
@@ -142,6 +143,59 @@ func _test_save_safety_contract() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	GameState.data = saved_data
 	GameState.save_blocked_reason = saved_block
+
+func _test_legacy_web_save_import_contract() -> void:
+	var legacy_json := JSON.stringify({
+		"version": 5,
+		"level": 18,
+		"highestUnlockedLevel": 22,
+		"completedLevels": [1, 2, 3, 21],
+		"totalPuzzleCompletions": 25,
+		"seeds": 1450,
+		"unlockedAchievements": ["night-bloomer", "petal-poet"],
+		"categoriesSeen": ["Nature", "Gardening", "Birds"],
+		"foundDiagonal": true,
+		"ownedPlants": ["moss-sprout", "sun-fern"],
+		"wateredTimestamps": {"moss-sprout": 1700000000},
+		"growthByPlant": {"moss-sprout": 0.75},
+		"bonusWordsFound": 14,
+		"unlockedThemes": ["midnight"],
+		"hasGoldenCrest": true,
+		"difficultyMode": "challenging",
+		"favoriteCategories": ["Nature"],
+		"useFavorites": true,
+		"themeMode": "midnight",
+		"musicMuted": true,
+		"musicVolume": 0.4,
+		"sfxMuted": false,
+		"sfxVolume": 0.8,
+		"powerupInventory": {"lumina-cyclone": 3, "super-root": 1.9, "unknown": 5},
+		"levelsCompletedWithoutHint": 9,
+		"maxBonusWordsInLevel": 4,
+		"reverseWordsFound": 7,
+		"plantsBloomed": 3,
+		"bloomedRarityTierIds": ["Common", "Uncommon"],
+		"uniqueCategoriesCompleted": 6,
+		"powerupsUsed": 5,
+		"remedyCharges": 2,
+		"claimedRegionRewards": ["glowing-grove:entry", "glowing-grove:completion"],
+	})
+	var parsed: Dictionary = JSON.parse_string(legacy_json)
+	var imported := GameState.import_legacy_save_dict(parsed)
+	_check(bool(imported.get("imported_legacy_web_save", false)), "legacy web import should set imported_legacy_web_save marker")
+	_check(int(imported["highest_unlocked_level"]) == 22, "legacy highestUnlockedLevel should map cleanly")
+	_check(imported["completed_levels"] == [1, 2, 3, 21] and int(imported["total_puzzle_completions"]) == 25, "legacy completedLevels and completions should carry over as ints")
+	_check(int(imported["seeds"]) == 1450 and bool(imported["has_golden_crest"]), "legacy seeds and Golden Crest should carry over")
+	_check(imported["owned_plants"] == ["moss-sprout", "sun-fern"] and int(imported["plants_bloomed"]) == 3, "legacy garden plants and bloom count should carry over")
+	_check(imported["bloomed_rarity_tier_ids"] == ["Common", "Uncommon"] and int(imported["remedy_charges"]) == 2, "legacy rarity tier ids and remedy charges should carry over")
+	_check(imported["unlocked_achievements"] == ["night-bloomer", "petal-poet"] and bool(imported["found_diagonal"]), "legacy achievements and diagonal stat should carry over")
+	_check(int(imported["bonus_words_found"]) == 14 and int(imported["reverse_words_found"]) == 7 and int(imported["powerups_used"]) == 5, "legacy lifetime stats should carry over")
+	_check(imported["powerup_inventory"]["lumina-cyclone"] == 3 and imported["powerup_inventory"]["super-root"] == 1 and not imported["powerup_inventory"].has("unknown"), "legacy powerup inventory should normalize safely")
+	_check(imported["claimed_region_rewards"] == ["glowing-grove:entry", "glowing-grove:completion"], "legacy region reward claims should carry over")
+	_check(imported["difficulty_mode"] == "challenging" and bool(imported["music_muted"]) and is_equal_approx(float(imported["music_volume"]), 0.4), "legacy preferences should carry over")
+	_check(imported["garden_boost_loadout"] == GameState.default_garden_boost_loadout(), "Godot-only loadout field should backfill safely on legacy import")
+	var empty_import := GameState.import_legacy_save_dict({})
+	_check(int(empty_import["highest_unlocked_level"]) == 1 and int(empty_import["seeds"]) == 0, "empty legacy save should fall back cleanly to defaults")
 
 func _test_unlisted_bonus_words() -> void:
 	GameState.data = GameState.default_data()

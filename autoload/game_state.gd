@@ -14,6 +14,7 @@ extends Node
 const SAVE_PATH := "user://save.json"
 const SAVE_TMP_SUFFIX := ".tmp"
 const SAVE_CORRUPT_SUFFIX := ".corrupt"
+const LEGACY_WEB_SAVE_KEY := "word_sprout_save_v1"
 const SCHEMA_VERSION := 1
 const LOADOUT_SLOT_COUNT := 6
 
@@ -235,9 +236,90 @@ static func backup_corrupt_file(path: String) -> String:
 		return ""
 	return backup_path
 
+## Converts a legacy React/Tauri web SaveData dictionary (camelCase,
+## localStorage key `word_sprout_save_v1`) into Godot's snake_case schema.
+## Pure function so unit tests can exercise it outside the Web export.
+static func import_legacy_save_dict(legacy: Dictionary) -> Dictionary:
+	var mapped := {
+		"schema_version": SCHEMA_VERSION,
+		"imported_legacy_web_save": true,
+	}
+	var key_map := {
+		"highestUnlockedLevel": "highest_unlocked_level",
+		"completedLevels": "completed_levels",
+		"totalPuzzleCompletions": "total_puzzle_completions",
+		"categoriesSeen": "categories_seen",
+		"claimedRegionRewards": "claimed_region_rewards",
+		"seeds": "seeds",
+		"ownedPlants": "owned_plants",
+		"wateredTimestamps": "watered_timestamps",
+		"growthByPlant": "growth_by_plant",
+		"afflictions": "afflictions",
+		"remedyCharges": "remedy_charges",
+		"plantsBloomed": "plants_bloomed",
+		"bloomedRarityTierIds": "bloomed_rarity_tier_ids",
+		"unlockedAchievements": "unlocked_achievements",
+		"foundDiagonal": "found_diagonal",
+		"bonusWordsFound": "bonus_words_found",
+		"levelsCompletedWithoutHint": "levels_completed_without_hint",
+		"maxBonusWordsInLevel": "max_bonus_words_in_level",
+		"reverseWordsFound": "reverse_words_found",
+		"uniqueCategoriesCompleted": "unique_categories_completed",
+		"powerupsUsed": "powerups_used",
+		"fieldNotes": "field_notes_state",
+		"powerupInventory": "powerup_inventory",
+		"difficultyMode": "difficulty_mode",
+		"favoriteCategories": "favorite_categories",
+		"useFavorites": "use_favorites",
+		"themeMode": "theme_mode",
+		"unlockedThemes": "unlocked_themes",
+		"hasGoldenCrest": "has_golden_crest",
+		"musicVolume": "music_volume",
+		"sfxVolume": "sfx_volume",
+		"musicMuted": "music_muted",
+		"sfxMuted": "sfx_muted",
+		"onboardingSeen": "onboarding_seen",
+	}
+	for old_key in key_map:
+		if legacy.has(old_key):
+			mapped[key_map[old_key]] = legacy[old_key]
+	# Ensure integer array entries stay ints (JSON parses numbers as floats).
+	if mapped.has("completed_levels") and mapped["completed_levels"] is Array:
+		var levels: Array = []
+		for lv in mapped["completed_levels"]:
+			if lv is int or lv is float:
+				levels.append(int(lv))
+		mapped["completed_levels"] = levels
+	if mapped.has("powerup_inventory"):
+		mapped["powerup_inventory"] = Powerups.normalize_inventory(mapped["powerup_inventory"])
+	if not mapped.has("highest_unlocked_level") and legacy.has("level"):
+		var raw_level: Variant = legacy["level"]
+		if raw_level is int or raw_level is float:
+			mapped["highest_unlocked_level"] = maxi(1, int(raw_level))
+	return _merge_with_defaults(mapped)
+
+## One-time Web-only bridge from the legacy React PWA's localStorage save.
+## Never deletes `word_sprout_save_v1` so the original data stays safe.
+func _try_import_legacy_web_save() -> bool:
+	if not OS.has_feature("web") or not Engine.has_singleton("JavaScriptBridge"):
+		return false
+	var raw_value: Variant = JavaScriptBridge.eval("window.localStorage ? window.localStorage.getItem('%s') : null" % LEGACY_WEB_SAVE_KEY)
+	if not (raw_value is String) or raw_value.is_empty():
+		return false
+	var json := JSON.new()
+	if json.parse(raw_value) != OK or not (json.data is Dictionary):
+		push_warning("GameState: legacy web save '%s' could not be parsed; leaving untouched" % LEGACY_WEB_SAVE_KEY)
+		return false
+	data = import_legacy_save_dict(json.data)
+	save_data()
+	print("GameState: imported legacy web save from localStorage key '%s'" % LEGACY_WEB_SAVE_KEY)
+	return true
+
 func load_data(path: String = SAVE_PATH) -> void:
 	save_blocked_reason = ""
 	if not FileAccess.file_exists(path):
+		if path == SAVE_PATH and _try_import_legacy_web_save():
+			return
 		data = default_data()
 		return
 	var file := FileAccess.open(path, FileAccess.READ)
