@@ -2,7 +2,14 @@
   "name": "Anatomy",
   "tier": "challenging",
   "words": [
+    "ACT",
+    "AGE",
+    "AID",
+    "AIR",
     "ALVEOLI",
+    "ANT",
+    "ARC",
+    "ARM",
     "ARTERY",
     "ATRIUM",
     "BRONCHI",
@@ -41,6 +48,8 @@
     "TIBIA",
     "ULNA",
     "VENTRICLE",
-    "VERTEBRA"
+    "VERTEBRA",
+    "ZIP",
+    "ZOO"
   ]
 }

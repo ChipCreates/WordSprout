@@ -2,7 +2,9 @@
   "name": "Emotions",
   "tier": "standard",
   "words": [
+    "ACT",
     "AFRAID",
+    "AGE",
     "ANGRY",
     "ANNOYED",
     "ANXIOUS",
@@ -68,8 +70,16 @@
     "THRILLED",
     "TIMID",
     "TRUST",
+    "WIG",
+    "WIN",
     "WISTFUL",
+    "WIT",
     "WORRIED",
-    "YEARNING"
+    "YAK",
+    "YAM",
+    "YEARNING",
+    "YEW",
+    "ZIP",
+    "ZOO"
   ]
 }

@@ -2,9 +2,18 @@
   "name": "The Trades",
   "tier": "challenging",
   "words": [
+    "ACT",
     "ADHESIVE",
+    "AGE",
+    "AID",
+    "AIR",
+    "ANT",
     "ANVIL",
     "APPRENTICE",
+    "ARC",
+    "ARM",
+    "ART",
+    "ASH",
     "BACKHOE",
     "BEAM",
     "BLACKSMITH",
@@ -146,6 +155,9 @@
     "WORKBENCH",
     "WORKBOOT",
     "WORKSHOP",
-    "WRENCH"
+    "WRENCH",
+    "YEW",
+    "ZIP",
+    "ZOO"
   ]
 }

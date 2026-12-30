@@ -2,6 +2,8 @@
   "name": "Pirates",
   "tier": "standard",
   "words": [
+    "ACT",
+    "AGE",
     "ANCHOR",
     "BOOTY",
     "BUCCANEER",
@@ -41,6 +43,15 @@
     "SHIPWRECK",
     "SKULL",
     "STORM",
-    "TREASURE"
+    "TREASURE",
+    "WET",
+    "WIG",
+    "WIN",
+    "WIT",
+    "YAK",
+    "YAM",
+    "YEW",
+    "ZIP",
+    "ZOO"
   ]
 }

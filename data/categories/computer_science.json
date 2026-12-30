@@ -2,14 +2,25 @@
   "name": "Computer Science",
   "tier": "challenging",
   "words": [
+    "ACT",
+    "AGE",
     "AGILE",
+    "AID",
+    "AIR",
     "ALGORITHM",
     "ALLOCATION",
+    "ANT",
+    "ARC",
+    "ARM",
     "ARRAY",
+    "ART",
     "ASCII",
+    "ASH",
     "ASSEMBLER",
     "AUTOMATION",
+    "AXE",
     "BACKEND",
+    "BAG",
     "BANDWIDTH",
     "BINARY",
     "BINARYTREE",
@@ -147,6 +158,7 @@
     "VARIABLE",
     "VERSION",
     "VERTEX",
-    "WHILE"
+    "WHILE",
+    "ZOO"
   ]
 }
