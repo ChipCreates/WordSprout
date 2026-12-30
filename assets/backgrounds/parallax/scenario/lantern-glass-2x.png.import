@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/lantern-glass-2x.png-0df105449b9a53d2a0b5d8f1
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.82
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

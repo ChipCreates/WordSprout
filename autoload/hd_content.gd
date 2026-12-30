@@ -1,14 +1,17 @@
 extends Node
 
-## Optional on-demand HD artwork packs (hd-2x.pck / hd-3x.pck) for Android
-## and Desktop builds, hosted on GitHub Releases.
+## Optional on-demand HD artwork packs (hd-2x.pck / hd-3x.pck).
 ##
-## Web/PWA builds stay on the slim 1x bundle for now (GitHub Releases does
-## not serve permissive CORS headers for browser fetches).
+## Set R2_BASE_URL to your public Cloudflare R2 bucket URL (for example
+## "https://pub-xxxxxxxx.r2.dev" or "https://assets.yourdomain.com") to serve
+## Web/PWA, Android, and Desktop from the same zero-egress CORS-enabled host.
+## While R2_BASE_URL is empty, Android/Desktop fall back to GitHub Releases
+## and Web/PWA stays on the slim 1x bundle.
 
 const PACK_DIR := "user://packs"
 const VALID_TIERS := ["2x", "3x"]
-const PACK_URLS := {
+const R2_BASE_URL := "https://pub-60b8112b4d7246dc9e422ab505c1e10b.r2.dev"
+const GITHUB_RELEASE_URLS := {
 	"2x": "https://github.com/ChipCreates/wordsprout-godot/releases/latest/download/hd-2x.pck",
 	"3x": "https://github.com/ChipCreates/wordsprout-godot/releases/latest/download/hd-3x.pck",
 }
@@ -17,8 +20,8 @@ const PACK_LABELS := {
 	"3x": "Ultra 3x Artwork Pack",
 }
 const PACK_SIZE_HINTS := {
-	"2x": "~850 MB",
-	"3x": "~1.6 GB",
+	"2x": "~150 MB",
+	"3x": "~300 MB",
 }
 
 signal pack_state_changed(tier: String)
@@ -50,8 +53,18 @@ func _process(_delta: float) -> void:
 		_last_reported_bytes = received
 		download_progress.emit(_active_tier, received, total)
 
+static func is_web_enabled() -> bool:
+	return not R2_BASE_URL.is_empty()
+
+static func is_mobile_web() -> bool:
+	return OS.has_feature("web_android") or OS.has_feature("web_ios")
+
 static func is_supported_platform() -> bool:
-	return not OS.has_feature("web") and DisplayServer.get_name() != "headless"
+	if DisplayServer.get_name() == "headless":
+		return false
+	if OS.has_feature("web"):
+		return is_web_enabled()
+	return true
 
 static func is_valid_tier(tier: String) -> bool:
 	return VALID_TIERS.has(tier)
@@ -68,17 +81,25 @@ static func pack_size_hint(tier: String) -> String:
 	return str(PACK_SIZE_HINTS.get(tier, ""))
 
 static func pack_url(tier: String) -> String:
-	return str(PACK_URLS.get(tier, ""))
+	if not is_valid_tier(tier):
+		return ""
+	if not R2_BASE_URL.is_empty():
+		return "%s/hd-%s.pck" % [R2_BASE_URL.trim_suffix("/"), tier]
+	if OS.has_feature("web"):
+		return ""
+	return str(GITHUB_RELEASE_URLS.get(tier, ""))
 
 static func available_tiers() -> Array[String]:
 	if OS.has_feature("web"):
-		return []
+		if not is_web_enabled():
+			return []
+		return ["2x"] if is_mobile_web() else ["2x", "3x"]
 	if OS.has_feature("android"):
 		return ["2x"]
 	return ["2x", "3x"]
 
-static func tier_for_scale(scale: float, is_android: bool = false, is_web: bool = false) -> String:
-	if is_web:
+static func tier_for_scale(scale: float, is_android: bool = false, is_web: bool = false, web_enabled: bool = false) -> String:
+	if is_web and not web_enabled:
 		return ""
 	if not is_android and scale >= 2.5:
 		return "3x"
@@ -92,7 +113,8 @@ func recommended_tier() -> String:
 	var scale := 1.0
 	if DisplayServer.get_name() != "headless":
 		scale = maxf(DisplayServer.screen_get_scale(), float(DisplayServer.screen_get_dpi()) / 96.0)
-	return tier_for_scale(scale, OS.has_feature("android"), OS.has_feature("web"))
+	var cap_at_2x := OS.has_feature("android") or is_mobile_web()
+	return tier_for_scale(scale, cap_at_2x, OS.has_feature("web"), is_web_enabled())
 
 func is_pack_installed(tier: String) -> bool:
 	var path := pack_path(tier)

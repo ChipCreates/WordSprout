@@ -241,3 +241,22 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ matrix.out_file }}
+
+      - name: Upload HD pack to Cloudflare R2 (when configured)
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          if [ -z "$R2_BUCKET" ] || [ -z "$R2_ACCOUNT_ID" ] || [ -z "$R2_ACCESS_KEY_ID" ] || [ -z "$R2_SECRET_ACCESS_KEY" ]; then
+            echo "Cloudflare R2 secrets not set; skipping R2 upload."
+            exit 0
+          fi
+          aws s3 cp "${{ matrix.out_file }}" "s3://${R2_BUCKET}/hd-${{ matrix.tier }}.pck" \
+            --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com" \
+            --content-type "application/octet-stream" \
+            --cache-control "public, max-age=31536000, immutable"

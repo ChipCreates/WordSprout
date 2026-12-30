@@ -29,7 +29,7 @@ func _ready() -> void:
 	sfx_muted.toggled.connect(AudioManager.set_sfx_muted)
 	music_volume.value_changed.connect(AudioManager.set_music_volume)
 	sfx_volume.value_changed.connect(AudioManager.set_sfx_volume)
-	if not OS.has_feature("web"):
+	if HDContent.is_supported_platform():
 		_build_hd_content_section()
 		HDContent.pack_state_changed.connect(_on_hd_pack_state_changed)
 		HDContent.download_progress.connect(_on_hd_download_progress)
