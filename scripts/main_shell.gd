@@ -166,7 +166,7 @@ func _resize_shell_for_viewport() -> void:
 	# Icon glyph size stays independent of the button's (larger) tap target,
 	# matching the nav buttons' art size at each breakpoint (68 desktop) --
 	# and the seed pill matches that same icon height, not the tap-target box.
-	var action_icon_size := 68.0 if width >= 1100 else (40.0 if width >= 480 else 28.0)
+	var action_icon_size := 48.0 if width >= 1100 else (40.0 if width >= 480 else 28.0)
 	# The pill matches the navigation icons' own height (a proper stadium
 	# shape, corner radius tracking that height), not a shrunken placeholder.
 	var seed_pill_height := action_icon_size
@@ -186,8 +186,8 @@ func _resize_shell_for_viewport() -> void:
 		var add_button_size := roundi(seed_pill_height * 0.7)
 		seed_icon.custom_minimum_size = Vector2.ONE * seed_icon_size
 		add_seeds_button.custom_minimum_size = Vector2.ONE * add_button_size
-	header_settings_button.custom_minimum_size = Vector2(84, 84) if width >= 1100 else Vector2(52, 52) if width >= 480 else Vector2(36, 36)
-	header_help_button.custom_minimum_size = Vector2(84, 84) if width >= 1100 else Vector2(52, 52) if width >= 480 else Vector2(36, 36)
+	header_settings_button.custom_minimum_size = Vector2(72, 66) if width >= 1100 else Vector2(52, 52) if width >= 480 else Vector2(36, 36)
+	header_help_button.custom_minimum_size = Vector2(72, 66) if width >= 1100 else Vector2(52, 52) if width >= 480 else Vector2(36, 36)
 	header_settings_icon.custom_minimum_size = Vector2.ONE * action_icon_size
 	header_help_icon.custom_minimum_size = Vector2.ONE * action_icon_size
 	context_block.visible = true
@@ -196,8 +196,8 @@ func _resize_shell_for_viewport() -> void:
 	if desktop and header.get_parent() != self:
 		header.reparent(self)
 		header.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-		header.offset_bottom = 104
-		$Shell.offset_top = 104
+		header.offset_bottom = 80
+		$Shell.offset_top = 80
 	elif not desktop and header.get_parent() == self:
 		header.reparent($Shell/VBox)
 		$Shell/VBox.move_child(header, 0)
@@ -217,14 +217,14 @@ func _resize_shell_for_viewport() -> void:
 	for button in nav_buttons.values():
 		button.set_mobile_layout(mobile, cell_width)
 		if desktop:
-			button.custom_minimum_size = Vector2(104, 84)
-			button.art.custom_minimum_size = Vector2(68, 68)
-			button.caption_label.add_theme_font_size_override("font_size", 15)
+			button.custom_minimum_size = Vector2(80, 66)
+			button.art.custom_minimum_size = Vector2(48, 48)
+			button.caption_label.add_theme_font_size_override("font_size", 13)
 	if desktop:
-		header_logo.custom_minimum_size = Vector2(250, 84)
-		seed_pill.custom_minimum_size = Vector2(140, seed_pill_height)
-		header_settings_button.custom_minimum_size = Vector2(104, 84)
-		header_help_button.custom_minimum_size = Vector2(104, 84)
+		header_logo.custom_minimum_size = Vector2(196, 66)
+		seed_pill.custom_minimum_size = Vector2(124, seed_pill_height)
+		header_settings_button.custom_minimum_size = Vector2(72, 66)
+		header_help_button.custom_minimum_size = Vector2(72, 66)
 		# Top-align, not center -- the settings/help/nav icons are themselves
 		# top-aligned within their taller (icon + caption) buttons, so a
 		# vertically centered pill of the same height visibly overshot their
