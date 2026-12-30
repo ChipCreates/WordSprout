@@ -426,6 +426,8 @@ func _select_tab(tab_id: String) -> void:
 	lock_status_label.hide()
 	settings_view.visible = false
 	help_view.visible = false
+	if store_view != null:
+		store_view.visible = false
 	if tab_id != active_tab:
 		AudioManager.play_event("navigation")
 

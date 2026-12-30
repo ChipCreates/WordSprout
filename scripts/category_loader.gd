@@ -119,12 +119,14 @@ static func get_puzzle_words(request: Dictionary) -> Dictionary:
 	for w in request.get("exclude_words", []):
 		exclude[w] = true
 	var max_length: int = request["max_length"]
+	var count: int = request["count"]
+	var min_required := int(request.get("minimum_count", 1))
 	var candidates: Array = category["words"].filter(func(w): return w.length() <= max_length)
-	if candidates.size() < int(request.get("minimum_count", 1)):
+	var fresh: Array = candidates.filter(func(w): return not exclude.has(w))
+	if candidates.size() < count or fresh.size() < min_required:
 		var fallback_length: int = maxi(max_length, int(request.get("max_length_fallback", max_length)))
 		candidates = category["words"].filter(func(w): return w.length() <= fallback_length)
-	var fresh: Array = candidates.filter(func(w): return not exclude.has(w))
-	var count: int = request["count"]
+		fresh = candidates.filter(func(w): return not exclude.has(w))
 	var rng: RandomNumberGenerator = request.get("rng", null)
 	if rng == null:
 		rng = RandomNumberGenerator.new()

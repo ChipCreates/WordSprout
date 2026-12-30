@@ -31,9 +31,9 @@ func _rebuild() -> void:
 	_add_section("Power-Ups & Relics", "Spend Seeds on charges and permanent keepsakes.")
 	for powerup_id in Powerups.POWERUP_IDS:
 		_add_powerup_card(powerup_id)
-	_add_cosmetic_card("autumn-theme", "🍁  Autumn Canopy Theme", "Unlock the warm amber forest theme.")
-	_add_cosmetic_card("ocean-theme", "🌊  Ocean Trench Theme", "Unlock the deep-sea blue theme.")
-	_add_cosmetic_card("golden-crest", "🏆  Golden Sprout Crest", "Equip a prestigious profile badge.")
+	_add_cosmetic_card("autumn-theme", "Autumn Canopy Theme", "Unlock the warm amber forest theme.")
+	_add_cosmetic_card("ocean-theme", "Ocean Trench Theme", "Unlock the deep-sea blue theme.")
+	_add_cosmetic_card("golden-crest", "Golden Sprout Crest", "Equip a prestigious profile badge.")
 
 func _add_section(title: String, description: String) -> void:
 	var heading := Label.new()
@@ -137,7 +137,7 @@ func _card(title: String, description: String, cost: int, action_text: String, a
 	var cost_copy := VBoxContainer.new()
 	cost_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var cost_label := Label.new()
-	cost_label.text = "Free" if cost == 0 else "🌱 %d Seeds" % cost
+	cost_label.text = "Free" if cost == 0 else "%d Seeds" % cost
 	cost_label.add_theme_color_override("font_color", Color("98b99b"))
 	cost_label.add_theme_font_size_override("font_size", 19)
 	cost_copy.add_child(cost_label)
@@ -148,7 +148,7 @@ func _card(title: String, description: String, cost: int, action_text: String, a
 		cost_copy.add_child(bounty_label)
 	footer.add_child(cost_copy)
 	var button := Button.new()
-	button.text = "IN CONSERVATORY 🌱" if owned else action_text
+	button.text = "IN CONSERVATORY" if owned else action_text
 	button.disabled = owned or int(GameState.data.get("seeds", 0)) < cost
 	button.pressed.connect(action)
 	button.add_theme_stylebox_override("normal", _pill_style(Color(0.06, 0.34, 0.23, 0.95), Color("8bc99d")))
@@ -200,7 +200,7 @@ func _buy_plant(plant_id: String, cost: int) -> void:
 	_attempt_purchase(cost, func():
 		owned.append(plant_id)
 		GameState.data["owned_plants"] = owned
-	, "🎉 Plant added to your conservatory.")
+	, "Plant added to your conservatory.")
 
 func _buy_powerup(powerup_id: String) -> void:
 	if not Powerups.POWERUP_DEFINITIONS.has(powerup_id):
@@ -209,7 +209,7 @@ func _buy_powerup(powerup_id: String) -> void:
 	_attempt_purchase(cost, func():
 		var inventory := Powerups.normalize_inventory(GameState.data.get("powerup_inventory"))
 		GameState.data["powerup_inventory"] = Powerups.add_charge(inventory, powerup_id)
-	, "🌱 Charge added to your inventory.")
+	, "Charge added to your inventory.")
 
 func _buy_cosmetic(cosmetic_id: String, cost: int) -> void:
 	if cosmetic_id == "golden-crest" and bool(GameState.data.get("has_golden_crest", false)):
@@ -224,7 +224,7 @@ func _buy_cosmetic(cosmetic_id: String, cost: int) -> void:
 		else:
 			existing_themes.append(theme_id)
 			GameState.data["unlocked_themes"] = existing_themes
-	, "✨ Store item unlocked.")
+	, "Store item unlocked.")
 
 func _show_status(message: String) -> void:
 	status_label.text = message
