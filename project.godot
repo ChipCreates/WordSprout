@@ -13,6 +13,11 @@ config_version=5
 config/name="WordSprout"
 run/main_scene="res://scenes/splash.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
+boot_splash/bg_color=Color(0.024, 0.118, 0.09, 1)
+boot_splash/image="res://assets/branding/word-sprout-splash.png"
+boot_splash/fullsize=false
+boot_splash/use_filter=true
+boot_splash/show_image=true
 config/icon="res://assets/branding/app-icon.png"
 
 [autoload]
