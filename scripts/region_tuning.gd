@@ -28,7 +28,7 @@ const DIFFICULTY_CLAMP_BOUNDS := {
 #   Verdant Beyond        -- full mechanical vocabulary, moderate touch of every knob
 const REGION_DIFFICULTY_BIAS := {
 	"glowing-grove": {
-		"diagonal_probability_delta": -0.15,
+		"diagonal_probability_delta": 0.0,
 		"overlap_pressure_delta": -0.1, "grid_size_delta": 1,
 		"max_word_length_delta": 1,
 	},

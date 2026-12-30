@@ -53,7 +53,7 @@ static func get_puzzle_difficulty(level: int, mode: String, grid_size_override: 
 		"path_turns": 0,
 		"glyph_rotation_probability": 0.0,
 		"reverse_word_probability": 0.2 if mode == "easy" else (0.55 if mode == "challenging" else 0.35),
-		"diagonal_probability": 0.2 if mode == "easy" else (0.65 if mode == "challenging" else 0.4),
+		"diagonal_probability": 0.2 if mode == "easy" else (0.65 if mode == "challenging" else 0.52),
 		"overlap_pressure": 0.25 if mode == "easy" else (0.75 if mode == "challenging" else 0.5),
 		"bonus_candidate_count": min(grid_size, 8),
 		"distractor_density": 0.25 if mode == "easy" else (0.75 if mode == "challenging" else 0.5),
