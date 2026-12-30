@@ -118,10 +118,11 @@ static func get_puzzle_words(request: Dictionary) -> Dictionary:
 	var exclude := {}
 	for w in request.get("exclude_words", []):
 		exclude[w] = true
+	var min_length := int(request.get("min_length", 1))
 	var max_length: int = request["max_length"]
 	var count: int = request["count"]
 	var min_required := int(request.get("minimum_count", 1))
-	var candidates: Array = category["words"].filter(func(w): return w.length() <= max_length)
+	var candidates: Array = category["words"].filter(func(w): return w.length() >= min_length and w.length() <= max_length)
 	var fresh: Array = candidates.filter(func(w): return not exclude.has(w))
 	if candidates.size() < count or fresh.size() < min_required:
 		var fallback_length: int = maxi(max_length, int(request.get("max_length_fallback", max_length)))
@@ -131,12 +132,41 @@ static func get_puzzle_words(request: Dictionary) -> Dictionary:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
-	var shuffled := _fisher_yates_shuffle(fresh, rng)
+	var shuffled := _balanced_length_shuffle(fresh, rng)
 	if shuffled.size() < count:
 		# Exhaust unseen words first; a small category may need repeats to
 		# fill the board, but should never discard all available fresh words.
-		shuffled.append_array(_fisher_yates_shuffle(candidates.filter(func(w): return exclude.has(w)), rng))
+		shuffled.append_array(_balanced_length_shuffle(candidates.filter(func(w): return exclude.has(w)), rng))
 	return { "category": category["name"], "words": shuffled.slice(0, count) }
+
+## Shuffles within each word-length bucket and deals longest-to-shortest
+## round-robin so a large pool of 3-letter words cannot drown out 4- and
+## 5-letter words on larger grids.
+static func _balanced_length_shuffle(words: Array, rng: RandomNumberGenerator) -> Array:
+	if words.size() <= 1:
+		return words.duplicate()
+	var buckets := {}
+	for word in words:
+		var length: int = String(word).length()
+		if not buckets.has(length):
+			buckets[length] = []
+		buckets[length].append(word)
+	var lengths: Array = buckets.keys()
+	lengths.sort_custom(func(a, b): return a > b)
+	for length in lengths:
+		buckets[length] = _fisher_yates_shuffle(buckets[length], rng)
+	var result: Array = []
+	var added := true
+	var round_index := 0
+	while added:
+		added = false
+		for length in lengths:
+			var bucket: Array = buckets[length]
+			if round_index < bucket.size():
+				result.append(bucket[round_index])
+				added = true
+		round_index += 1
+	return result
 
 static func _ensure_dictionary_loaded() -> void:
 	if not _dictionary.is_empty():

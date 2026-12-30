@@ -490,6 +490,7 @@ func _generate() -> void:
 		"tier": MODE,
 		"level": playing_level,
 		"count": target_count + bonus_count,
+		"min_length": int(difficulty["min_word_length"]),
 		"max_length": max_word_length,
 		"max_length_fallback": int(difficulty["grid_size"]),
 		"minimum_count": target_count,

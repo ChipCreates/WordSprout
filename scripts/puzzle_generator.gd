@@ -43,7 +43,7 @@ static func get_puzzle_difficulty(level: int, mode: String, grid_size_override: 
 	var grid_size: int = grid_size_override if grid_size_override > 0 else calculate_grid_size(level, size_mode)
 	return {
 		"grid_size": grid_size,
-		"target_count": max(4, grid_size),
+		"target_count": 3 if grid_size <= 3 else max(4, grid_size),
 		"min_word_length": 3,
 		"max_word_length": grid_size if grid_size <= 4 else grid_size - 1,
 		"allowed_directions": DIRECTIONS,
@@ -268,8 +268,12 @@ static func generate_puzzle(target_words: Array, bonus_words: Array, category: S
 		var sorted_targets: Array = requested_targets.duplicate()
 		sorted_targets.sort_custom(func(a, b): return a.length() > b.length())
 		var placed_all := true
+		var place_diff := difficulty
+		if attempt > 10:
+			place_diff = difficulty.duplicate()
+			place_diff["overlap_pressure"] = 1.0
 		for word in sorted_targets:
-			var placement = _place_word(grid, word, rng, difficulty)
+			var placement = _place_word(grid, word, rng, place_diff)
 			if placement == null:
 				placed_all = false
 				break
@@ -350,27 +354,37 @@ static func _emergency_fallback(requested_targets: Array, bonus_candidates: Arra
 		fallback_grid_size = max(fallback_grid_size, w.length())
 	fallback_grid_size = max(fallback_grid_size, requested_targets.size() + fallback_bonus_cap)
 
-	var grid := _empty_grid(fallback_grid_size)
-	var placements := {}
-	for row_index in range(requested_targets.size()):
-		var word: String = requested_targets[row_index]
-		for col in range(word.length()):
-			grid[row_index][col] = word[col]
-		placements[word] = { "row": row_index, "col": 0, "dc": 1, "dr": 0 }
 	var placed_bonus_words: Array = bonus_candidates.slice(0, fallback_bonus_cap)
-	for index in range(placed_bonus_words.size()):
-		var word: String = placed_bonus_words[index]
-		var row_index := requested_targets.size() + index
-		for col in range(word.length()):
-			grid[row_index][col] = word[col]
-		placements[word] = { "row": row_index, "col": 0, "dc": 1, "dr": 0 }
-	_fill_grid(grid, requested_targets, rng)
-	# Unlike the main loop, there's no attempt budget left to discard-and-retry
-	# here -- sanitize in place and accept the rare residual case (two
-	# adjacent word-rows' own letters spelling a denied term) if it can't be
-	# fixed without corrupting a word.
-	var placed_cells: Dictionary = _placed_cell_set(placements)
-	ContentSafety.sanitize_accidental_denied_strings(grid, placements, func(r, c): return placed_cells.has("%d,%d" % [r, c]), rng)
+	var all_fb_words: Array = requested_targets.duplicate()
+	all_fb_words.append_array(placed_bonus_words)
+	var grid := []
+	var placements := {}
+	var row_indices: Array = []
+	for i in range(fallback_grid_size):
+		row_indices.append(i)
+	for _order_attempt in range(12):
+		grid = _empty_grid(fallback_grid_size)
+		placements = {}
+		var order: Array = row_indices.duplicate()
+		if _order_attempt > 0:
+			for i in range(order.size() - 1, 0, -1):
+				var j: int = rng.randi_range(0, i)
+				var tmp = order[i]
+				order[i] = order[j]
+				order[j] = tmp
+		for index in range(all_fb_words.size()):
+			var word: String = all_fb_words[index]
+			var row_index: int = order[index]
+			var max_col: int = maxi(0, fallback_grid_size - word.length())
+			var col_offset: int = 0 if _order_attempt == 0 else rng.randi_range(0, max_col)
+			for col in range(word.length()):
+				grid[row_index][col_offset + col] = word[col]
+			placements[word] = { "row": row_index, "col": col_offset, "dc": 1, "dr": 0 }
+		_fill_grid(grid, requested_targets, rng)
+		var placed_cells: Dictionary = _placed_cell_set(placements)
+		ContentSafety.sanitize_accidental_denied_strings(grid, placements, func(r, c): return placed_cells.has("%d,%d" % [r, c]), rng)
+		if ContentSafety.find_accidental_denied_strings(grid, placements).is_empty():
+			break
 
 	return {
 		"grid": grid, "target_words": requested_targets, "bonus_words": placed_bonus_words,
@@ -412,18 +426,26 @@ static func _shaped_fallback(targets: Array, bonus_candidates: Array, difficulty
 				return _emergency_fallback(targets, bonus_candidates, rect_diff, category, mode, rng)
 			size += 1
 			continue
-		var grid := _empty_grid(size)
+		var grid := []
 		var placements := {}
-		for index in range(words.size()):
-			var word: String = words[index]
-			var row: int = rows[index]["row"]
-			var col: int = rows[index]["columns"][0]
-			for offset in range(word.length()):
-				grid[row][col + offset] = word[offset]
-			placements[word] = {"row": row, "col": col, "dr": 0, "dc": 1}
-		_fill_grid(grid, targets, rng, shape)
-		var occupied := _placed_cell_set(placements)
-		ContentSafety.sanitize_accidental_denied_strings(grid, placements, func(r, c): return occupied.has("%d,%d" % [r, c]), rng)
+		for _sfb_attempt in range(8):
+			grid = _empty_grid(size)
+			placements = {}
+			for index in range(words.size()):
+				var word: String = words[index]
+				var row_cols: Array = rows[index]["columns"]
+				var row: int = rows[index]["row"]
+				var max_shift: int = maxi(0, row_cols.size() - word.length())
+				var col_idx: int = 0 if _sfb_attempt == 0 else rng.randi_range(0, max_shift)
+				var col: int = row_cols[col_idx]
+				for offset in range(word.length()):
+					grid[row][col + offset] = word[offset]
+				placements[word] = {"row": row, "col": col, "dr": 0, "dc": 1}
+			_fill_grid(grid, targets, rng, shape)
+			var occupied := _placed_cell_set(placements)
+			ContentSafety.sanitize_accidental_denied_strings(grid, placements, func(r, c): return occupied.has("%d,%d" % [r, c]), rng)
+			if ContentSafety.find_accidental_denied_strings(grid, placements).is_empty():
+				break
 		var adjusted := difficulty.duplicate(true)
 		adjusted["grid_size"] = size
 		var result := _build_result({"grid": grid, "placements": placements, "bonus_words": placed_bonus_words, "score": 0.0}, targets, adjusted, category, MAX_GENERATION_ATTEMPTS)

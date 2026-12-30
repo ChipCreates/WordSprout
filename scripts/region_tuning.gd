@@ -94,6 +94,12 @@ static func apply_region_difficulty_bias(base: Dictionary, bias: Dictionary) -> 
 	result["bonus_candidate_count"] = bonus_candidate_count
 	if bias.has("board_shape"):
 		result["board_shape"] = bias["board_shape"]
+		if bias["board_shape"] == "triangle":
+			result["target_count"] = mini(int(result["target_count"]), maxi(3, grid_size - 2))
+			result["max_word_length"] = mini(int(result["max_word_length"]), maxi(4, grid_size - 2))
+		elif bias["board_shape"] == "diamond":
+			result["target_count"] = mini(int(result["target_count"]), maxi(4, grid_size - 1))
+			result["max_word_length"] = mini(int(result["max_word_length"]), maxi(4, grid_size - 1))
 		if bias["board_shape"] != "rectangle":
 			result["grid_size"] = maxi(7, int(result["grid_size"]))
 	if bias.has("cell_geometry"):
@@ -125,8 +131,15 @@ static func get_region_puzzle_difficulty(level: int, mode: String, region_id: St
 		var chosen_shape: String = shape_pool[shape_rng.randi_range(0, shape_pool.size() - 1)]
 		result["board_shape"] = chosen_shape
 		if chosen_shape != "rectangle":
-			# Shapes have fewer cells: retain room for at least three real targets.
+			# Shapes have fewer cells: retain room for real targets without ballooning.
 			result["grid_size"] = maxi(7, int(result["grid_size"]))
+			var sg := int(result["grid_size"])
+			if chosen_shape == "triangle":
+				result["target_count"] = mini(int(result["target_count"]), maxi(3, sg - 2))
+				result["max_word_length"] = mini(int(result["max_word_length"]), maxi(4, sg - 2))
+			elif chosen_shape == "diamond":
+				result["target_count"] = mini(int(result["target_count"]), maxi(4, sg - 1))
+				result["max_word_length"] = mini(int(result["max_word_length"]), maxi(4, sg - 1))
 	return result
 
 # ---------------------------------------------------------------------------
