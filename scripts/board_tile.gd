@@ -27,6 +27,7 @@ var grid_size_hint := 0
 var _base_scale := Vector2.ONE
 var artwork: TextureRect
 var _found_tint := Color.TRANSPARENT
+var _found_color := FOUND_BOARD_COLOR
 var _powerup_tint := Color.TRANSPARENT
 var _found_kind := ""
 var _selected := false
@@ -184,7 +185,7 @@ func set_selected(selected: bool, selection_kind: String = "") -> void:
 			_tween_visual_scale(_base_scale)
 
 func _found_glow_style() -> StyleBoxFlat:
-	var glow_color := FOUND_BOARD_COLOR
+	var glow_color := _found_color
 	var glow_style := StyleBoxFlat.new()
 	# The opaque plate is hidden by the tile center, leaving a crisp perimeter
 	# in the four-pixel expansion plus a softer bloom outside it.
@@ -221,18 +222,19 @@ func set_found(color: Color, word: String = "", found_kind: String = "target") -
 			play_found()
 		return
 	_found_kind = found_kind
+	_found_color = color if found_kind == "bonus" else FOUND_BOARD_COLOR
 	_powerup_tint = Color.TRANSPARENT
-	# Every found word uses one board color. Target/bonus distinctions live in
-	# the word lists, not in competing tile glows.
+	# Preserve distinct discovery colors: green for target words, gold/yellow
+	# for bonus words.
 	_found_tint = Color.TRANSPARENT
 	overlay.color = Color.TRANSPARENT
-	glyph.add_theme_color_override("font_color", FOUND_BOARD_COLOR)
+	glyph.add_theme_color_override("font_color", _found_color)
 	_refresh_artwork_texture()
 	found_glow.add_theme_stylebox_override("panel", _found_glow_style())
 	found_glow.visible = true
 	found_mark.visible = bool(GameState.data.get("color_blind_safe", false)) or bool(GameState.data.get("high_contrast", false))
-	found_mark.text = "◆" if bool(GameState.data.get("color_blind_safe", false)) else "✓"
-	found_mark.modulate = FOUND_BOARD_COLOR.lightened(0.28)
+	found_mark.text = "◆" if bool(GameState.data.get("color_blind_safe", false)) else "•"
+	found_mark.modulate = _found_color.lightened(0.28)
 	tooltip_text = "Found word tile%s." % ((" for %s" % word) if not word.is_empty() else "")
 	play_found()
 

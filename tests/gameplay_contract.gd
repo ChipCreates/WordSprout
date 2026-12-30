@@ -455,7 +455,7 @@ func _test_accessibility_contract() -> void:
 	tile.set_found(Color("d99222"), "BONUS-OVERLAP", "bonus")
 	_check(tile._found_kind == "target" and tile.found_glow.visible, "target underlay should take priority over a crossing bonus underlay")
 	_check(tile.found_glow.z_index == 0 and tile.found_glow.get_index() < tile.background.get_index(), "found underlay must draw above the board surface but beneath the tile")
-	_check(bonus_glow_color.is_equal_approx(target_glow_style.border_color), "target and bonus tiles must use the same found underglow color")
+	_check(not bonus_glow_color.is_equal_approx(target_glow_style.border_color), "bonus tiles must use their distinct yellow/gold found underglow color")
 	_check(target_texture != null and target_texture.region.position.is_equal_approx(TileVisualSet.ALT_BASE_STATE_ORIGINS["target"] * alternate_scale), "target tiles must use the second authored alternate set")
 	_check(tile.artwork.material == null, "authored alternate tile states must not use a shader")
 	for tier in range(1, 4):

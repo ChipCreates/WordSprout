@@ -165,10 +165,10 @@ func rotate_board() -> Dictionary:
 		var path: Array = []
 		for cell in entry["cells"]:
 			path.append(Vector2i(grid_size - 1 - cell.x, grid_size - 1 - cell.y))
-		transformed_found.append({"word": entry["word"], "cells": path, "color": entry["color"]})
+		transformed_found.append({"word": entry["word"], "cells": path, "color": entry["color"], "kind": entry.get("kind", "target")})
 	setup(next_grid, _visual_set)
 	for entry in transformed_found:
-		add_found_path(entry["word"], entry["cells"], entry["color"])
+		add_found_path(entry["word"], entry["cells"], entry["color"], str(entry.get("kind", "target")))
 	return {"grid": next_grid, "found_paths": transformed_found}
 
 func _cell_at(local_pos: Vector2) -> Vector2i:

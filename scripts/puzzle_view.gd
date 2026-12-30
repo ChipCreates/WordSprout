@@ -682,13 +682,13 @@ func _resize_board_for_viewport() -> void:
 	category_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	category_label.add_theme_font_size_override("font_size", 28 if mobile else 36)
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	board_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if mobile else Control.SIZE_EXPAND_FILL
+	board_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	board_view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	board_view.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	board_frame.add_theme_stylebox_override("panel", _board_panel_style(mobile))
 	var sidebar_reserve: float = sidebar.custom_minimum_size.x + float(UiTokens.SPACE["md"] if mobile else UiTokens.GRID_GUTTER)
 	var available_width := maxf(180.0, viewport_size.x - (48.0 if mobile else sidebar_reserve + 80.0))
-	var header_height := maxf(60.0, summary_card.size.y) if summary_card != null else 80.0
+	var header_height := maxf(0.0, summary_card.size.y) if (summary_card != null and summary_card.visible) else 0.0
 	# The Garden Boost row now sits below the board (see _rebuild_board), so
 	# its real height -- not a flat placeholder -- has to come out of the
 	# board's height budget or the row gets pushed past the viewport bottom.
@@ -699,7 +699,7 @@ func _resize_board_for_viewport() -> void:
 		# instead of the container's, which may not have laid out yet.
 		var column_separation: float = board_column.get_theme_constant("separation")
 		boost_row_reserve = boost_loadout.get_child(0).custom_minimum_size.y + column_separation
-		var heading := board_column.get_node_or_null("GardenBoostsHeading")
+		var heading := board_column.get_node_or_null("GardenBoostsHeadingPanel")
 		if heading != null:
 			boost_row_reserve += heading.get_combined_minimum_size().y + column_separation
 	var grid_size_now: int = board_view.grid_size if board_view != null else 0
@@ -708,7 +708,7 @@ func _resize_board_for_viewport() -> void:
 	# status strip and the board/word-panel row (16).
 	var outer_chrome := 56.0
 	var available_height := maxf(240.0, viewport_size.y - header_height - boost_row_reserve - board_panel_padding - outer_chrome)
-	var side := minf(760.0, available_width if mobile else minf(available_width, available_height))
+	var side := minf(920.0, available_width if mobile else minf(available_width, available_height))
 	if not mobile and viewport_size.x >= 1100.0:
 		side = maxf(side, float(board_view.grid_size) * 30.0)
 	var physical_size := Vector2(DisplayServer.window_get_size())
