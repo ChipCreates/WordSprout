@@ -440,8 +440,10 @@ func get_header_context() -> Dictionary:
 	if stage["games"].size() > 1:
 		var mastery := Mastery.compute_mastery(stage, GameState.get_stage_progress(playing_level))
 		var stars := int(mastery["stars"])
-		var star_copy := "[color=#f1ca5e]%d/5 mastery[/color]" % stars
-		subtitle = "Level %d · %s" % [playing_level, star_copy]
+		var required_games: int = Stages.required_game_count_for_level(playing_level)
+		var game_num: int = mini(playing_game_index + 1, required_games)
+		var star_copy := "[color=#f1ca5e]%d/5 stars[/color]" % stars
+		subtitle = "Level %d · Game %d/%d · %s" % [playing_level, game_num, required_games, star_copy]
 		progress_text = ""
 	return {
 		"title": str(puzzle.get("category", "PLAY")).to_upper(),
