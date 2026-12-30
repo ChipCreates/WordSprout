@@ -174,7 +174,7 @@ func rotate_board() -> Dictionary:
 ## Plays a celebratory diagonal wave across every tile when a level completes.
 ## Uses each tile's existing spring physics impulse and scale pop, with a
 ## brief golden shimmer, and respects the reduced_motion accessibility flag.
-func play_completion_flourish() -> void:
+func play_completion_flourish(level: int = 1) -> void:
 	if bool(GameState.data.get("reduced_motion", false)) or _tiles.is_empty():
 		return
 	for cell in _tiles:
@@ -197,28 +197,57 @@ func play_completion_flourish() -> void:
 		if is_found:
 			tween.tween_property(tile, "modulate", Color(1.25, 1.18, 0.92, 1.0), 0.12)
 			tween.tween_property(tile, "modulate", Color.WHITE, 0.28)
-	_spawn_completion_fx()
+	_spawn_completion_fx(level)
 
-## Faithful Godot port of the original WordSprout's constellation celebration
-## (src/components/celebration.ts): word midpoints form violet/emerald orbital
-## lens-orbs connected by 7 swaying silk-light strands, 22 drifting botanical
-## leaves per link, 9 golden-angle orbiting motes per orb, and a 16-ray
-## starburst flare at the center link once progress passes 0.55.
-func _spawn_completion_fx() -> void:
+## Selects one of 5 distinct, zero-asset completion flourishes based on level:
+##   L1-4   : Emerald Arrow Trail (wide green line + connected arrowhead linking first letters)
+##   L5-14  : Firefly Lanterns (rising golden lanterns + trailing firefly sparks)
+##   L15-29 : Raindrop Ripples (concentric aqua water waves + splash droplets)
+##   L30-40 : Prismatic Shards (faceted crystal prisms + refracted light beams)
+##   L41+   : Constellation (faithful port of WordSprout/src/components/celebration.ts)
+static func flourish_kind_for_level(level: int) -> String:
+	if level <= 4:
+		return "emerald_arrow"
+	if level <= 14:
+		return "firefly_lanterns"
+	if level <= 29:
+		return "raindrop_ripples"
+	if level <= 40:
+		return "prismatic_shards"
+	return "constellation"
+
+func _spawn_completion_fx(level: int = 1) -> void:
 	var existing := get_node_or_null("CompletionFlourishFx")
 	if existing != null:
 		existing.queue_free()
 	var points := _celebration_points()
-	if points.is_empty():
+	var first_points := _first_letter_points()
+	var kind := flourish_kind_for_level(level)
+	if (kind == "emerald_arrow" and first_points.is_empty()) or (kind != "emerald_arrow" and points.is_empty()):
 		return
-	var fx := _ConstellationFlourishFx.new()
+	var fx := _CompletionFlourishFx.new()
 	fx.name = "CompletionFlourishFx"
 	fx.z_index = 20
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	fx.material = mat
-	fx.configure(points, cell_size)
+	fx.configure(kind, first_points if kind == "emerald_arrow" else points, cell_size)
 	add_child(fx)
+
+## Deduplicated first-letter cell centers (in grid coords) in discovery order.
+func _first_letter_points() -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	var seen := {}
+	for entry in found_paths:
+		var cells: Array = entry.get("cells", [])
+		if cells.is_empty():
+			continue
+		var c: Vector2i = cells[0]
+		var key := "%d,%d" % [c.x, c.y]
+		if not seen.has(key):
+			seen[key] = true
+			points.append(Vector2(float(c.x) + 0.5, float(c.y) + 0.5))
+	return points
 
 ## Matches celebrationPoints() in WordSprout/src/components/celebration.ts:
 ## one deduplicated midpoint per found word, in discovery order.
@@ -239,12 +268,13 @@ func _celebration_points() -> Array[Vector2]:
 			points.append(Vector2(px, py))
 	return points
 
-class _ConstellationFlourishFx extends Node2D:
+class _CompletionFlourishFx extends Node2D:
 	const EFFECT_SCALE := 1.45
 	const REVEAL_DURATION := 1.35
 	const TOTAL_DURATION := 3.0
 	const FADE_START := 2.45
 
+	var _kind := "constellation"
 	var _points: Array[Vector2] = []
 	var _cell_size := 64.0
 	var _elapsed := 0.0
@@ -253,7 +283,8 @@ class _ConstellationFlourishFx extends Node2D:
 		var v := sin(n * 127.1 + 31.7) * 43758.5453
 		return v - floor(v)
 
-	func configure(points: Array[Vector2], cell_size_px: float) -> void:
+	func configure(kind: String, points: Array[Vector2], cell_size_px: float) -> void:
+		_kind = kind
 		_points = points
 		_cell_size = maxf(cell_size_px, 1.0)
 
@@ -277,11 +308,162 @@ class _ConstellationFlourishFx extends Node2D:
 			return
 		var fade := 1.0 if _elapsed < FADE_START else clampf(1.0 - (_elapsed - FADE_START) / (TOTAL_DURATION - FADE_START), 0.0, 1.0)
 		var progress := clampf(_elapsed / REVEAL_DURATION, 0.0, 1.0)
+		match _kind:
+			"emerald_arrow":
+				_draw_emerald_arrow(progress, fade)
+			"firefly_lanterns":
+				_draw_firefly_lanterns(progress, fade)
+			"raindrop_ripples":
+				_draw_raindrop_ripples(progress, fade)
+			"prismatic_shards":
+				_draw_prismatic_shards(progress, fade)
+			_:
+				_draw_constellation(progress, fade)
+
+	# 1. Wide glowing green line with arrowhead always attached to the leading tip.
+	func _draw_emerald_arrow(progress: float, fade: float) -> void:
+		var cs := _cell_size
+		var count := _points.size()
+		var green := Color(0.45, 0.97, 0.52)
+		var core := Color(0.92, 1.0, 0.88)
+		if count == 1:
+			_draw_soft_glow(_points[0] * cs, cs * 0.7, green, fade * 0.9)
+			return
+		var seg_count := float(count - 1)
+		var travel := progress * seg_count
+		var full_segs := mini(int(floor(travel)), count - 2)
+		var seg_frac := clampf(travel - float(full_segs), 0.0, 1.0)
+		var drawn: PackedVector2Array = []
+		for i in range(full_segs + 1):
+			drawn.append(_points[i] * cs)
+		var seg_start := _points[full_segs] * cs
+		var seg_end := _points[full_segs + 1] * cs
+		var tip := seg_start.lerp(seg_end, seg_frac)
+		var dir := (seg_end - seg_start)
+		var dir_len := dir.length()
+		var fwd := dir / maxf(dir_len, 1.0)
+		var head_len := maxf(18.0, cs * 0.34)
+		var head_half_w := head_len * 0.74
+		# Pull the line endpoint back to the arrowhead notch so the head stays
+		# seamlessly attached to the end of the line with zero overhang.
+		var line_end := tip - fwd * minf(head_len * 0.62, maxf(0.0, tip.distance_to(seg_start)))
+		drawn.append(line_end)
+
+		if drawn.size() >= 2:
+			draw_polyline(drawn, Color(green, 0.24 * fade), maxf(18.0, cs * 0.40), true)
+			draw_polyline(drawn, Color(green, 0.52 * fade), maxf(11.0, cs * 0.24), true)
+			draw_polyline(drawn, Color(green.lightened(0.28), 0.85 * fade), maxf(6.0, cs * 0.13), true)
+			draw_polyline(drawn, Color(core, 0.96 * fade), maxf(2.5, cs * 0.055), true)
+
+		# Glow bursts lighting each first-letter tile as the arrowhead hits it.
+		for i in range(count):
+			var hit_t := float(i) / seg_count
+			if progress < hit_t:
+				continue
+			var since := maxf(0.0, (progress - hit_t) * REVEAL_DURATION + maxf(0.0, _elapsed - REVEAL_DURATION))
+			var pulse := 1.0 + 0.35 * exp(-since * 5.0)
+			var pos := _points[i] * cs
+			_draw_soft_glow(pos, cs * 0.58 * pulse, green, 0.85 * fade)
+			draw_arc(pos, cs * 0.28 * pulse, 0.0, TAU, 28, Color(core, 0.78 * fade), maxf(1.5, cs * 0.032), true)
+
+		# Crisp arrowhead anchored directly at `tip`.
+		var side := Vector2(-fwd.y, fwd.x)
+		var left := tip - fwd * head_len + side * head_half_w
+		var notch := tip - fwd * (head_len * 0.62)
+		var right := tip - fwd * head_len - side * head_half_w
+		var head_poly: PackedVector2Array = [tip, left, notch, right]
+		_draw_soft_glow(tip - fwd * head_len * 0.3, head_len * 1.15, green, 0.65 * fade)
+		draw_colored_polygon(head_poly, Color(green.lightened(0.32), 0.96 * fade))
+		draw_polyline(PackedVector2Array([tip, left, notch, right, tip]), Color(core, 0.98 * fade), maxf(1.5, cs * 0.025), true)
+
+	# 2. Rising warm golden lanterns + drifting firefly sparks
+	func _draw_firefly_lanterns(progress: float, fade: float) -> void:
+		var cs := _cell_size
+		var gold := Color(1.0, 0.82, 0.36)
+		for i in range(_points.size()):
+			var start_t := float(i) * 0.14
+			var lt := _elapsed - start_t
+			if lt < 0.0:
+				continue
+			var rise := minf(lt, 2.2) * cs * 0.36
+			var sway := sin(lt * 2.1 + float(i) * 1.7) * cs * 0.16
+			var base := _points[i] * cs
+			var pos := base + Vector2(sway, -rise)
+			var a := clampf(lt / 0.25, 0.0, 1.0) * fade
+			_draw_soft_glow(pos, cs * 0.62, gold, 0.62 * a)
+			var lw := cs * 0.16
+			var lh := cs * 0.24
+			draw_rect(Rect2(pos - Vector2(lw, lh), Vector2(lw * 2.0, lh * 2.0)), Color(1.0, 0.91, 0.56, 0.88 * a))
+			draw_circle(pos, lw * 0.52, Color(1.0, 1.0, 0.92, a))
+			for s in range(6):
+				var st := fmod(lt * 0.55 + _noise(float(i * 19 + s)), 1.0)
+				var sp := base.lerp(pos, st) + Vector2(sin(st * 6.0 + float(s)) * cs * 0.18, 0.0)
+				_draw_soft_glow(sp, cs * 0.08 * (1.0 - st * 0.5), gold, 0.72 * a * (1.0 - st))
+
+	# 3. Concentric aqua water-wave rings + upward splash droplets
+	func _draw_raindrop_ripples(progress: float, fade: float) -> void:
+		var cs := _cell_size
+		var aqua := Color(0.45, 0.93, 1.0)
+		for i in range(_points.size()):
+			var start_t := float(i) * 0.16
+			var lt := _elapsed - start_t
+			if lt < 0.0:
+				continue
+			var pos := _points[i] * cs
+			_draw_soft_glow(pos, cs * 0.48, aqua, 0.55 * fade * exp(-lt * 1.1))
+			for k in range(4):
+				var rt := lt - float(k) * 0.18
+				if rt < 0.0:
+					continue
+				var frac := clampf(rt / 1.3, 0.0, 1.0)
+				var rad := cs * (0.15 + frac * 1.25)
+				var ra := (1.0 - frac) * fade * (0.85 if k == 0 else 0.55)
+				draw_arc(pos, rad, 0.0, TAU, 44, Color(aqua.lightened(0.25 if k % 2 == 1 else 0.0), ra), maxf(1.2, cs * (0.036 if k == 0 else 0.018)), true)
+			for d in range(8):
+				var ang := float(d) * (TAU / 8.0) + float(i) * 0.4
+				var dist := cs * (0.18 + minf(lt, 1.2) * (0.55 + _noise(float(d + i * 11)) * 0.35))
+				var da := clampf(1.0 - lt / 1.4, 0.0, 1.0) * fade
+				_draw_soft_glow(pos + Vector2(cos(ang), sin(ang)) * dist, cs * 0.075, Color(0.82, 0.99, 1.0), da)
+
+	# 4. Faceted 6-sided crystal prisms + crisscrossing refracted beams
+	func _draw_prismatic_shards(progress: float, fade: float) -> void:
+		var cs := _cell_size
+		var palette: Array[Color] = [
+			Color(0.43, 0.94, 1.0),
+			Color(1.0, 0.51, 0.94),
+			Color(1.0, 0.95, 0.51),
+			Color(0.55, 1.0, 0.75),
+		]
+		for i in range(_points.size()):
+			for j in range(i + 1, _points.size()):
+				var beam_a := clampf((progress - 0.1) * 2.2, 0.0, 1.0) * fade
+				var col := palette[(i + j) % palette.size()]
+				var pa := _points[i] * cs
+				var pb := _points[j] * cs
+				draw_line(pa, pb, Color(col, 0.28 * beam_a), maxf(4.0, cs * 0.11), true)
+				draw_line(pa, pb, Color(col, 0.72 * beam_a), maxf(1.6, cs * 0.032), true)
+				draw_line(pa, pb, Color(1.0, 1.0, 1.0, 0.85 * beam_a), 1.2, true)
+		for i in range(_points.size()):
+			var pos := _points[i] * cs
+			var col := palette[i % palette.size()]
+			var rot := _elapsed * 0.35 + float(i) * 0.7
+			var shard: PackedVector2Array = []
+			for k in range(6):
+				var ang := float(k) * (TAU / 6.0) + rot
+				shard.append(pos + Vector2(cos(ang) * cs * 0.26, sin(ang) * cs * 0.36))
+			_draw_soft_glow(pos, cs * 0.56, col, 0.58 * fade)
+			draw_colored_polygon(shard, Color(col, 0.28 * fade))
+			var closed := shard.duplicate()
+			closed.append(shard[0])
+			draw_polyline(closed, Color(1.0, 1.0, 1.0, 0.88 * fade), maxf(1.2, cs * 0.026), true)
+			draw_line(shard[0], shard[3], Color(1.0, 1.0, 1.0, 0.65 * fade), 1.0, true)
+			draw_line(shard[1], shard[4], Color(1.0, 1.0, 1.0, 0.45 * fade), 1.0, true)
+
+	# 5. Faithful port of WordSprout/src/components/celebration.ts constellation
+	func _draw_constellation(progress: float, fade: float) -> void:
 		var phase := progress * maxf(1.0, float(_points.size() - 1))
 		var time := _elapsed
 		var cs := _cell_size
-
-		# 1. Flowing silk-light strands & drifting botanical leaves between word midpoints
 		for i in range(_points.size() - 1):
 			var reveal := clampf(phase - float(i), 0.0, 1.0)
 			if reveal <= 0.0:
@@ -291,7 +473,6 @@ class _ConstellationFlourishFx extends Node2D:
 			var diff := b - a
 			var length := maxf(diff.length(), 1.0)
 			var perp := Vector2(-diff.y, diff.x) / length
-
 			for strand in range(7):
 				var pts: PackedVector2Array = []
 				var dir_sign := 1.0 if (strand % 2 == 1) else -1.0
@@ -305,8 +486,6 @@ class _ConstellationFlourishFx extends Node2D:
 				if strand == 0:
 					draw_polyline(pts, Color(0.71, 0.95, 0.49, 0.22 * fade), width * 3.4, true)
 				draw_polyline(pts, col, maxf(1.0, width), true)
-
-			# 22 drifting botanical leaves along the link
 			for leaf in range(22):
 				var seed_val := float(i * 31 + leaf)
 				var lt := fmod(_noise(seed_val) + time * 0.045, 1.0)
@@ -327,8 +506,6 @@ class _ConstellationFlourishFx extends Node2D:
 				]
 				draw_colored_polygon(poly, Color(0.71, 0.87, 0.50, lalpha))
 				draw_line(lpos - fwd * leaf_size, lpos + fwd * leaf_size, Color(0.90, 0.95, 0.70, lalpha), maxf(1.0, 0.004 * cs))
-
-		# 2. Orbital glass-lens orbs at each collapsed word midpoint
 		for i in range(_points.size()):
 			if float(i) > phase:
 				continue
@@ -337,8 +514,6 @@ class _ConstellationFlourishFx extends Node2D:
 			var col := Color(0.737, 0.435, 1.0) if is_endpoint else Color(0.592, 0.965, 0.451)
 			var node_alpha := clampf((phase - float(i)) * 4.0 + 0.25, 0.0, 1.0) * fade
 			_draw_soft_glow(p, 0.42 * EFFECT_SCALE * cs, col, 0.42 * node_alpha)
-
-			# 4 rotating elliptical orbital rings
 			for orbit in range(4):
 				var rx := (0.26 + float(orbit) * 0.016) * EFFECT_SCALE * cs
 				var ry := (0.22 - float(orbit) * 0.024) * EFFECT_SCALE * cs
@@ -354,16 +529,12 @@ class _ConstellationFlourishFx extends Node2D:
 				var ralpha := (0.85 if orbit == 0 else 0.45) * node_alpha
 				var rwidth := (0.010 if orbit == 0 else 0.005) * EFFECT_SCALE * cs
 				draw_polyline(ring_pts, Color(col, ralpha), maxf(1.0, rwidth), true)
-
-			# 9 orbiting shimmering motes (golden-angle spaced)
 			for dot in range(9):
 				var dir_d := 0.6 if (dot % 2 == 1) else -0.4
 				var ang := float(dot) * 2.399 + time * dir_d
 				var rad := (0.27 + _noise(float(dot + i * 10)) * 0.075) * EFFECT_SCALE * cs
 				var dpos := p + Vector2(cos(ang), sin(ang)) * rad
 				_draw_soft_glow(dpos, 0.042 * EFFECT_SCALE * cs, col, 0.90 * node_alpha)
-
-		# 3. 16-ray golden starburst flare at the midpoint of the central link
 		if progress > 0.55 and _points.size() > 1:
 			var idx := int(floor(float(_points.size() - 2) / 2.0))
 			var mid := ((_points[idx] + _points[idx + 1]) * 0.5) * cs

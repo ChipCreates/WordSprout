@@ -931,7 +931,7 @@ func _complete_level() -> void:
 	AudioManager.play_event("level-complete")
 	AudioManager.play_signature("level-complete")
 	if board_view != null:
-		board_view.play_completion_flourish()
+		board_view.play_completion_flourish(playing_level)
 	var result := LevelFlow.complete_level(playing_level, puzzle["category"], hint_used_this_level, bonus_words_this_level, reward_multiplier, null, playing_game_index)
 
 	# Progression redesign (player-XP layer): the challenge modifier comes
