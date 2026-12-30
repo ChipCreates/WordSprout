@@ -3,18 +3,12 @@
   "tier": "standard",
   "words": [
     "ABDOMEN",
-    "ACT",
-    "AGE",
-    "AID",
-    "AIR",
     "ANT",
     "ANTENNA",
     "APHID",
-    "ARC",
-    "ARM",
-    "ART",
     "BEE",
     "BEETLE",
+    "BUG",
     "BUMBLEBEE",
     "BUTTERFLY",
     "CENTIPEDE",
@@ -44,6 +38,7 @@
     "MITE",
     "MOSQUITO",
     "MOTH",
+    "NIT",
     "NYMPH",
     "PUPA",
     "QUEEN",
@@ -57,8 +52,6 @@
     "TICK",
     "WASP",
     "WEEVIL",
-    "WORKER",
-    "ZIP",
-    "ZOO"
+    "WORKER"
   ]
 }
