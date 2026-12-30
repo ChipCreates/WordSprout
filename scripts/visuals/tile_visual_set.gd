@@ -39,11 +39,16 @@ func letter_texture(letter: String, pixel_scale: float = 1.0, state: String = "n
 	if artwork_key.is_empty():
 		return null
 	var normalized_state := state if ALT_BASE_STATE_ORIGINS.has(state) else "normal"
-	var alternate_tier := clampi(int(ceil(pixel_scale)), 1, 3)
-	var alternate_path := "res://assets/tiles/%s/letters-alt-%dx.png" % [artwork_key, alternate_tier]
-	if not ResourceLoader.exists(alternate_path) and normalized_state in ["target", "bonus"]:
-		alternate_path = "res://assets/tiles/glowing-grove/letters-alt-%dx.png" % alternate_tier
-	if ResourceLoader.exists(alternate_path):
+	var desired_tier := clampi(int(ceil(pixel_scale)), 1, 3)
+	var alternate_tier := _resolve_existing_tier("res://assets/tiles/%s/letters-alt-%%dx.png" % artwork_key, desired_tier)
+	var alternate_path := ""
+	if alternate_tier > 0:
+		alternate_path = "res://assets/tiles/%s/letters-alt-%dx.png" % [artwork_key, alternate_tier]
+	elif normalized_state in ["target", "bonus"]:
+		alternate_tier = _resolve_existing_tier("res://assets/tiles/glowing-grove/letters-alt-%dx.png", desired_tier)
+		if alternate_tier > 0:
+			alternate_path = "res://assets/tiles/glowing-grove/letters-alt-%dx.png" % alternate_tier
+	if alternate_path != "":
 		var alternate_cache_key := "alt:%d:%s:%s" % [alternate_tier, normalized_state, letter]
 		if _artwork_cache.has(alternate_cache_key):
 			return _artwork_cache[alternate_cache_key]
@@ -54,15 +59,27 @@ func letter_texture(letter: String, pixel_scale: float = 1.0, state: String = "n
 		var alternate_texture := _build_letter_atlas(alternate_atlas, letter, alternate_cell_size, alternate_origin, true)
 		_artwork_cache[alternate_cache_key] = alternate_texture
 		return alternate_texture
-	var tier := clampi(int(ceil(pixel_scale)), 1, 3)
+	var tier := _resolve_existing_tier("res://assets/tiles/%s/letters-%%dx.png" % artwork_key, desired_tier)
+	if tier <= 0:
+		return null
 	var cache_key := "%d:%s" % [tier, letter]
 	if _artwork_cache.has(cache_key):
 		return _artwork_cache[cache_key]
 	var path := "res://assets/tiles/%s/letters-%dx.png" % [artwork_key, tier]
-	if not ResourceLoader.exists(path):
-		return null
 	var atlas := load(path) as Texture2D
 	var cell_size := Vector2(atlas.get_size()) / Vector2(6, 5)
 	var texture := _build_letter_atlas(atlas, letter, cell_size, Vector2.ZERO, false)
 	_artwork_cache[cache_key] = texture
 	return texture
+
+## Mirrors JourneyArtResolution.select_path(): prefer desired_tier or higher,
+## otherwise fall back down to 1x so Web/slim exports without -2x/-3x sheets
+## still render the authored yellow/themed tile artwork.
+static func _resolve_existing_tier(path_template: String, desired_tier: int) -> int:
+	for candidate_tier in range(desired_tier, 4):
+		if ResourceLoader.exists(path_template % candidate_tier):
+			return candidate_tier
+	for candidate_tier in range(desired_tier - 1, 0, -1):
+		if ResourceLoader.exists(path_template % candidate_tier):
+			return candidate_tier
+	return 0
