@@ -229,7 +229,7 @@ func _resize_shell_for_viewport() -> void:
 		# top-aligned within their taller (icon + caption) buttons, so a
 		# vertically centered pill of the same height visibly overshot their
 		# bottom edge.
-		seed_pill.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		seed_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	sidebar.visible = desktop and _sidebar_is_needed(sidebar_context)
 	_apply_sidebar_width(width)
 	_refresh_seed_asset()

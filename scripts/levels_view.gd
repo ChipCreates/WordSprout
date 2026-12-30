@@ -560,6 +560,7 @@ func _create_level_node(level: int, world_position: Vector2) -> void:
 		marker.position = world_position + Vector2(-52, -76)
 		marker.size = Vector2(104, 24)
 		marker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		marker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		marker.add_theme_font_size_override("font_size", 11)
 		marker.add_theme_color_override("font_color", Color("#173b27"))
 		var marker_style := StyleBoxFlat.new()
