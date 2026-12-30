@@ -45,7 +45,7 @@ func configure(next_slot_index: int, next_boost_id: String, quantity: int, catal
 		var definition: Dictionary = Powerups.POWERUP_DEFINITIONS[boost_id]
 		icon_rect.visible = true
 		icon_rect.texture = load(JourneyArtResolution.select_path(str(definition["image"]), _pixel_scale()))
-		icon_rect.custom_minimum_size = Vector2.ONE * (52.0 if compact else 30.0)
+		icon_rect.custom_minimum_size = Vector2.ONE * (52.0 if (compact or catalog) else 42.0)
 		title_label.text = str(definition["short_label"])
 		title_label.remove_theme_font_override("font")
 		title_label.remove_theme_color_override("font_color")
@@ -71,6 +71,7 @@ func configure(next_slot_index: int, next_boost_id: String, quantity: int, catal
 		detail_label.text = "Choose a boost" if catalog else "Click to assign"
 		quantity_label.text = "Empty slot"
 		tooltip_text = "Empty Garden Boost slot %d. Click to assign a boost." % (slot_index + 1)
+	title_label.visible = assigned
 	_apply_empty_plus_icon(not assigned, compact)
 	detail_label.visible = not compact and (catalog or not assigned)
 	quantity_label.add_theme_font_size_override("font_size", 12 if compact else 10)
@@ -90,7 +91,7 @@ func _apply_empty_plus_icon(show_icon: bool, compact: bool) -> void:
 	var spacer := Control.new()
 	spacer.name = "PlusIconSpacer"
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	spacer.custom_minimum_size = Vector2(0, 10.0 if compact else 6.0)
+	spacer.custom_minimum_size = Vector2(0, 6.0 if compact else 4.0)
 	icon_rect.get_parent().add_child(spacer)
 	icon_rect.get_parent().move_child(spacer, icon_rect.get_index() + 1)
 	var box_size := 46.0 if compact else 30.0

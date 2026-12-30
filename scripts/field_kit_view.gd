@@ -70,7 +70,7 @@ func _rebuild_catalog(loadout: Array, inventory: Dictionary) -> void:
 	_catalog_cards.clear()
 	for boost_id in Powerups.POWERUP_IDS:
 		var card: GardenBoostSlot = SLOT_SCENE.instantiate()
-		var card_height := 122 if get_viewport_rect().size.x >= 1200.0 else 138
+		var card_height := 142 if get_viewport_rect().size.x >= 1200.0 else 156
 		card.custom_minimum_size = Vector2(0, card_height)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var assigned := loadout.has(boost_id)
