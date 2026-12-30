@@ -139,7 +139,7 @@ func activate_context_action() -> void:
 
 func _build_world() -> void:
 	_highest_unlocked = int(GameState.data.get("highest_unlocked_level", 1))
-	_completed = GameState.data.get("completed_levels", [])
+	_completed = GameState.data.get("completed_levels", []).duplicate()
 	_selected_level = _highest_unlocked
 	_last_level = maxi(130, _highest_unlocked + 5)
 	var loops := int(ceil(float(_last_level) / JourneyPanorama.LEVELS_PER_LOOP))
@@ -153,7 +153,28 @@ func _build_world() -> void:
 	_update_detail()
 
 func _rebuild() -> void:
-	if _highest_unlocked == int(GameState.data.get("highest_unlocked_level", 1)) and _completed == GameState.data.get("completed_levels", []):
+	var next_unlocked := int(GameState.data.get("highest_unlocked_level", 1))
+	var next_completed: Array = GameState.data.get("completed_levels", [])
+	if _highest_unlocked == next_unlocked and _completed == next_completed:
+		return
+	var next_last := maxi(130, next_unlocked + 5)
+	var next_loops := int(ceil(float(next_last) / JourneyPanorama.LEVELS_PER_LOOP))
+	var next_panel_count := JourneyPanorama.PANEL_COUNT * next_loops
+	# Fast path: progressing within the existing panorama only needs the route
+	# and level nodes refreshed. Avoid tearing down and re-uploading all 26
+	# panorama slices and shaders on tab switch (which stalls single-threaded Web).
+	if next_panel_count == _panel_count and not _region_backgrounds.is_empty():
+		_highest_unlocked = next_unlocked
+		_completed = next_completed.duplicate()
+		_selected_level = _highest_unlocked
+		_last_level = next_last
+		for layer in [route_layer, node_layer]:
+			for child in layer.get_children():
+				layer.remove_child(child)
+				child.queue_free()
+		_build_route_and_nodes()
+		_update_detail()
+		_arrive_at_frontier()
 		return
 	for layer in [far_layer, region_layer, transition_layer, route_layer, node_layer, atmosphere_layer, mid_vegetation_layer, near_vegetation_layer, foreground_layer]:
 		for child in layer.get_children():

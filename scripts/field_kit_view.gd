@@ -70,7 +70,7 @@ func _rebuild_catalog(loadout: Array, inventory: Dictionary) -> void:
 	_catalog_cards.clear()
 	for boost_id in Powerups.POWERUP_IDS:
 		var card: GardenBoostSlot = SLOT_SCENE.instantiate()
-		var card_height := 104 if get_viewport_rect().size.x >= 1200.0 else 126
+		var card_height := 122 if get_viewport_rect().size.x >= 1200.0 else 138
 		card.custom_minimum_size = Vector2(0, card_height)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var assigned := loadout.has(boost_id)
@@ -158,7 +158,7 @@ func _build_note_card(note: Dictionary) -> PanelContainer:
 	var copy := VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title := Label.new()
-	title.text = ("✦  " if completed and not claimed else "") + str(note["title"])
+	title.text = ("•  " if completed and not claimed else "") + str(note["title"])
 	title.add_theme_font_size_override("font_size", 16)
 	copy.add_child(title)
 	var body := Label.new()
@@ -199,6 +199,7 @@ func _rebuild_log(state: Dictionary) -> void:
 		["Reverse words found", str(int(GameState.data.get("reverse_words_found", 0)))],
 		["Diagonal discovery", "Found" if bool(GameState.data.get("found_diagonal", false)) else "Not yet"],
 		["Garden Boosts used", str(int(GameState.data.get("powerups_used", 0)))],
+		["Plants bloomed", str(int(GameState.data.get("plants_bloomed", 0)))],
 		["Current expedition", str(int(state.get("expedition_index", 0)) + 1)],
 	]
 	for child in log_grid.get_children():
@@ -253,6 +254,40 @@ func _style_surfaces() -> void:
 		style.content_margin_top = 14
 		style.content_margin_bottom = 14
 		panel.add_theme_stylebox_override("panel", style)
+	# Style Loadout action buttons so they read cleanly against the panel.
+	for btn in [remove_button, move_left_button, move_right_button]:
+		var b_normal := StyleBoxFlat.new()
+		b_normal.bg_color = Color(0.11, 0.24, 0.17, 0.92)
+		b_normal.border_color = Color(0.45, 0.68, 0.50, 0.72)
+		b_normal.set_border_width_all(1)
+		b_normal.set_corner_radius_all(8)
+		b_normal.content_margin_left = 12
+		b_normal.content_margin_right = 12
+		b_normal.content_margin_top = 6
+		b_normal.content_margin_bottom = 6
+		var b_hover := b_normal.duplicate()
+		b_hover.bg_color = Color(0.16, 0.34, 0.24, 0.96)
+		b_hover.border_color = Color("9fe6a8")
+		var b_disabled := b_normal.duplicate()
+		b_disabled.bg_color = Color(0.08, 0.14, 0.11, 0.55)
+		b_disabled.border_color = Color(0.28, 0.38, 0.31, 0.45)
+		btn.add_theme_stylebox_override("normal", b_normal)
+		btn.add_theme_stylebox_override("hover", b_hover)
+		btn.add_theme_stylebox_override("pressed", b_hover)
+		btn.add_theme_stylebox_override("disabled", b_disabled)
+		btn.add_theme_font_size_override("font_size", 13)
+	# Subtle dark-glass pill behind SummaryLabel so it stays readable over the garden.
+	var summary_style := StyleBoxFlat.new()
+	summary_style.bg_color = Color(0.06, 0.14, 0.10, 0.72)
+	summary_style.border_color = Color(0.45, 0.68, 0.50, 0.35)
+	summary_style.set_border_width_all(1)
+	summary_style.set_corner_radius_all(999)
+	summary_style.content_margin_left = 14
+	summary_style.content_margin_right = 14
+	summary_style.content_margin_top = 5
+	summary_style.content_margin_bottom = 5
+	summary_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	summary_label.add_theme_stylebox_override("normal", summary_style)
 
 func _on_resized() -> void:
 	if not is_inside_tree():

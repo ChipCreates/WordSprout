@@ -53,7 +53,7 @@ func configure(next_slot_index: int, next_boost_id: String, quantity: int, catal
 		title_label.remove_theme_constant_override("shadow_offset_x")
 		title_label.remove_theme_constant_override("shadow_offset_y")
 		title_label.add_theme_font_size_override("font_size", 16 if compact else 14)
-		detail_label.text = str(definition["description"])
+		detail_label.text = str(definition["description"]) if catalog else ""
 		if boost_id == "single-letter-sprout":
 			quantity_label.text = "Free" if compact else "Free starter"
 		elif compact and quantity <= 0:
@@ -68,11 +68,11 @@ func configure(next_slot_index: int, next_boost_id: String, quantity: int, catal
 		icon_rect.visible = false
 		icon_rect.texture = null
 		title_label.text = ""
-		detail_label.text = "Choose a Garden Boost" if catalog else "Open Field Kit to assign"
+		detail_label.text = "Choose a boost" if catalog else "Click to assign"
 		quantity_label.text = "Empty slot"
-		tooltip_text = "Empty Garden Boost slot %d. Open Field Kit to assign a boost." % (slot_index + 1)
+		tooltip_text = "Empty Garden Boost slot %d. Click to assign a boost." % (slot_index + 1)
 	_apply_empty_plus_icon(not assigned, compact)
-	detail_label.visible = not compact
+	detail_label.visible = not compact and (catalog or not assigned)
 	quantity_label.add_theme_font_size_override("font_size", 12 if compact else 10)
 	_apply_card_style(assigned)
 
@@ -143,8 +143,8 @@ func _apply_card_style(assigned: bool) -> void:
 	style.shadow_color = GLASS_BLUR.SHADOW_COLOR
 	style.shadow_size = 8
 	style.shadow_offset = Vector2(0, 3)
-	var h_margin := 6 if _compact else 10
-	var v_margin := 6 if _compact else 8
+	var h_margin := 6 if _compact else 14
+	var v_margin := 6 if _compact else 10
 	style.content_margin_left = h_margin
 	style.content_margin_right = h_margin
 	style.content_margin_top = v_margin
