@@ -12,8 +12,8 @@ const PACK_DIR := "user://packs"
 const VALID_TIERS := ["2x", "3x"]
 const R2_BASE_URL := "https://pub-60b8112b4d7246dc9e422ab505c1e10b.r2.dev"
 const GITHUB_RELEASE_URLS := {
-	"2x": "https://github.com/ChipCreates/wordsprout-godot/releases/latest/download/hd-2x.pck",
-	"3x": "https://github.com/ChipCreates/wordsprout-godot/releases/latest/download/hd-3x.pck",
+	"2x": "https://github.com/ChipCreates/WordSprout/releases/latest/download/hd-2x.pck",
+	"3x": "https://github.com/ChipCreates/WordSprout/releases/latest/download/hd-3x.pck",
 }
 const PACK_LABELS := {
 	"2x": "HD 2x Artwork Pack",
