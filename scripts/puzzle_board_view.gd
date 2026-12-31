@@ -17,6 +17,8 @@ var selecting := false
 var start_cell := Vector2i.ZERO
 var current_path: Array = []
 var _pointer_id := -1
+var _locked_scroll: ScrollContainer
+var _locked_scroll_mode := ScrollContainer.SCROLL_MODE_AUTO
 var _tiles: Dictionary = {}
 var _visual_set: TileVisualSet = preload("res://resources/visuals/default_tile_visual_set.tres")
 var _tile_scene: PackedScene = preload("res://scenes/board_tile.tscn")
@@ -621,6 +623,23 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		accept_event()
 
+func _lock_ancestor_scroll() -> void:
+	if _locked_scroll != null:
+		return
+	var node := get_parent()
+	while node != null:
+		if node is ScrollContainer:
+			_locked_scroll = node
+			_locked_scroll_mode = _locked_scroll.vertical_scroll_mode
+			_locked_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			return
+		node = node.get_parent()
+
+func _unlock_ancestor_scroll() -> void:
+	if _locked_scroll != null and is_instance_valid(_locked_scroll):
+		_locked_scroll.vertical_scroll_mode = _locked_scroll_mode
+	_locked_scroll = null
+
 func _begin_pointer(pointer_id: int, pointer_position: Vector2) -> void:
 	if selecting:
 		return
@@ -629,6 +648,7 @@ func _begin_pointer(pointer_id: int, pointer_position: Vector2) -> void:
 		return
 	selecting = true
 	_pointer_id = pointer_id
+	_lock_ancestor_scroll()
 	start_cell = cell
 	current_path = [cell]
 	_update_tile_selection()
@@ -654,6 +674,7 @@ func _end_pointer(pointer_id: int) -> void:
 	var submitted_word := _path_word(submitted_path)
 	selecting = false
 	_pointer_id = -1
+	_unlock_ancestor_scroll()
 	current_path = []
 	_update_tile_selection()
 	_update_selection_feedback()
@@ -668,6 +689,7 @@ func _end_pointer(pointer_id: int) -> void:
 func cancel_selection() -> void:
 	selecting = false
 	_pointer_id = -1
+	_unlock_ancestor_scroll()
 	current_path.clear()
 	_update_tile_selection()
 	_update_selection_feedback()
