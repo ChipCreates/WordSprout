@@ -8,6 +8,7 @@ extends Control
 const FRAME_TEXTURE := preload("res://assets/achievements/botanical-banner-frame-circle.png")
 const VIEWPORT_SCROLLBAR := preload("res://scripts/viewport_scrollbar.gd")
 
+@onready var header_row: BoxContainer = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow
 @onready var count_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/StatsColumn/CountLabel
 @onready var percent_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/StatsColumn/PercentLabel
 @onready var overall_progress: ProgressBar = $Margin/VBox/SummaryPanel/SummaryColumn/OverallProgress
@@ -36,10 +37,23 @@ func _ready() -> void:
 	locked_button.pressed.connect(func(): _set_filter("locked"))
 	$Margin/VBox/SummaryPanel.add_theme_stylebox_override("panel", StorybookStyle.summary_panel())
 	achievement_grid.resized.connect(_refresh_grid_columns)
+	get_viewport().size_changed.connect(_refresh_responsive_layout)
 	_edge_scrollbar = VIEWPORT_SCROLLBAR.new()
 	add_child(_edge_scrollbar)
 	_edge_scrollbar.configure(scroll_container)
+	_refresh_responsive_layout()
 	_rebuild()
+
+func _refresh_responsive_layout() -> void:
+	var width := get_viewport_rect().size.x
+	var mobile := width < 560.0
+	var pad := 10 if mobile else 24
+	for side in ["left", "right", "top", "bottom"]:
+		$Margin.add_theme_constant_override("margin_%s" % side, pad)
+	header_row.vertical = mobile
+	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if mobile else HORIZONTAL_ALIGNMENT_RIGHT
+	percent_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if mobile else HORIZONTAL_ALIGNMENT_RIGHT
+	_refresh_grid_columns()
 
 func _refresh_grid_columns() -> void:
 	var available_width := achievement_grid.size.x
@@ -85,14 +99,15 @@ func _rebuild() -> void:
 
 func _build_card(achievement: Dictionary, is_unlocked: bool, progress: float, max_progress: float) -> PanelContainer:
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(CARD_WIDTH, 0)
+	card.custom_minimum_size = Vector2(0, 0)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.add_theme_stylebox_override("panel", StorybookStyle.card())
 	card.modulate = Color(1, 1, 1, 1) if is_unlocked else Color(1, 1, 1, 0.7)
 
 	var outer_margin := MarginContainer.new()
+	var card_pad := 12 if get_viewport_rect().size.x < 560.0 else 18
 	for side in ["left", "top", "right", "bottom"]:
-		outer_margin.add_theme_constant_override("margin_%s" % side, 18)
+		outer_margin.add_theme_constant_override("margin_%s" % side, card_pad)
 	card.add_child(outer_margin)
 
 	var column := VBoxContainer.new()
@@ -147,9 +162,9 @@ func _build_card(achievement: Dictionary, is_unlocked: bool, progress: float, ma
 
 func _build_banner(achievement: Dictionary, is_unlocked: bool) -> Control:
 	var banner := Control.new()
-	# The source frame is 2:1. Match that ratio instead of aspect-covering it
-	# into a short strip, which clips the botanical crown and lower foliage.
-	banner.custom_minimum_size = Vector2(0, 190)
+	# The source frame is 2:1. Match that ratio without forcing narrow phones
+	# to overflow horizontally.
+	banner.custom_minimum_size = Vector2(0, 150 if get_viewport_rect().size.x < 560.0 else 190)
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var frame := TextureRect.new()
@@ -178,8 +193,8 @@ func _build_banner(achievement: Dictionary, is_unlocked: bool) -> Control:
 		banner.add_child(badge)
 	else:
 		var emoji := Label.new()
-		emoji.text = str(achievement.get("icon", "🏆"))
-		emoji.add_theme_font_size_override("font_size", 52)
+		emoji.text = "★"
+		emoji.add_theme_font_size_override("font_size", 46)
 		emoji.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		emoji.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		emoji.anchor_left = badge_rect.position.x
@@ -223,7 +238,7 @@ func _build_banner(achievement: Dictionary, is_unlocked: bool) -> Control:
 	status.anchor_bottom = 0.32
 	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var status_label := Label.new()
-	status_label.text = "✓" if is_unlocked else "🔒"
+	status_label.text = "✓" if is_unlocked else "–"
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	status_label.add_theme_font_size_override("font_size", 14)

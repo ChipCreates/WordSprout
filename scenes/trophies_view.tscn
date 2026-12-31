@@ -92,9 +92,9 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="HeaderRow" type="HBoxContainer" parent="Margin/VBox/SummaryPanel/SummaryColumn"]
+[node name="HeaderRow" type="BoxContainer" parent="Margin/VBox/SummaryPanel/SummaryColumn"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="TitleBlock" type="VBoxContainer" parent="Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow"]
 layout_mode = 2
@@ -103,9 +103,10 @@ theme_override_constants/separation = 4
 
 [node name="TitleLabel" type="Label" parent="Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/TitleBlock"]
 layout_mode = 2
+autowrap_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.86, 0.5, 1)
-theme_override_font_sizes/font_size = 26
-text = "🏆 Achievements & Cultivation"
+theme_override_font_sizes/font_size = 24
+text = "Achievements & Cultivation"
 
 [node name="SubtitleLabel" type="Label" parent="Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/TitleBlock"]
 layout_mode = 2
@@ -136,9 +137,10 @@ custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 show_percentage = false
 
-[node name="FilterRow" type="HBoxContainer" parent="Margin/VBox/SummaryPanel/SummaryColumn"]
+[node name="FilterRow" type="HFlowContainer" parent="Margin/VBox/SummaryPanel/SummaryColumn"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
 
 [node name="AllButton" type="Button" parent="Margin/VBox/SummaryPanel/SummaryColumn/FilterRow"]
 layout_mode = 2

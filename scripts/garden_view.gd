@@ -11,6 +11,8 @@ const VIEWPORT_SCROLLBAR := preload("res://scripts/viewport_scrollbar.gd")
 ## Fertilize/Treat/Compost actions). Wires those actions to GardenManager,
 ## which owns the actual save-data mutation.
 
+@onready var header_row: BoxContainer = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow
+@onready var vitality_row: BoxContainer = $Margin/VBox/SummaryPanel/SummaryColumn/VitalityRow
 @onready var remedy_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/StatsColumn/RemedyLabel
 @onready var seeds_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/StatsColumn/SeedsLabel
 @onready var collection_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/VitalityRow/CollectionLabel
@@ -53,9 +55,11 @@ func _ready() -> void:
 	water_all_button.tooltip_text = "Water every plant that is ready."
 	store_button.pressed.connect(_on_store_pressed)
 	plant_grid.resized.connect(_refresh_grid_columns)
+	get_viewport().size_changed.connect(_refresh_responsive_layout)
 	_edge_scrollbar = VIEWPORT_SCROLLBAR.new()
 	add_child(_edge_scrollbar)
 	_edge_scrollbar.configure(scroll_container)
+	_refresh_responsive_layout()
 
 	_cooldown_timer = Timer.new()
 	_cooldown_timer.wait_time = 1.0
@@ -65,6 +69,17 @@ func _ready() -> void:
 	_on_visibility_changed()
 
 	_rebuild()
+
+func _refresh_responsive_layout() -> void:
+	var mobile := get_viewport_rect().size.x < 560.0
+	var pad := 10 if mobile else 24
+	for side in ["left", "right", "top", "bottom"]:
+		$Margin.add_theme_constant_override("margin_%s" % side, pad)
+	header_row.vertical = mobile
+	vitality_row.vertical = mobile
+	remedy_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if mobile else HORIZONTAL_ALIGNMENT_RIGHT
+	seeds_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if mobile else HORIZONTAL_ALIGNMENT_RIGHT
+	_refresh_grid_columns()
 
 func _refresh_grid_columns() -> void:
 	var available_width := plant_grid.size.x
@@ -94,8 +109,8 @@ func _rebuild() -> void:
 func _update_header(message: String) -> void:
 	if message != "":
 		status_label.text = message
-	remedy_label.text = "🌿 %d GARDEN REMEDIES" % int(GameState.data.get("remedy_charges", 0))
-	seeds_label.text = "🌰 %d AVAILABLE SEEDS" % int(GameState.data.get("seeds", 0))
+	remedy_label.text = "%d GARDEN REMEDIES" % int(GameState.data.get("remedy_charges", 0))
+	seeds_label.text = "%d AVAILABLE SEEDS" % int(GameState.data.get("seeds", 0))
 
 func _rebuild_summary() -> void:
 	var owned_plants: Array = GameState.data.get("owned_plants", [])
@@ -134,7 +149,7 @@ func _drain_bloom_messages() -> String:
 		return ""
 	var lines: Array = []
 	for event in GardenManager.bloom_event_queue.duplicate():
-		lines.append("🎉 %s bloomed! +%d Seeds" % [event["plant_name"], event["bounty"]])
+		lines.append("%s bloomed! +%d Seeds" % [event["plant_name"], event["bounty"]])
 		GardenManager.dismiss_bloom_event(event["id"])
 	return " ".join(lines)
 
@@ -169,7 +184,7 @@ func _update_water_button(button: Button, plant_id: String) -> void:
 	else:
 		if button.disabled or button.text == "":
 			button.add_theme_stylebox_override("normal", StorybookStyle.action_button())
-		button.text = "🚿 Water Vessel"
+		button.text = "Water Vessel"
 		button.disabled = false
 
 func _rebuild_plant_grid() -> void:
@@ -199,13 +214,14 @@ func _build_plant_card(plant: Dictionary, growth: float, affliction: Variant) ->
 	var severity: int = int(affliction["severity"]) if is_afflicted else 0
 
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(CARD_WIDTH, 0)
+	card.custom_minimum_size = Vector2(0, 0)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.add_theme_stylebox_override("panel", StorybookStyle.card())
 
 	var outer_margin := MarginContainer.new()
+	var card_pad := 12 if get_viewport_rect().size.x < 560.0 else 18
 	for side in ["left", "top", "right", "bottom"]:
-		outer_margin.add_theme_constant_override("margin_%s" % side, 18)
+		outer_margin.add_theme_constant_override("margin_%s" % side, card_pad)
 	card.add_child(outer_margin)
 
 	var column := VBoxContainer.new()
@@ -281,7 +297,7 @@ func _build_plant_card(plant: Dictionary, growth: float, affliction: Variant) ->
 	if is_afflicted:
 		var treat_button := Button.new()
 		var remedy_charges: int = int(GameState.data.get("remedy_charges", 0))
-		treat_button.text = "🌿 Treat (×%d Remedy available)" % remedy_charges if remedy_charges > 0 else "Treat (find a gardening bonus word first)"
+		treat_button.text = "Treat (×%d Remedy)" % remedy_charges if remedy_charges > 0 else "Treat (find a gardening bonus word first)"
 		treat_button.disabled = remedy_charges <= 0
 		treat_button.add_theme_stylebox_override("normal", StorybookStyle.action_button())
 		treat_button.pressed.connect(func(): _on_treat_pressed(plant_id, plant["name"]))
@@ -289,13 +305,13 @@ func _build_plant_card(plant: Dictionary, growth: float, affliction: Variant) ->
 
 		if severity >= 3:
 			var compost_button := Button.new()
-			compost_button.text = "🍂 Compost & start fresh (+%d Seeds)" % int(PlantAffliction.COMPOST_REFUND_SEEDS)
+			compost_button.text = "Compost (+%d Seeds)" % int(PlantAffliction.COMPOST_REFUND_SEEDS)
 			compost_button.pressed.connect(func(): _on_compost_pressed(plant_id, plant["name"]))
 			body.add_child(compost_button)
 
 	var water_button := Button.new()
 	if fully_bloomed:
-		water_button.text = "Fully Bloomed ✨"
+		water_button.text = "Fully Bloomed"
 		water_button.disabled = true
 	else:
 		water_button.pressed.connect(func(): _on_water_pressed(plant_id, plant["name"]))
@@ -306,7 +322,7 @@ func _build_plant_card(plant: Dictionary, growth: float, affliction: Variant) ->
 	if not fully_bloomed:
 		var fertilize_cost: int = int(Economy.get_plant_economy(plant)["fertilizer_cost"])
 		var fertilize_button := Button.new()
-		fertilize_button.text = "🧪 Apply Fertilizer (Costs %d Seeds)" % fertilize_cost
+		fertilize_button.text = "Fertilize (%d Seeds)" % fertilize_cost
 		fertilize_button.disabled = int(GameState.data.get("seeds", 0)) < fertilize_cost
 		fertilize_button.pressed.connect(func(): _on_fertilize_pressed(plant_id, plant["name"]))
 		body.add_child(fertilize_button)
@@ -367,7 +383,7 @@ func _build_hero(plant_id: String, growth: float, affliction: Variant, severity:
 		affliction_badge.anchor_bottom = 0.2
 		affliction_badge.add_theme_stylebox_override("panel", StorybookStyle.pill_badge(Color(1.0, 0.42, 0.42)))
 		var affliction_label := Label.new()
-		affliction_label.text = "🐛 %s · %s" % [str(definition["name"]), str(PlantAffliction.SEVERITY_LABELS[severity])]
+		affliction_label.text = "%s · %s" % [str(definition["name"]), str(PlantAffliction.SEVERITY_LABELS[severity])]
 		affliction_label.add_theme_font_size_override("font_size", 11)
 		affliction_label.add_theme_color_override("font_color", Color(1.0, 0.54, 0.54))
 		affliction_badge.add_child(affliction_label)
@@ -417,10 +433,10 @@ func _check_achievements() -> void:
 
 func _on_treat_pressed(plant_id: String, plant_name: String) -> void:
 	var success := GardenManager.treat_plant(plant_id)
-	_update_header("🌿 %s treated! It's recovering." % plant_name if success else "No Garden Remedy charges — find gardening-related bonus words to earn one.")
+	_update_header("%s treated! It's recovering." % plant_name if success else "No Garden Remedy charges — find gardening-related bonus words to earn one.")
 	_rebuild()
 
 func _on_compost_pressed(plant_id: String, plant_name: String) -> void:
 	var success := GardenManager.compost_plant(plant_id)
-	_update_header("🍂 Composted %s. Starting fresh with a Seed refund." % plant_name if success else "")
+	_update_header("Composted %s. Starting fresh with a Seed refund." % plant_name if success else "")
 	_rebuild()

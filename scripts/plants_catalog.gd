@@ -50,9 +50,9 @@ static func get_stage_image(growth: float, plant_id: String, resolution: String 
 
 static func get_stage_name(growth: float) -> String:
 	if growth >= 100:
-		return "Fully Bloomed 🌸"
+		return "Fully Bloomed"
 	if growth >= 50:
-		return "Young Plant 🌿"
+		return "Young Plant"
 	if growth >= 25:
-		return "Sprout 🌱"
-	return "Seed Vessel 🟤"
+		return "Sprout"
+	return "Seed Vessel"
