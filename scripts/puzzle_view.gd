@@ -82,6 +82,10 @@ var board_column: VBoxContainer
 var boost_loadout: GardenBoostLoadout
 var reset_selection_button: Button
 var status_row: HBoxContainer
+var mobile_board_header: PanelContainer
+var mobile_board_category: Label
+var mobile_board_target_count: Label
+var mobile_board_bonus_count: Label
 
 func _update_word_list_columns(viewport_width: float) -> void:
 	var can_split := viewport_width >= 430.0
@@ -231,6 +235,54 @@ func _build_summary_card() -> void:
 	summary_style.content_margin_left = UiTokens.SPACE["md"]
 	summary_style.content_margin_right = UiTokens.SPACE["md"]
 	summary_card.add_theme_stylebox_override("panel", summary_style)
+	_build_mobile_board_header(parent)
+
+func _build_mobile_board_header(parent: Node) -> void:
+	if mobile_board_header != null:
+		return
+	mobile_board_header = PanelContainer.new()
+	mobile_board_header.name = "MobileBoardHeader"
+	mobile_board_header.visible = false
+	var header_style := StyleBoxFlat.new()
+	header_style.bg_color = Color(0.03, 0.11, 0.08, 0.78)
+	header_style.border_color = Color(0.569, 0.678, 0.388, 0.5)
+	header_style.set_border_width_all(1)
+	header_style.set_corner_radius_all(12)
+	header_style.content_margin_left = 10
+	header_style.content_margin_right = 10
+	header_style.content_margin_top = 6
+	header_style.content_margin_bottom = 6
+	mobile_board_header.add_theme_stylebox_override("panel", header_style)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	mobile_board_header.add_child(row)
+	mobile_board_category = Label.new()
+	mobile_board_category.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mobile_board_category.clip_text = true
+	mobile_board_category.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	mobile_board_category.add_theme_font_override("font", AppFonts.headline(700))
+	mobile_board_category.add_theme_font_size_override("font_size", 15)
+	mobile_board_category.add_theme_color_override("font_color", Color("f2fff0"))
+	row.add_child(mobile_board_category)
+	var counts := VBoxContainer.new()
+	counts.size_flags_horizontal = Control.SIZE_SHRINK_END
+	counts.add_theme_constant_override("separation", 1)
+	row.add_child(counts)
+	mobile_board_target_count = Label.new()
+	mobile_board_target_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	mobile_board_target_count.add_theme_font_override("font", AppFonts.body(800))
+	mobile_board_target_count.add_theme_font_size_override("font_size", 12)
+	mobile_board_target_count.add_theme_color_override("font_color", Color("a8e67e"))
+	counts.add_child(mobile_board_target_count)
+	mobile_board_bonus_count = Label.new()
+	mobile_board_bonus_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	mobile_board_bonus_count.visible = false
+	mobile_board_bonus_count.add_theme_font_override("font", AppFonts.body(800))
+	mobile_board_bonus_count.add_theme_font_size_override("font_size", 11)
+	mobile_board_bonus_count.add_theme_color_override("font_color", Color("f4d27b"))
+	counts.add_child(mobile_board_bonus_count)
+	parent.add_child(mobile_board_header)
+	parent.move_child(mobile_board_header, 0)
 
 func _refresh_goal_summary() -> void:
 	if goal_label == null:
@@ -250,6 +302,11 @@ func _refresh_goal_summary() -> void:
 	bonus_goal_label.text = "•  BONUS GOAL   Find extra words for Seeds · %d discovered" % bonus_words_this_level
 	var bonus_seeds_earned := bonus_words_this_level * int(Economy.REWARDS["BONUS_WORD_SEEDS"])
 	bonus_words_header.text = "• Bonus discoveries (%d) · +%d Seeds earned" % [bonus_word_labels.size(), bonus_seeds_earned]
+	if mobile_board_header != null:
+		mobile_board_category.text = category_label.text
+		mobile_board_target_count.text = "%d / %d words" % [found, total]
+		mobile_board_bonus_count.visible = bonus_words_this_level > 0
+		mobile_board_bonus_count.text = "+%d bonus" % bonus_words_this_level
 
 ## bonus rows read as rounded chips (reference's stadium-shaped pills);
 ## target rows read as a plain, thin-outlined list -- not a bold button.
@@ -628,7 +685,11 @@ func _classify_drag_word(word: String) -> String:
 ## own padding is accounted for there too, not just the inner grid size.
 func _board_panel_padding(mobile: bool, grid_size: int) -> int:
 	if mobile:
-		return 22
+		if grid_size > 0 and grid_size <= 4:
+			return 18
+		elif grid_size <= 5:
+			return 14
+		return 10
 	elif grid_size > 0 and grid_size <= 4:
 		return 48
 	elif grid_size <= 5:
@@ -663,6 +724,15 @@ func _resize_board_for_viewport() -> void:
 	var mobile := viewport_size.x < 760.0
 	if summary_details != null:
 		summary_details.vertical = mobile
+	if mobile_board_header != null:
+		mobile_board_header.visible = mobile
+	if summary_card != null:
+		summary_card.visible = not mobile
+	var target_header_row := $Margin/Scroll/VBox/HBox/SidebarCard/Sidebar/SidebarMargin/SidebarBody/WordColumns/FoundColumn.get_node_or_null("TargetWordsHeaderRow")
+	if target_header_row != null:
+		target_header_row.visible = not mobile
+	if goal_progress != null:
+		goal_progress.visible = not mobile
 	var has_desktop_toolkit := get_viewport_rect().size.x >= 1100.0
 	new_puzzle_button.visible = not has_desktop_toolkit
 	hint_button.visible = not has_desktop_toolkit
@@ -673,15 +743,23 @@ func _resize_board_for_viewport() -> void:
 	# sections in the sidebar (matching the reference design), each with its
 	# own internal wrapping -- not side-by-side columns sharing a wide panel.
 	word_columns.vertical = true
+	_compact_word_cards = mobile
 	_update_word_list_columns(viewport_size.x)
-	_compact_word_cards = false
 	if mobile:
 		sidebar.custom_minimum_size.x = 0
 	else:
 		sidebar.custom_minimum_size.x = clampf(viewport_size.x * 0.34, 380.0, 560.0)
-	board_container.add_theme_constant_override("separation", UiTokens.SPACE["md"] if mobile else UiTokens.GRID_GUTTER)
-	for edge in ["left", "right", "top", "bottom"]:
-		$Margin.add_theme_constant_override("margin_%s" % edge, UiTokens.SPACE["md"] if mobile else (40 if edge in ["left", "right"] else 20))
+	if boost_loadout != null:
+		boost_loadout.set_mobile_compact(mobile)
+	board_container.add_theme_constant_override("separation", 8 if mobile else UiTokens.GRID_GUTTER)
+	if mobile:
+		$Margin.add_theme_constant_override("margin_left", 10)
+		$Margin.add_theme_constant_override("margin_right", 10)
+		$Margin.add_theme_constant_override("margin_top", 8)
+		$Margin.add_theme_constant_override("margin_bottom", 10)
+	else:
+		for edge in ["left", "right", "top", "bottom"]:
+			$Margin.add_theme_constant_override("margin_%s" % edge, 40 if edge in ["left", "right"] else 20)
 	category_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	category_label.add_theme_font_size_override("font_size", 28 if mobile else 36)
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -689,8 +767,8 @@ func _resize_board_for_viewport() -> void:
 	board_view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	board_view.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	board_frame.add_theme_stylebox_override("panel", _board_panel_style(mobile))
-	var sidebar_reserve: float = sidebar.custom_minimum_size.x + float(UiTokens.SPACE["md"] if mobile else UiTokens.GRID_GUTTER)
-	var available_width := maxf(180.0, viewport_size.x - (48.0 if mobile else sidebar_reserve + 80.0))
+	var sidebar_reserve: float = sidebar.custom_minimum_size.x + float(8 if mobile else UiTokens.GRID_GUTTER)
+	var available_width := maxf(180.0, viewport_size.x - (20.0 if mobile else sidebar_reserve + 80.0))
 	var header_height := maxf(0.0, summary_card.size.y) if (summary_card != null and summary_card.visible) else 0.0
 	# The Garden Boost row now sits below the board (see _rebuild_board), so
 	# its real height -- not a flat placeholder -- has to come out of the
@@ -704,19 +782,21 @@ func _resize_board_for_viewport() -> void:
 		boost_row_reserve = boost_loadout.get_child(0).custom_minimum_size.y + column_separation
 		var heading := board_column.get_node_or_null("GardenBoostsHeadingPanel")
 		if heading != null:
-			boost_row_reserve += heading.get_combined_minimum_size().y + column_separation
+			heading.visible = not mobile
+			if heading.visible:
+				boost_row_reserve += heading.get_combined_minimum_size().y + column_separation
 	var grid_size_now: int = board_view.grid_size if board_view != null else 0
 	var board_panel_padding := float(_board_panel_padding(mobile, grid_size_now)) * 2.0
 	# $Margin top+bottom (40, desktop) plus the one VBox gap between the
 	# status strip and the board/word-panel row (16).
 	var outer_chrome := 56.0
 	var available_height := maxf(240.0, viewport_size.y - header_height - boost_row_reserve - board_panel_padding - outer_chrome)
-	var side := minf(920.0, available_width if mobile else minf(available_width, available_height))
+	var side := minf(available_width - board_panel_padding, minf(viewport_size.y * 0.48, 420.0)) if mobile else minf(920.0, minf(available_width, available_height))
 	if not mobile and viewport_size.x >= 1100.0:
 		side = maxf(side, float(board_view.grid_size) * 30.0)
 	var physical_size := Vector2(DisplayServer.window_get_size())
 	var pixel_scale := maxf(1.0, physical_size.x / maxf(viewport_size.x, 1.0))
-	board_view.resize_board(side, pixel_scale)
+	board_view.resize_board(maxf(180.0, side), pixel_scale)
 
 func _apply_background_for_viewport() -> void:
 	if visual_theme != null:

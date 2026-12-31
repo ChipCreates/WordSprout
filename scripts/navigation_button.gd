@@ -54,8 +54,10 @@ func _ready() -> void:
 	_refresh_art()
 
 func set_mobile_layout(mobile: bool, cell_width: float) -> void:
-	custom_minimum_size = Vector2(cell_width, 68) if mobile else Vector2(88, 88)
-	art.custom_minimum_size = Vector2(40, 40) if mobile else Vector2(64, 64)
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL if mobile else Control.SIZE_SHRINK_CENTER
+	custom_minimum_size = Vector2(minf(cell_width, 52.0), 62) if mobile else Vector2(88, 88)
+	var icon_dim := 36.0 if mobile and cell_width < 60.0 else (40.0 if mobile else 64.0)
+	art.custom_minimum_size = Vector2(icon_dim, icon_dim)
 	caption_label.add_theme_font_size_override("font_size", 11 if mobile else 13)
 
 func set_notification_badge(count: int) -> void:

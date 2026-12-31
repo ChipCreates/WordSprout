@@ -85,7 +85,7 @@ func _ready() -> void:
 	header.add_to_group("app_header")
 	seed_pill.add_to_group("onboarding_anchor_seeds")
 	seed_pill.add_to_group("onboarding_anchor_store")
-	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
+	if OS.has_feature("mobile") or OS.has_feature("web"):
 		_configure_mobile_display()
 		get_window().size_changed.connect(_configure_mobile_display)
 	for tab_id in TAB_ORDER:
@@ -162,36 +162,45 @@ func _ready() -> void:
 func _resize_shell_for_viewport() -> void:
 	var width := get_viewport_rect().size.x
 	var mobile := width < 900.0
-	header_logo.custom_minimum_size.x = 120 if width < 480 else 196
+	var narrow_phone := width < 480.0
+	header_logo.custom_minimum_size.x = 104 if narrow_phone else 196
 	# Icon glyph size stays independent of the button's (larger) tap target,
 	# matching the nav buttons' art size at each breakpoint (68 desktop) --
 	# and the seed pill matches that same icon height, not the tap-target box.
-	var action_icon_size := 48.0 if width >= 1100 else (40.0 if width >= 480 else 28.0)
-	# The pill matches the navigation icons' own height (a proper stadium
-	# shape, corner radius tracking that height), not a shrunken placeholder.
-	var seed_pill_height := action_icon_size
-	seed_pill.visible = width >= 480
-	seed_pill.custom_minimum_size = Vector2(0, seed_pill_height) if width >= 480 else Vector2.ZERO
-	if width >= 480:
-		var pill_style: StyleBoxFlat = seed_pill.get_theme_stylebox("panel").duplicate()
-		# Match the header bar's own glass color/transparency instead of a
-		# bespoke bright-green fill, with a gold ring to still read as a
-		# distinct, tappable pill.
-		pill_style.bg_color = GLASS_BLUR.PANEL_COLOR
-		pill_style.border_color = Color("f1ca5e")
-		pill_style.set_border_width_all(1)
-		pill_style.set_corner_radius_all(int(seed_pill_height / 2.0))
-		seed_pill.add_theme_stylebox_override("panel", pill_style)
-		var seed_icon_size := roundi(seed_pill_height * 0.8)
-		var add_button_size := roundi(seed_pill_height * 0.7)
-		seed_icon.custom_minimum_size = Vector2.ONE * seed_icon_size
-		add_seeds_button.custom_minimum_size = Vector2.ONE * add_button_size
-	header_settings_button.custom_minimum_size = Vector2(72, 66) if width >= 1100 else Vector2(52, 52) if width >= 480 else Vector2(36, 36)
-	header_help_button.custom_minimum_size = Vector2(72, 66) if width >= 1100 else Vector2(52, 52) if width >= 480 else Vector2(36, 36)
+	var action_icon_size := 48.0 if width >= 1100 else (40.0 if not narrow_phone else 28.0)
+	# Keep the seed pill visible on phones (matching legacy mobile header where
+	# the numeric count stays visible and only the "Seeds" word hides).
+	var seed_pill_height := action_icon_size if not narrow_phone else 34.0
+	seed_pill.visible = true
+	seed_pill.custom_minimum_size = Vector2(0, seed_pill_height)
+	var pill_style: StyleBoxFlat = seed_pill.get_theme_stylebox("panel").duplicate()
+	pill_style.bg_color = GLASS_BLUR.PANEL_COLOR
+	pill_style.border_color = Color("f1ca5e")
+	pill_style.set_border_width_all(1)
+	pill_style.set_corner_radius_all(int(seed_pill_height / 2.0))
+	pill_style.content_margin_left = 8 if narrow_phone else 14
+	pill_style.content_margin_right = 8 if narrow_phone else 14
+	seed_pill.add_theme_stylebox_override("panel", pill_style)
+	var seed_icon_size := roundi(seed_pill_height * (0.72 if narrow_phone else 0.8))
+	var add_button_size := roundi(seed_pill_height * (0.62 if narrow_phone else 0.7))
+	seed_icon.custom_minimum_size = Vector2.ONE * seed_icon_size
+	add_seeds_button.custom_minimum_size = Vector2.ONE * add_button_size
+	header_settings_button.custom_minimum_size = Vector2(72, 66) if width >= 1100 else Vector2(52, 52) if not narrow_phone else Vector2(40, 40)
+	header_help_button.custom_minimum_size = Vector2(72, 66) if width >= 1100 else Vector2(52, 52) if not narrow_phone else Vector2(40, 40)
 	header_settings_icon.custom_minimum_size = Vector2.ONE * action_icon_size
 	header_help_icon.custom_minimum_size = Vector2.ONE * action_icon_size
-	context_block.visible = true
-	context_block.custom_minimum_size.x = 260 if width >= 1100 else 140 if width >= 480 else 0
+	# On narrow phones, category/progress moves into the puzzle view's compact
+	# mobile board header bar so the top bar stays clean and never overflows.
+	context_block.visible = not narrow_phone
+	context_block.custom_minimum_size.x = 260 if width >= 1100 else (140 if not narrow_phone else 0)
+	var header_style := header.get_theme_stylebox("panel")
+	if header_style is StyleBoxFlat:
+		var hs: StyleBoxFlat = header_style.duplicate()
+		hs.content_margin_left = 8 if narrow_phone else 14
+		hs.content_margin_right = 8 if narrow_phone else 14
+		hs.content_margin_top = 4 if narrow_phone else 6
+		hs.content_margin_bottom = 4 if narrow_phone else 6
+		header.add_theme_stylebox_override("panel", hs)
 	var desktop := width >= 1100.0
 	if desktop and header.get_parent() != self:
 		header.reparent(self)
@@ -232,8 +241,10 @@ func _resize_shell_for_viewport() -> void:
 		seed_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	sidebar.visible = desktop and _sidebar_is_needed(sidebar_context)
 	_apply_sidebar_width(width)
+	_layout_hd_prompt_banner(desktop)
 	_refresh_seed_asset()
 	_refresh_background_asset()
+	_refresh_seed_count_text()
 
 func _apply_sidebar_width(viewport_width: float) -> void:
 	# Every desktop page uses the same slim progression rail.
@@ -284,30 +295,53 @@ func _build_desktop_header() -> void:
 	sidebar_column.add_child(help_button)
 
 func _configure_mobile_display() -> void:
-	var physical_size := Vector2(DisplayServer.window_get_size())
 	var window := get_window()
 	if OS.has_feature("web"):
-		# On Web/PWA exports, screen_get_dpi() often reports 96 even on HiDPI
-		# phones; derive logical CSS pixels from devicePixelRatio (screen_get_scale).
-		var dpr := maxf(1.0, DisplayServer.screen_get_scale())
-		var logical_web := Vector2i((physical_size / dpr).round())
-		# Ensure tall phones use portrait phone units instead of desktop 1600x900.
-		if logical_web.y > logical_web.x and logical_web.x > 640:
-			var aspect := float(logical_web.y) / maxf(1.0, float(logical_web.x))
-			logical_web = Vector2i(430, roundi(430.0 * aspect))
+		# On Web/PWA exports, query the browser's CSS viewport directly so
+		# HiDPI phones always get logical phone pixels (even if web_android is
+		# false or screen_get_scale() reports 1.0).
+		var css_w := 0.0
+		var css_h := 0.0
+		if Engine.has_singleton("JavaScriptBridge"):
+			var raw_w = JavaScriptBridge.eval("window.innerWidth")
+			var raw_h = JavaScriptBridge.eval("window.innerHeight")
+			if raw_w != null and raw_h != null:
+				css_w = float(raw_w)
+				css_h = float(raw_h)
+		if css_w <= 0.0 or css_h <= 0.0:
+			var physical_web := Vector2(DisplayServer.window_get_size())
+			var dpr := maxf(1.0, DisplayServer.screen_get_scale())
+			css_w = physical_web.x / dpr
+			css_h = physical_web.y / dpr
+		var is_portrait_or_compact := css_h > css_w or css_w < 1100.0
+		var target_size := Vector2i(1600, 900)
+		if is_portrait_or_compact and css_w > 0.0 and css_h > 0.0:
+			target_size = Vector2i(maxi(360, roundi(css_w)), maxi(480, roundi(css_h)))
 		window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-		if window.content_scale_size != logical_web:
-			window.content_scale_size = logical_web
+		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+		if window.content_scale_size != target_size:
+			window.content_scale_size = target_size
+			_resize_shell_for_viewport.call_deferred()
 		return
+	var physical_size := Vector2(DisplayServer.window_get_size())
 	var density := maxf(1.0, float(DisplayServer.screen_get_dpi()) / 160.0)
-	# Keep high-density Android displays in logical phone units.
+	# Keep high-density Android/iOS displays in logical phone units.
 	var logical_size := Vector2i((physical_size / density).round())
 	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	if window.content_scale_size != logical_size:
 		window.content_scale_size = logical_size
+		_resize_shell_for_viewport.call_deferred()
+
+func _refresh_seed_count_text() -> void:
+	var count := int(GameState.data.get("seeds", 0))
+	if get_viewport_rect().size.x < 480.0:
+		seed_count_label.text = "%d" % count
+	else:
+		seed_count_label.text = "%d Seeds" % count
 
 func _refresh_header() -> void:
-	seed_count_label.text = "%d Seeds" % int(GameState.data.get("seeds", 0))
+	_refresh_seed_count_text()
 	_refresh_seed_asset()
 	_update_field_note_badge()
 	sidebar.refresh_profile()
@@ -593,6 +627,23 @@ func _show_hd_pack_prompt() -> void:
 		HDContent.download_finished.connect(_on_hd_prompt_finished)
 
 	add_child(hd_prompt_banner)
+	_layout_hd_prompt_banner(get_viewport_rect().size.x >= 1100.0)
+
+func _layout_hd_prompt_banner(desktop: bool) -> void:
+	if hd_prompt_banner == null or not is_instance_valid(hd_prompt_banner):
+		return
+	hd_prompt_banner.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	if desktop:
+		hd_prompt_banner.offset_left = 24
+		hd_prompt_banner.offset_right = -24
+		hd_prompt_banner.offset_top = -132
+		hd_prompt_banner.offset_bottom = -18
+	else:
+		# Sit cleanly above the mobile bottom navigation bar.
+		hd_prompt_banner.offset_left = 10
+		hd_prompt_banner.offset_right = -10
+		hd_prompt_banner.offset_top = -200
+		hd_prompt_banner.offset_bottom = -84
 
 func _on_hd_prompt_progress(tier: String, bytes_received: int, bytes_total: int) -> void:
 	if hd_prompt_banner == null or not is_instance_valid(hd_prompt_banner):
