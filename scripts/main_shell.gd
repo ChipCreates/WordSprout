@@ -85,7 +85,7 @@ func _ready() -> void:
 	header.add_to_group("app_header")
 	seed_pill.add_to_group("onboarding_anchor_seeds")
 	seed_pill.add_to_group("onboarding_anchor_store")
-	if OS.has_feature("mobile"):
+	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
 		_configure_mobile_display()
 		get_window().size_changed.connect(_configure_mobile_display)
 	for tab_id in TAB_ORDER:
@@ -285,10 +285,23 @@ func _build_desktop_header() -> void:
 
 func _configure_mobile_display() -> void:
 	var physical_size := Vector2(DisplayServer.window_get_size())
+	var window := get_window()
+	if OS.has_feature("web"):
+		# On Web/PWA exports, screen_get_dpi() often reports 96 even on HiDPI
+		# phones; derive logical CSS pixels from devicePixelRatio (screen_get_scale).
+		var dpr := maxf(1.0, DisplayServer.screen_get_scale())
+		var logical_web := Vector2i((physical_size / dpr).round())
+		# Ensure tall phones use portrait phone units instead of desktop 1600x900.
+		if logical_web.y > logical_web.x and logical_web.x > 640:
+			var aspect := float(logical_web.y) / maxf(1.0, float(logical_web.x))
+			logical_web = Vector2i(430, roundi(430.0 * aspect))
+		window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+		if window.content_scale_size != logical_web:
+			window.content_scale_size = logical_web
+		return
 	var density := maxf(1.0, float(DisplayServer.screen_get_dpi()) / 160.0)
 	# Keep high-density Android displays in logical phone units.
 	var logical_size := Vector2i((physical_size / density).round())
-	var window := get_window()
 	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	if window.content_scale_size != logical_size:
 		window.content_scale_size = logical_size
