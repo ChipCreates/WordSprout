@@ -15,6 +15,7 @@ on:
       - "scripts/**"
       - "shaders/**"
       - "web/sw.js"
+      - "web/word-sprout-splash-portrait.jpg"
       - "export_presets.template.cfg"
       - ".github/workflows/deploy-web.yml"
 
@@ -72,6 +73,7 @@ jobs:
           # Preserve returning React PWA upgrades: replaces old Workbox sw.js
           # (clears Cache Storage ONLY; never touches localStorage/IndexedDB).
           cp web/sw.js build/web/sw.js
+          cp web/word-sprout-splash-portrait.jpg build/web/word-sprout-splash-portrait.jpg
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
