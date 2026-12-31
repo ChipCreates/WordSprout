@@ -196,11 +196,19 @@ func _build_card(achievement: Dictionary, is_unlocked: bool, progress: float, ma
 	return card
 
 func _build_banner(achievement: Dictionary, is_unlocked: bool) -> Control:
+	var wrapper := AspectRatioContainer.new()
+	wrapper.ratio = 2.0
+	wrapper.stretch_mode = AspectRatioContainer.STRETCH_FIT
+	wrapper.alignment_horizontal = AspectRatioContainer.ALIGNMENT_CENTER
+	wrapper.alignment_vertical = AspectRatioContainer.ALIGNMENT_CENTER
+	# Keep the ornate 2:1 frame and its medallion badge locked together at any
+	# card width/height so the badge stays dead-center inside the circle.
+	wrapper.custom_minimum_size = Vector2(0, 118 if get_viewport_rect().size.x < 560.0 else 190)
+	wrapper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 	var banner := Control.new()
-	# The source frame is 2:1. Match that ratio without forcing narrow phones
-	# to overflow horizontally.
-	banner.custom_minimum_size = Vector2(0, 100 if get_viewport_rect().size.x < 560.0 else 190)
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrapper.add_child(banner)
 
 	var frame := TextureRect.new()
 	frame.texture = FRAME_TEXTURE
@@ -262,12 +270,12 @@ func _build_banner(achievement: Dictionary, is_unlocked: bool) -> Control:
 	status_style.set_border_width_all(1)
 	status_style.set_corner_radius_all(999)
 	status.add_theme_stylebox_override("panel", status_style)
-	status.custom_minimum_size = Vector2(14, 14)
-	status.anchor_left = 0.89
-	status.anchor_right = 0.95
-	status.anchor_top = 0.1
+	status.custom_minimum_size = Vector2(12, 12)
+	status.anchor_left = 0.88
+	status.anchor_right = 0.94
+	status.anchor_top = 0.12
 	status.anchor_bottom = 0.24
 	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	banner.add_child(status)
 
-	return banner
+	return wrapper
