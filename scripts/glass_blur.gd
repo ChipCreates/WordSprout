@@ -9,6 +9,11 @@ const SHADOW_COLOR := Color(Color("53761f"), 0.35)
 static func apply(panel: Control, blur_lod: float = 1.25) -> void:
 	if panel == null:
 		return
+	# Mobile and WebGL GL-Compatibility GPUs pay a full-screen texture copy +
+	# mipmap rebuild per hint_screen_texture shader every frame, causing heavy
+	# drag/scroll lag. Fall back to the translucent StyleBoxFlat panel fill.
+	if OS.has_feature("mobile") or OS.has_feature("web"):
+		return
 	var blur_material := panel.material as ShaderMaterial
 	if blur_material == null or blur_material.shader != BLUR_SHADER:
 		blur_material = ShaderMaterial.new()
@@ -32,6 +37,8 @@ static func _track_panel_size(panel: Control) -> void:
 ## near the panel's edge, fading smoothly inward.
 static func add_inner_shadow(panel: Control, width: float = 14.0, color: Color = SHADOW_COLOR) -> void:
 	if panel == null:
+		return
+	if OS.has_feature("mobile") or OS.has_feature("web"):
 		return
 	apply(panel)
 	var mat := panel.material as ShaderMaterial

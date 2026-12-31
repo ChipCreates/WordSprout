@@ -638,10 +638,14 @@ func _update_pointer(pointer_position: Vector2) -> void:
 	if not selecting:
 		return
 	var cell := _cell_at(pointer_position)
-	if _in_bounds(cell):
-		current_path = _line_path(start_cell, cell)
-		_update_tile_selection()
-		_update_selection_feedback()
+	if not _in_bounds(cell):
+		return
+	var next_path := _line_path(start_cell, cell)
+	if next_path == current_path:
+		return
+	current_path = next_path
+	_update_tile_selection()
+	_update_selection_feedback()
 
 func _end_pointer(pointer_id: int) -> void:
 	if not selecting or _pointer_id != pointer_id:
