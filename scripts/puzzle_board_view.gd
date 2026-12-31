@@ -18,7 +18,7 @@ var start_cell := Vector2i.ZERO
 var current_path: Array = []
 var _pointer_id := -1
 var _locked_scroll: ScrollContainer
-var _locked_scroll_mode := ScrollContainer.SCROLL_MODE_AUTO
+var _locked_scroll_y := 0
 var _tiles: Dictionary = {}
 var _visual_set: TileVisualSet = preload("res://resources/visuals/default_tile_visual_set.tres")
 var _tile_scene: PackedScene = preload("res://scenes/board_tile.tscn")
@@ -31,6 +31,7 @@ var _hint_generation := 0
 @onready var tile_grid: GridContainer = $TileGrid
 
 func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_exited.connect(_clear_hover)
 	_build_selection_readout()
 
@@ -630,14 +631,14 @@ func _lock_ancestor_scroll() -> void:
 	while node != null:
 		if node is ScrollContainer:
 			_locked_scroll = node
-			_locked_scroll_mode = _locked_scroll.vertical_scroll_mode
-			_locked_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			_locked_scroll_y = _locked_scroll.scroll_vertical
 			return
 		node = node.get_parent()
 
 func _unlock_ancestor_scroll() -> void:
 	if _locked_scroll != null and is_instance_valid(_locked_scroll):
-		_locked_scroll.vertical_scroll_mode = _locked_scroll_mode
+		if _locked_scroll.scroll_vertical != _locked_scroll_y:
+			_locked_scroll.scroll_vertical = _locked_scroll_y
 	_locked_scroll = null
 
 func _begin_pointer(pointer_id: int, pointer_position: Vector2) -> void:
@@ -657,6 +658,10 @@ func _begin_pointer(pointer_id: int, pointer_position: Vector2) -> void:
 func _update_pointer(pointer_position: Vector2) -> void:
 	if not selecting:
 		return
+	# Never change ScrollContainer.vertical_scroll_mode (that resets scroll to 0
+	# in Godot 4); pin scroll_vertical to the pre-drag offset instead.
+	if _locked_scroll != null and is_instance_valid(_locked_scroll) and _locked_scroll.scroll_vertical != _locked_scroll_y:
+		_locked_scroll.scroll_vertical = _locked_scroll_y
 	var cell := _cell_at(pointer_position)
 	if not _in_bounds(cell):
 		return
