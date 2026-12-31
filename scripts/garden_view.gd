@@ -12,8 +12,12 @@ const TOUCH_SCROLL := preload("res://scripts/touch_scroll.gd")
 ## Fertilize/Treat/Compost actions). Wires those actions to GardenManager,
 ## which owns the actual save-data mutation.
 
+@onready var summary_panel: PanelContainer = $Margin/VBox/SummaryPanel
+@onready var summary_column: VBoxContainer = $Margin/VBox/SummaryPanel/SummaryColumn
 @onready var header_row: BoxContainer = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow
+@onready var title_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/TitleLabel
 @onready var vitality_row: BoxContainer = $Margin/VBox/SummaryPanel/SummaryColumn/VitalityRow
+@onready var shelf_scroll: ScrollContainer = $Margin/VBox/SummaryPanel/SummaryColumn/ShelfScroll
 @onready var remedy_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/StatsColumn/RemedyLabel
 @onready var seeds_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/StatsColumn/SeedsLabel
 @onready var collection_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/VitalityRow/CollectionLabel
@@ -73,13 +77,55 @@ func _ready() -> void:
 
 func _refresh_responsive_layout() -> void:
 	var mobile := get_viewport_rect().size.x < 560.0
-	var pad := 10 if mobile else 24
-	for side in ["left", "right", "top", "bottom"]:
+	var pad := 8 if mobile else 24
+	for side in ["left", "right", "top"]:
 		$Margin.add_theme_constant_override("margin_%s" % side, pad)
-	header_row.vertical = mobile
-	vitality_row.vertical = mobile
-	remedy_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if mobile else HORIZONTAL_ALIGNMENT_RIGHT
-	seeds_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if mobile else HORIZONTAL_ALIGNMENT_RIGHT
+	$Margin.add_theme_constant_override("margin_bottom", 4 if mobile else 24)
+	$Margin/VBox.add_theme_constant_override("separation", 8 if mobile else 16)
+	summary_column.add_theme_constant_override("separation", 6 if mobile else 12)
+	var panel_style := StorybookStyle.summary_panel()
+	if mobile:
+		panel_style.content_margin_left = 10.0
+		panel_style.content_margin_right = 10.0
+		panel_style.content_margin_top = 8.0
+		panel_style.content_margin_bottom = 8.0
+		panel_style.set_corner_radius_all(14)
+	summary_panel.add_theme_stylebox_override("panel", panel_style)
+	header_row.vertical = false
+	vitality_row.vertical = false
+	title_label.add_theme_font_size_override("font_size", 18 if mobile else 26)
+	remedy_label.add_theme_font_size_override("font_size", 11 if mobile else 13)
+	seeds_label.add_theme_font_size_override("font_size", 12 if mobile else 16)
+	remedy_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	seeds_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	collection_label.add_theme_font_size_override("font_size", 11 if mobile else 13)
+	bloomed_label.add_theme_font_size_override("font_size", 11 if mobile else 13)
+	vitality_progress.custom_minimum_size.y = 6 if mobile else 12
+	shelf_scroll.visible = not mobile
+	for button in [flora_button, bloomed_button, seedlings_button]:
+		var s_norm := StorybookStyle.pill_button(false)
+		var s_sel := StorybookStyle.pill_button(true)
+		if mobile:
+			for s in [s_norm, s_sel]:
+				s.content_margin_left = 10.0
+				s.content_margin_right = 10.0
+				s.content_margin_top = 4.0
+				s.content_margin_bottom = 4.0
+		button.add_theme_stylebox_override("normal", s_norm)
+		button.add_theme_stylebox_override("hover", s_norm)
+		button.add_theme_stylebox_override("pressed", s_sel)
+		button.add_theme_font_size_override("font_size", 12 if mobile else 14)
+	for button in [water_all_button, store_button]:
+		var s_act := StorybookStyle.action_button()
+		if mobile:
+			s_act.content_margin_left = 10.0
+			s_act.content_margin_right = 10.0
+			s_act.content_margin_top = 4.0
+			s_act.content_margin_bottom = 4.0
+			s_act.set_corner_radius_all(12)
+		button.add_theme_stylebox_override("normal", s_act)
+		button.add_theme_font_size_override("font_size", 12 if mobile else 14)
+	status_label.visible = not status_label.text.is_empty()
 	_refresh_grid_columns()
 
 func _refresh_grid_columns() -> void:
@@ -110,8 +156,12 @@ func _rebuild() -> void:
 func _update_header(message: String) -> void:
 	if message != "":
 		status_label.text = message
-	remedy_label.text = "%d GARDEN REMEDIES" % int(GameState.data.get("remedy_charges", 0))
-	seeds_label.text = "%d AVAILABLE SEEDS" % int(GameState.data.get("seeds", 0))
+	status_label.visible = not status_label.text.is_empty()
+	var mobile := get_viewport_rect().size.x < 560.0
+	var rem := int(GameState.data.get("remedy_charges", 0))
+	var seeds := int(GameState.data.get("seeds", 0))
+	remedy_label.text = ("%d Rem" % rem) if mobile else ("%d GARDEN REMEDIES" % rem)
+	seeds_label.text = ("%d Seeds" % seeds) if mobile else ("%d AVAILABLE SEEDS" % seeds)
 
 func _rebuild_summary() -> void:
 	var owned_plants: Array = GameState.data.get("owned_plants", [])
@@ -220,20 +270,21 @@ func _build_plant_card(plant: Dictionary, growth: float, affliction: Variant) ->
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.add_theme_stylebox_override("panel", StorybookStyle.card())
 
+	var mobile := get_viewport_rect().size.x < 560.0
 	var outer_margin := MarginContainer.new()
-	var card_pad := 12 if get_viewport_rect().size.x < 560.0 else 18
+	var card_pad := 10 if mobile else 18
 	for side in ["left", "top", "right", "bottom"]:
 		outer_margin.add_theme_constant_override("margin_%s" % side, card_pad)
 	card.add_child(outer_margin)
 
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 12)
+	column.add_theme_constant_override("separation", 6 if mobile else 12)
 	outer_margin.add_child(column)
 
 	column.add_child(_build_hero(plant_id, growth, affliction, severity))
 
 	var body := VBoxContainer.new()
-	body.add_theme_constant_override("separation", 8)
+	body.add_theme_constant_override("separation", 4 if mobile else 8)
 	column.add_child(body)
 
 	var name_row := HBoxContainer.new()
@@ -333,7 +384,7 @@ func _build_plant_card(plant: Dictionary, growth: float, affliction: Variant) ->
 
 func _build_hero(plant_id: String, growth: float, affliction: Variant, severity: int) -> Control:
 	var hero := Control.new()
-	hero.custom_minimum_size = Vector2(0, 190)
+	hero.custom_minimum_size = Vector2(0, 110 if get_viewport_rect().size.x < 560.0 else 190)
 	hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hero.clip_contents = true
 

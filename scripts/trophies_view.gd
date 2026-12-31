@@ -8,7 +8,11 @@ extends Control
 const FRAME_TEXTURE := preload("res://assets/achievements/botanical-banner-frame-circle.png")
 const VIEWPORT_SCROLLBAR := preload("res://scripts/viewport_scrollbar.gd")
 
+@onready var summary_panel: PanelContainer = $Margin/VBox/SummaryPanel
+@onready var summary_column: VBoxContainer = $Margin/VBox/SummaryPanel/SummaryColumn
 @onready var header_row: BoxContainer = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow
+@onready var title_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/TitleBlock/TitleLabel
+@onready var subtitle_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/TitleBlock/SubtitleLabel
 @onready var count_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/StatsColumn/CountLabel
 @onready var percent_label: Label = $Margin/VBox/SummaryPanel/SummaryColumn/HeaderRow/StatsColumn/PercentLabel
 @onready var overall_progress: ProgressBar = $Margin/VBox/SummaryPanel/SummaryColumn/OverallProgress
@@ -48,12 +52,40 @@ func _ready() -> void:
 func _refresh_responsive_layout() -> void:
 	var width := get_viewport_rect().size.x
 	var mobile := width < 560.0
-	var pad := 10 if mobile else 24
-	for side in ["left", "right", "top", "bottom"]:
+	var pad := 8 if mobile else 24
+	for side in ["left", "right", "top"]:
 		$Margin.add_theme_constant_override("margin_%s" % side, pad)
-	header_row.vertical = mobile
-	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if mobile else HORIZONTAL_ALIGNMENT_RIGHT
-	percent_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if mobile else HORIZONTAL_ALIGNMENT_RIGHT
+	$Margin.add_theme_constant_override("margin_bottom", 4 if mobile else 24)
+	$Margin/VBox.add_theme_constant_override("separation", 8 if mobile else 16)
+	summary_column.add_theme_constant_override("separation", 6 if mobile else 12)
+	var panel_style := StorybookStyle.summary_panel()
+	if mobile:
+		panel_style.content_margin_left = 10.0
+		panel_style.content_margin_right = 10.0
+		panel_style.content_margin_top = 8.0
+		panel_style.content_margin_bottom = 8.0
+		panel_style.set_corner_radius_all(14)
+	summary_panel.add_theme_stylebox_override("panel", panel_style)
+	header_row.vertical = false
+	title_label.text = "Trophies" if mobile else "Achievements & Cultivation"
+	title_label.add_theme_font_size_override("font_size", 18 if mobile else 26)
+	subtitle_label.visible = not mobile
+	count_label.add_theme_font_size_override("font_size", 16 if mobile else 22)
+	percent_label.add_theme_font_size_override("font_size", 11 if mobile else 12)
+	overall_progress.custom_minimum_size.y = 6 if mobile else 12
+	for button in [all_button, unlocked_button, locked_button]:
+		var s_norm := StorybookStyle.pill_button(false)
+		var s_sel := StorybookStyle.pill_button(true)
+		if mobile:
+			for s in [s_norm, s_sel]:
+				s.content_margin_left = 10.0
+				s.content_margin_right = 10.0
+				s.content_margin_top = 4.0
+				s.content_margin_bottom = 4.0
+		button.add_theme_stylebox_override("normal", s_norm)
+		button.add_theme_stylebox_override("hover", s_norm)
+		button.add_theme_stylebox_override("pressed", s_sel)
+		button.add_theme_font_size_override("font_size", 12 if mobile else 14)
 	_refresh_grid_columns()
 
 func _refresh_grid_columns() -> void:
@@ -106,14 +138,15 @@ func _build_card(achievement: Dictionary, is_unlocked: bool, progress: float, ma
 	card.add_theme_stylebox_override("panel", StorybookStyle.card())
 	card.modulate = Color(1, 1, 1, 1) if is_unlocked else Color(1, 1, 1, 0.7)
 
+	var mobile := get_viewport_rect().size.x < 560.0
 	var outer_margin := MarginContainer.new()
-	var card_pad := 12 if get_viewport_rect().size.x < 560.0 else 18
+	var card_pad := 10 if mobile else 18
 	for side in ["left", "top", "right", "bottom"]:
 		outer_margin.add_theme_constant_override("margin_%s" % side, card_pad)
 	card.add_child(outer_margin)
 
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 12)
+	column.add_theme_constant_override("separation", 6 if mobile else 12)
 	outer_margin.add_child(column)
 
 	column.add_child(_build_banner(achievement, is_unlocked))
@@ -166,7 +199,7 @@ func _build_banner(achievement: Dictionary, is_unlocked: bool) -> Control:
 	var banner := Control.new()
 	# The source frame is 2:1. Match that ratio without forcing narrow phones
 	# to overflow horizontally.
-	banner.custom_minimum_size = Vector2(0, 150 if get_viewport_rect().size.x < 560.0 else 190)
+	banner.custom_minimum_size = Vector2(0, 100 if get_viewport_rect().size.x < 560.0 else 190)
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var frame := TextureRect.new()
@@ -224,28 +257,17 @@ func _build_banner(achievement: Dictionary, is_unlocked: bool) -> Control:
 
 	var status := PanelContainer.new()
 	var status_style := StyleBoxFlat.new()
-	status_style.bg_color = Color(0.055, 0.16, 0.105, 0.96)
-	status_style.corner_radius_top_left = 999
-	status_style.corner_radius_top_right = 999
-	status_style.corner_radius_bottom_right = 999
-	status_style.corner_radius_bottom_left = 999
-	status_style.content_margin_left = 4.0
-	status_style.content_margin_top = 4.0
-	status_style.content_margin_right = 4.0
-	status_style.content_margin_bottom = 4.0
+	status_style.bg_color = Color(0.32, 0.85, 0.45, 0.96) if is_unlocked else Color(0.35, 0.38, 0.36, 0.85)
+	status_style.border_color = Color(0.95, 0.98, 0.88, 0.8) if is_unlocked else Color(0.55, 0.58, 0.56, 0.7)
+	status_style.set_border_width_all(1)
+	status_style.set_corner_radius_all(999)
 	status.add_theme_stylebox_override("panel", status_style)
-	status.anchor_left = 0.87
-	status.anchor_right = 0.98
-	status.anchor_top = 0.08
-	status.anchor_bottom = 0.32
+	status.custom_minimum_size = Vector2(14, 14)
+	status.anchor_left = 0.89
+	status.anchor_right = 0.95
+	status.anchor_top = 0.1
+	status.anchor_bottom = 0.24
 	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var status_label := Label.new()
-	status_label.text = "✓" if is_unlocked else "–"
-	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	status_label.add_theme_font_size_override("font_size", 14)
-	status_label.add_theme_color_override("font_color", Color(0.4, 0.9, 0.5, 1) if is_unlocked else Color(0.7, 0.7, 0.7, 1))
-	status.add_child(status_label)
 	banner.add_child(status)
 
 	return banner
