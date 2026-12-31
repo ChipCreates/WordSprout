@@ -421,7 +421,7 @@ func _add_word_card_check(label: Label) -> void:
 	label.add_child(badge)
 
 func _wire_word_card_interaction(label: Label, word: String, bonus: bool) -> void:
-	label.mouse_filter = Control.MOUSE_FILTER_STOP
+	label.mouse_filter = Control.MOUSE_FILTER_PASS
 	label.focus_mode = Control.FOCUS_ALL
 	label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	label.modulate.a = 0.92
@@ -451,10 +451,23 @@ func _animate_word_card_found(label: Label) -> void:
 	tween.tween_property(label, "scale", Vector2(1.06, 1.06), 0.16)
 	tween.tween_property(label, "scale", Vector2.ONE, 0.12)
 
+var _word_card_press_pos := Vector2.ZERO
+
 func _on_word_card_input(event: InputEvent, label: Label, word: String, bonus: bool) -> void:
-	var activated: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
-	activated = activated or (event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER, KEY_SPACE])
-	if not activated:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_word_card_press_pos = event.global_position
+			return
+		# Treat as a tap only if the finger/pointer didn't drag to scroll.
+		if event.global_position.distance_to(_word_card_press_pos) > 12.0:
+			return
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			_word_card_press_pos = event.position
+			return
+		if event.position.distance_to(_word_card_press_pos) > 12.0:
+			return
+	elif not (event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER, KEY_SPACE]):
 		return
 	label.accept_event()
 	_animate_word_card_found(label)
@@ -470,6 +483,7 @@ func _ready() -> void:
 	# Preserve wheel/touch overflow scrolling without drawing a persistent
 	# edge scrollbar over Play (or over the next page after navigation).
 	$Margin/Scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	$Margin/Scroll.scroll_deadzone = 12
 	bonus_words_header.add_to_group("onboarding_anchor_bonus")
 	new_puzzle_button.pressed.connect(_generate)
 	next_level_button.pressed.connect(_on_next_level_pressed)
@@ -654,7 +668,18 @@ func _rebuild_board() -> void:
 	board_view.word_classifier = _classify_drag_word
 	board_frame.add_child(board_view)
 	board_view.setup(puzzle["grid"], visual_theme.tiles)
+	_allow_touch_scroll_pass($Margin/Scroll)
 	_resize_board_for_viewport()
+
+## Allow vertical touch drags started anywhere outside the puzzle board (on
+## cards, buttons, boost slots, or panels) to bubble up to the ScrollContainer.
+func _allow_touch_scroll_pass(node: Node) -> void:
+	if node == board_view:
+		return
+	if node is Control and node != $Margin/Scroll and node.mouse_filter == Control.MOUSE_FILTER_STOP:
+		node.mouse_filter = Control.MOUSE_FILTER_PASS
+	for child in node.get_children():
+		_allow_touch_scroll_pass(child)
 
 func _classify_drag_word(word: String) -> String:
 	if word.length() < 2 or not puzzle.has("target_words"):
@@ -1341,7 +1366,7 @@ func _set_status_strip_idle(idle: bool) -> void:
 	# is the card's only visible content now, so a label-only fade would leave
 	# an empty outlined bar floating above the board.
 	var target_alpha := 0.0 if idle else 1.0
-	status_row.mouse_filter = Control.MOUSE_FILTER_IGNORE if idle else Control.MOUSE_FILTER_STOP
+	status_row.mouse_filter = Control.MOUSE_FILTER_IGNORE if idle else Control.MOUSE_FILTER_PASS
 	if bool(GameState.data.get("reduced_motion", false)):
 		summary_card.modulate.a = target_alpha
 		return

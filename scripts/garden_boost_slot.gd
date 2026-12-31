@@ -22,6 +22,8 @@ var _compact := false
 @onready var quantity_label: Label = $Content/Quantity
 
 func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
 	pressed.connect(func(): slot_activated.emit(slot_index, boost_id))
 	focus_mode = Control.FOCUS_ALL
 	for child in get_children():
