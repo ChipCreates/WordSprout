@@ -19,6 +19,7 @@ const VIEWPORT_SCROLLBAR := preload("res://scripts/viewport_scrollbar.gd")
 @onready var scroll_container: ScrollContainer = $Margin/VBox/ScrollContainer
 
 const CARD_WIDTH := 380.0
+const TOUCH_SCROLL := preload("res://scripts/touch_scroll.gd")
 
 var _filter := "all"
 var _edge_scrollbar: VScrollBar
@@ -96,6 +97,7 @@ func _rebuild() -> void:
 		var progress: float = achievement["get_progress"].call(stats)
 		var max_progress: float = achievement["max_progress"]
 		achievement_grid.add_child(_build_card(achievement, is_unlocked, progress, max_progress))
+	TOUCH_SCROLL.enable(scroll_container)
 
 func _build_card(achievement: Dictionary, is_unlocked: bool, progress: float, max_progress: float) -> PanelContainer:
 	var card := PanelContainer.new()

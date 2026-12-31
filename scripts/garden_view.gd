@@ -2,6 +2,7 @@ extends Control
 
 signal store_requested
 const VIEWPORT_SCROLLBAR := preload("res://scripts/viewport_scrollbar.gd")
+const TOUCH_SCROLL := preload("res://scripts/touch_scroll.gd")
 
 ## Godot equivalent of the original WordSprout's src/components/GardenView.tsx:
 ## a gold-bordered "storybook" summary panel (seed/remedy counts, a bloom
@@ -207,6 +208,7 @@ func _rebuild_plant_grid() -> void:
 			continue
 		var affliction: Variant = afflictions.get(plant_id, null)
 		plant_grid.add_child(_build_plant_card(plant, growth, affliction))
+	TOUCH_SCROLL.enable(scroll_container)
 
 func _build_plant_card(plant: Dictionary, growth: float, affliction: Variant) -> Control:
 	var plant_id: String = plant["id"]

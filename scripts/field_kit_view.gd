@@ -7,6 +7,7 @@ extends Control
 signal header_context_changed(context: Dictionary)
 
 const SLOT_SCENE := preload("res://scenes/garden_boost_slot.tscn")
+const TOUCH_SCROLL := preload("res://scripts/touch_scroll.gd")
 
 @onready var summary_label: Label = $Margin/Scroll/VBox/SummaryLabel
 @onready var status_label: Label = $Margin/Scroll/VBox/StatusLabel
@@ -62,6 +63,7 @@ func _rebuild() -> void:
 	var rank := PlayerProgression.get_rank(int(GameState.data.get("xp", 0)))
 	summary_label.text = "Prepare your next expedition · %s · %d Seeds" % [str(rank["title"]), int(GameState.data.get("seeds", 0))]
 	_remove_button_state(loadout)
+	TOUCH_SCROLL.enable($Margin/Scroll)
 	header_context_changed.emit(get_header_context())
 
 func _rebuild_catalog(loadout: Array, inventory: Dictionary) -> void:
